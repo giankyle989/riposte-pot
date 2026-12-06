@@ -1,0 +1,235 @@
+# Riposte Pot - Roadmap
+
+The phases, contents and gates come from `docs/PROJECT_CONTEXT.md`, which wins if the two ever
+disagree. This file splits each phase into steps of about one commit each: one feature, the game
+still runs, and `tools/check.ps1` is green. Work top to bottom. Tick a box in the same commit that
+finishes the step.
+
+- **Phase 1** is the binding plan. Its steps break down tasks 1-5 of "Current phase".
+- **Phases 2-5 are drafts.** Each is reviewed and approved by the owner when the previous phase
+  closes. A draft step is not permission to build early.
+- **Tags:**
+  - `[core]`: test first, in `scripts/core/`.
+  - `[view]`: scenes, `scripts/duel.gd`, `scripts/ui/`.
+  - `[data]`: Resource scripts and `.tres` files.
+  - `[owner]`: needs the owner's hands, eyes or wallet.
+
+## Phase 1 - The duel
+
+Gate: the owner signs off the side-by-side checklist against v4 (PROJECT_CONTEXT, Phases).
+
+### Task 1 - Project setup
+- [x] P1.1.1 Godot 4.7 project, folder layout, autoloads, input map.
+
+### Task 2 - Tuning
+- [x] P1.2.1 `scripts/tuning.gd` with every number from "The duel".
+
+### Task 3 - Ronin duel
+Before P1.3.1, write the task 3 implementation plan (core API, events, file list).
+
+**Data and tuning**
+- [ ] P1.3.1 `[data]` `scripts/data/foe_data.gd` (hp, gap range, lead, phrases, red chance,
+  strike scale, foe index, base gold) and `data/foes/ronin.tres`.
+- [ ] P1.3.2 `[data]` Add `MAX_FRAME_DT` and `SLOWMO_SCALE` (from v4) to `Tuning`. Remove
+  `STRIKE_LATE_HIT`; the late-hit time is derived from the good window.
+
+**Core rules (`[core]`, test first)**
+- [ ] P1.3.3 Duel clock and phrase scheduler.
+  - Uses a seeded RNG, drawing the gap first and then one red roll per strike.
+  - Impact time = now + lead + offset.
+  - `advance` gives the same result however `dt` is split.
+- [ ] P1.3.4 Parry resolution.
+  - Candidates within ±window, inclusive; choose the closest, the earlier one on a tie.
+  - Perfect is checked before good.
+  - A chosen red strike is a hit.
+  - Whiff gives a 0.35 s lockout.
+  - A strike past the window is a late hit.
+- [ ] P1.3.5 Ki banking.
+  - Good: (Ki + damage) x 1.25. Perfect: (Ki + damage) x 1.6.
+  - Strike damage formula with the foe index.
+  - Streak counting and its reset rules; a slow-motion event on every 5th perfect.
+- [ ] P1.3.6 Dodge.
+  - 0.28 s evasive, 0.45 s cooldown counted from the press.
+  - A parry press while evasive is ignored.
+  - Dodge is allowed during the whiff lockout.
+- [ ] P1.3.7 Getting hit.
+  - Bust: Ki to 0 and -2 HP. With no Ki: -1 HP.
+  - Events carry the cause (early, late, red, locked).
+- [ ] P1.3.8 Draw.
+  - Instant; strikes within 0.14 s of impact still land.
+  - Damage at 0.55 s, end at 0.95 s.
+  - Inputs ignored until the end; next phrase at least 0.7 s later.
+  - Draw with Ki 0 does nothing.
+- [ ] P1.3.9 Duel end.
+  - Foe dies only on a draw.
+  - Overkill gold = floor formula, reported as an event value only (no gold state until Phase 2).
+  - Win heals 1 HP up to max; hero death ends the duel.
+- [ ] P1.3.10 Short number formatter (ADR 0005): 3 significant figures; Ki rounds down and HP
+  rounds up; tested from 0 to 1e300.
+
+**View (`[view]`)**
+- [ ] P1.3.11 `scenes/duel.tscn` and `scripts/duel.gd` with placeholder shapes.
+  - Input is fed to the core per the ARCHITECTURE frame order.
+  - `dt` is clamped.
+  - Strikes travel to the parry ring; the red strike shows "!".
+- [ ] P1.3.12 HUD: Ki meter with kill line, hero HP, foe HP bar, and the percent and kill prompt.
+- [ ] P1.3.13 Popups: PERFECT, good, WHIFF, EARLY, LATE, LOCKED, BUST with cause, DEFEATED.
+- [ ] P1.3.14 Draw cinematic placeholder: darken, dash, hanging slash line, damage number.
+- [ ] P1.3.15 Pause.
+  - Freezes the clock and strikes; ignored during the draw.
+  - Focus loss and gamepad disconnect pause.
+  - No pause menu yet (Phase 2, P2.26): a plain "Paused" overlay; pressing `pause` again resumes.
+- [ ] P1.3.16 `[owner]` Play the Ronin duel; first feel notes go into the playtest-report skill.
+
+### Task 4 - Feel and readability
+- [ ] P1.4.1 `[view]` Hit stop and slow motion in one place in the view (ADR 0002): real-second
+  durations, max-not-sum, and hit stop overrides slow motion.
+- [ ] P1.4.2 `[view]` Screen shake (2 / 5 / 12 / up to 18), routed through one intensity value for
+  the later setting.
+- [ ] P1.4.3 `[view]` Parry sparks, bust explosion and draw flash (at most 3 flashes per second).
+- [ ] P1.4.4 `[view]` Placeholder sounds: good clash, perfect ring, pitch rising through the streak,
+  whiff, bust, sheathe and slash.
+- [ ] P1.4.5 `[view]` Kill-line effects: gold glow and pulse on the foe bar, dark gold heartbeat
+  vignette, heartbeat sound, and a hero glow sized by log10(Ki).
+- [ ] P1.4.6 `[view]` Draw damage number sized by log10(damage); 0.3 s slow motion after the draw.
+
+### Task 5 - Match v4
+- [ ] P1.5.1 Write the side-by-side checklist in `docs/reports/`: windows, lockout, hit stop, shake,
+  draw timing, kill-line effects.
+- [ ] P1.5.2 `[owner]` Measure input and audio latency, with V-Sync on and off, against v4.
+- [ ] P1.5.3 Tune `Tuning` values until the checklist matches. Each change has its reason in the
+  commit message.
+- [ ] P1.5.4 `[owner]` Gate sign-off, recorded in PROJECT_CONTEXT.
+- [ ] P1.5.5 Close the phase:
+  - real effort figure for Phase 1;
+  - re-estimate Phases 2-5;
+  - owner approves the Phase 2 steps below and moves them into PROJECT_CONTEXT as the current
+    phase.
+
+## Phase 2 - Vertical slice (draft)
+
+Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ finish act 1.
+
+**Run skeleton**
+- [ ] P2.1 `[data]` Resource scripts for blades, charms, omens and act maps; the Katana `.tres`.
+- [ ] P2.2 `RunState.run_seed`, run start and reset; the duel RNG is seeded from the seed plus
+  the stop index.
+- [ ] P2.3 `[view]` Scene flow from main to map to stop to map, then run end, with no hard-coded
+  cross-scene paths.
+- [ ] P2.4 `[core]` Act map generator: 6 columns, 2-3 lanes, then the boss. At least 1 shrine,
+  merchant, rest and elite. Seeded and tested.
+- [ ] P2.5 `[view]` Map screen: lanes, stop icons, path choice, keyboard and gamepad.
+- [ ] P2.6 `[view]` Run end screen: foes defeated, furthest stop, biggest draw, blade and charms.
+
+**Foes (one step each: data, twist in core with tests, then view)**
+- [ ] P2.7 Masked Duelist: a whiff halves the pot.
+- [ ] P2.8 Ashigaru Archer: red arrows at 25%.
+- [ ] P2.9 Oni Brute: a bust costs 3 HP.
+- [ ] P2.10 Twin Kunoichi: two HP bars of 20,000; strikes alternate; a draw hits the twin that
+  struck last.
+- [ ] P2.11 Akaoni Warlord:
+  - phases at 2/3 and 1/3;
+  - the 30% heal comes after the draw, only if the boss survives;
+  - damage carries over.
+
+**Build**
+- [ ] P2.12 `[core]` Modifier pipeline:
+  - windows = (base + additive) x blade;
+  - Ki multipliers;
+  - gold multipliers on the final reward.
+- [ ] P2.13 `[core]` Charm slots (5); replace or skip a charm when full.
+- [ ] P2.14-P2.16 12 charms, 4 per step, each with tests: the 8 in the starting set plus 4 more
+  (the owner approves the list).
+- [ ] P2.17 `[core]` Omens: hold at most 2; 4 omens with tests.
+
+**Stops**
+- [ ] P2.18 Shrine: choose 1 of 3 charms (uniform draw, no duplicates).
+- [ ] P2.19 Merchant: 3 charms, 2 omens, heals; prices; no restock.
+- [ ] P2.20 Rest: heal 2 HP or remove a charm.
+- [ ] P2.21 Elite reward: elite gold, then a choice of 1 of 3 charms.
+- [ ] P2.22 Gold rules: starts at 0, carries between acts, lost at run end.
+
+**Meta, menus, accessibility**
+- [ ] P2.23 `Meta` save (ADR 0006):
+  - version, atomic write, `.bak` copy;
+  - corrupt-file fallback;
+  - tests for missing, corrupt and old files.
+- [ ] P2.24 Ronin tutorial prompts with device glyphs, seen once, stored in `Meta`; dodge is taught
+  on the first red strike.
+- [ ] P2.25 `[view]` Settings menu:
+  - volumes, window mode, shake and flash intensity;
+  - reduce flashes, slow motion on or off, prompt style.
+- [ ] P2.26 `[view]` Full pause menu (Resume, Settings, Quit run); every menu works with keyboard
+  only and with gamepad only.
+
+**Art and audio**
+- [ ] P2.27 `[owner]` Art coverage check: map each of the 6 act 1 foes to a pack sprite; source the
+  icon art; stay within the $100 cap.
+- [ ] P2.28 `[owner]` Buy the packs.
+- [ ] P2.29 `[view]` Import the packs (nearest filter):
+  - hero and act 1 foe animations, with wind-ups stretched to the lead;
+  - the act 1 dusk background.
+- [ ] P2.30 `[view]` Tells by shape and sound (normal and red); color reservation pass.
+- [ ] P2.31 `[view]` Charm, omen and map icons; Ki meter art.
+- [ ] P2.32 Audio pass: SFX set and taiko/shamisen music that rises with the pot.
+
+**Ship the slice**
+- [ ] P2.33 Windows export preset and itch.io build (release-checklist skill).
+- [ ] P2.34 Store page and trailer work starts now so wishlists can build (see Phase 3).
+- [ ] P2.35 `[owner]` Run the playtest; turn the notes into a report with the playtest-report skill.
+- [ ] P2.36 Fix the top playtest issues; gate review; write the Phase 3 steps.
+
+## Phase 3 - Steam page and demo (draft)
+
+Gate: 2,000+ wishlists before Next Fest.
+
+- [ ] P3.1 `[owner]` Pick the Next Fest date and plan this phase back from it.
+- [ ] P3.2 `[owner]` Steamworks account, Steam Direct fee, app ID.
+- [ ] P3.3 Store page: capsule art, description, screenshots; the hook is shown in the first image.
+- [ ] P3.4 Trailer. The 0-5 s shot list:
+  1. the pot crosses the kill line;
+  2. the kill prompt;
+  3. one more perfect;
+  4. a draw in the billions;
+  5. a bust by 10 s.
+- [ ] P3.5 Proposal, needs owner approval: Steam integration spike, with an ADR:
+  - GodotSteam for 4.7.x;
+  - offline and no-Steam behavior;
+  - (leaderboard score encoding is decided in P4.24).
+- [ ] P3.6 Proposal, needs owner approval: input remapping before the demo.
+- [ ] P3.7 Demo content: the slice plus 2 omens (6 total), polished. No new foes or charms.
+- [ ] P3.8 Demo build through Steam; release-checklist and security-audit skills.
+- [ ] P3.9 Track wishlists weekly. Proposal: at 1,000 or fewer, the owner decides whether to delay or enter
+  Next Fest, logged as an ADR.
+
+## Phase 4 - Full content (draft)
+
+Gate: the top Next Fest complaints are fixed. Split into 4a and 4b so a slip shows early.
+
+**4a - Act 2**
+- [ ] P4.1 `[core]` Tell kinds feint, double and grab, with tests.
+- [ ] P4.2 Act 2 stage values (HP x50 by act) with a balance-check pass.
+- [ ] P4.3-P4.8 Kitsune, Tanuki Ki Thief, Tengu, Kappa, Yuki-onna and Raijin's Herald, one step each.
+- [ ] P4.9 Haunted bamboo forest art; act 2 art coverage.
+
+**4b - Act 3, build and meta**
+- [ ] P4.10-P4.15 Gashadokuro, Nue, Rokurokubi, Onryo, Shadow Twin and Shogun of Ash, one step each.
+- [ ] P4.16 Burning castle art; act 3 art coverage.
+- [ ] P4.17-P4.19 Twin Blades, Nodachi and Cursed Blade, one step each.
+- [ ] P4.20 Charms up to about 40 and omens up to about 12, in batches of 4 with tests.
+- [ ] P4.21 Meta unlocks: run-end progress plus milestones; the full pool unlocked in about 25-35
+  runs.
+- [ ] P4.22 Dishonor 1-10, one rule each.
+- [ ] P4.23 Champion mode with the PROJECT_CONTEXT HP and lead formulas; run a balance check and raise any change with the owner.
+- [ ] P4.24 Steam leaderboard for the biggest draw, with an ADR for the score encoding. It is the first cut if the phase slips.
+- [ ] P4.25 `[owner]` Steam Next Fest; collect complaints in a playtest report.
+- [ ] P4.26 Fix the top complaints; gate review.
+
+## Phase 5 - Launch (draft)
+
+Gate: launched.
+
+- [ ] P5.1 Launch-checklist skill, final security audit and save migration test.
+- [ ] P5.2 Release build, store page final, launch-day patch notes.
+- [ ] P5.3 `[owner]` Launch.
+- [ ] P5.4 At most 1 patch and 1 content update before an owner go or no-go review.

@@ -6,7 +6,7 @@ say so instead of building it. Layers and event flow: `docs/ARCHITECTURE.md`. De
 
 ## Workflow (every step)
 
-1. Pick the next unfinished task of the current phase. One feature per step.
+1. Pick the next unticked step of the current phase in `docs/ROADMAP.md`. One feature per step; tick it in the same commit.
 2. Core changes: write the failing test first, then the code.
 3. Run `tools/check.ps1` until green.
 4. Run the game without blocking (dot-source `tools/godot_path.ps1`, then
