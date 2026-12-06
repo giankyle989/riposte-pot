@@ -1,10 +1,7 @@
-[gd_scene format=3 uid="uid://b7rp0tmain001"]
+[gd_scene load_steps=2 format=3 uid="uid://b7rp0tmain001"]
+
+[ext_resource type="PackedScene" path="res://scenes/duel.tscn" id="1_duel"]
 
 [node name="Main" type="Node2D"]
 
-[node name="Label" type="Label" parent="."]
-offset_left = 16.0
-offset_top = 16.0
-offset_right = 624.0
-offset_bottom = 48.0
-text = "Riposte Pot"
+[node name="Duel" parent="." instance=ExtResource("1_duel")]

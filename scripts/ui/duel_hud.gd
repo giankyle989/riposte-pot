@@ -1,0 +1,235 @@
+class_name DuelHud
+extends Control
+## Duel HUD: hero HP, foe HP bar, Ki meter with kill line, prompt, popups, pause and end text.
+## Draws core state and core events only; never judges timing (docs/ARCHITECTURE.md).
+
+const TEXT: Color = Color("f3eadb")
+const DIM_TEXT: Color = Color("d8cde6")
+const GOLD: Color = Color("f2c14e")
+const HP_ON: Color = Color("e8a0b0")
+const HP_OFF: Color = Color("3a2a44")
+const FOE_BAR: Color = Color("d9643a")
+const BAR_BACK: Color = Color("2a1a2e")
+const METER_BACK: Color = Color(0.08, 0.05, 0.11, 0.85)
+const BUST_COLOR: Color = Color("ff8a3c")
+const MISS_COLOR: Color = Color("b9aec9")
+const DODGE_COLOR: Color = Color("7fd1b9")
+const RED: Color = Color("ff4d5e")
+const OVERLAY: Color = Color(0.04, 0.02, 0.08, 0.7)
+
+const MARGIN: float = 16.0
+const PIP_RADIUS: float = 6.0
+const PIP_STEP: float = 18.0
+const BAR_WIDTH: float = 220.0
+const BAR_HEIGHT: float = 9.0
+const METER_X: float = 60.0
+const METER_Y: float = 318.0
+const METER_WIDTH: float = 520.0
+const METER_HEIGHT: float = 10.0
+const METER_HEADROOM_HP: float = 1.6
+const METER_HEADROOM_KI: float = 1.1
+const HINT_SECONDS: float = 1.2
+const POPUP_RISE: float = 28.0
+const POPUP_FADE: float = 1.1
+const POPUP_AT: Vector2 = Vector2(215.0, 185.0)
+const BIG_POPUP_AT: Vector2 = Vector2(320.0, 150.0)
+const DAMAGE_AT: Vector2 = Vector2(470.0, 140.0)
+const PULSE_SPEED: float = 8.0
+
+var paused: bool = false
+
+var _model: DuelModel
+var _foe: FoeData
+var _popups: Array[Dictionary] = []
+var _time: float = 0.0
+var _gold: int = 0
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func show_duel(model: DuelModel, foe: FoeData) -> void:
+	_model = model
+	_foe = foe
+	_popups.clear()
+	_gold = 0
+
+
+## Advances popup fades in real time.
+func tick(delta: float) -> void:
+	_time += delta
+	for p: Dictionary in _popups:
+		p["pos"] = (p["pos"] as Vector2) + Vector2(0.0, -POPUP_RISE * delta)
+		p["alpha"] = (p["alpha"] as float) - delta / POPUP_FADE
+	_popups = _popups.filter(func(p: Dictionary) -> bool: return (p["alpha"] as float) > 0.0)
+	queue_redraw()
+
+
+func on_event(event: DuelEvent) -> void:
+	match event.type:
+		DuelEvent.Type.PARRY_PERFECT:
+			_pop("PERFECT x%s" % Tuning.PARRY_PERFECT_MULT, POPUP_AT, GOLD, 22)
+		DuelEvent.Type.PARRY_GOOD:
+			_pop("good x%s" % Tuning.PARRY_GOOD_MULT, POPUP_AT, TEXT, 17)
+		DuelEvent.Type.WHIFF:
+			_pop(
+				"EARLY" if event.cause == DuelEvent.Cause.EARLY else "WHIFF",
+				POPUP_AT,
+				MISS_COLOR,
+				18
+			)
+		DuelEvent.Type.LOCKED:
+			_pop("LOCKED", POPUP_AT, MISS_COLOR, 14)
+		DuelEvent.Type.DODGED:
+			_pop("dodged", POPUP_AT, DODGE_COLOR, 14)
+		DuelEvent.Type.HIT:
+			_pop(
+				_cause_text(event.cause),
+				POPUP_AT,
+				RED if event.cause == DuelEvent.Cause.RED else TEXT,
+				18
+			)
+		DuelEvent.Type.BUST:
+			var why: String = "(%s)" % _cause_text(event.cause)
+			_pop(
+				"BUST! %s Ki exploded %s" % [NumberFormat.short(event.amount), why],
+				BIG_POPUP_AT,
+				BUST_COLOR,
+				20
+			)
+		DuelEvent.Type.DRAW_CANCELLED:
+			_pop("draw broken", BIG_POPUP_AT + Vector2(0.0, 24.0), BUST_COLOR, 14)
+		DuelEvent.Type.DRAW_DAMAGE:
+			var size: int = int(16.0 + 8.0 * log(event.amount + 1.0) / log(10.0))
+			_pop(NumberFormat.short(event.amount), DAMAGE_AT, GOLD, mini(size, 64))
+		DuelEvent.Type.FOE_DEFEATED:
+			_gold = event.gold
+			_pop("%s DEFEATED" % _foe.display_name.to_upper(), BIG_POPUP_AT, GOLD, 24)
+
+
+func _cause_text(cause: DuelEvent.Cause) -> String:
+	match cause:
+		DuelEvent.Cause.LATE:
+			return "LATE"
+		DuelEvent.Cause.RED:
+			return "RED: dodge it"
+		DuelEvent.Cause.EARLY:
+			return "EARLY"
+	return "hit"
+
+
+func _pop(text: String, pos: Vector2, color: Color, size: int) -> void:
+	_popups.append({"text": text, "pos": pos, "color": color, "size": size, "alpha": 1.0})
+
+
+# --- Drawing ---
+
+
+func _draw() -> void:
+	if _model == null:
+		return
+	_draw_hero_hp()
+	_draw_foe_bar()
+	_draw_meter()
+	_draw_prompt()
+	for p: Dictionary in _popups:
+		var color: Color = p["color"]
+		color.a = p["alpha"]
+		_text(p["text"], p["pos"], color, p["size"], HORIZONTAL_ALIGNMENT_CENTER)
+	if paused:
+		_draw_overlay("Paused", "Press pause (Esc / Start) to resume")
+	elif _model.state == DuelModel.State.WON:
+		_draw_overlay(
+			"%s defeated" % _foe.display_name, "+%d gold. Press parry for a new duel" % _gold
+		)
+	elif _model.state == DuelModel.State.LOST:
+		_draw_overlay("You fell", "Press parry for a new duel")
+
+
+func _draw_hero_hp() -> void:
+	for i: int in _model.hero_max_hp:
+		var center: Vector2 = Vector2(MARGIN + PIP_RADIUS + i * PIP_STEP, MARGIN + PIP_RADIUS)
+		draw_circle(center, PIP_RADIUS, HP_ON if i < _model.hero_hp else HP_OFF)
+	if _model.streak > 1:
+		_text(
+			"streak %d" % _model.streak, Vector2(MARGIN, 46.0), TEXT, 14, HORIZONTAL_ALIGNMENT_LEFT
+		)
+
+
+func _draw_foe_bar() -> void:
+	var right: float = size.x - MARGIN
+	var x: float = right - BAR_WIDTH
+	_text(_foe.display_name, Vector2(right, 22.0), TEXT, 15, HORIZONTAL_ALIGNMENT_RIGHT)
+	draw_rect(Rect2(x, 30.0, BAR_WIDTH, BAR_HEIGHT), BAR_BACK)
+	var fill: float = BAR_WIDTH * clampf(_model.foe_hp / _model.foe_max_hp, 0.0, 1.0)
+	var bar_color: Color = FOE_BAR
+	if _model.kill_reached():
+		bar_color = GOLD.lerp(TEXT, 0.5 + 0.5 * sin(_time * PULSE_SPEED))
+		draw_rect(Rect2(x - 2.0, 28.0, BAR_WIDTH + 4.0, BAR_HEIGHT + 4.0), GOLD, false, 2.0)
+	draw_rect(Rect2(x, 30.0, fill, BAR_HEIGHT), bar_color)
+	var hp_text: String = (
+		"%s / %s HP"
+		% [NumberFormat.short(_model.foe_hp, true), NumberFormat.short(_model.foe_max_hp, true)]
+	)
+	_text(hp_text, Vector2(right, 56.0), TEXT, 13, HORIZONTAL_ALIGNMENT_RIGHT)
+
+
+func _draw_meter() -> void:
+	var damage: float = _model.draw_damage()
+	var top: float = maxf(maxf(_model.foe_hp * METER_HEADROOM_HP, damage * METER_HEADROOM_KI), 1.0)
+	draw_rect(Rect2(METER_X - 4.0, METER_Y - 4.0, METER_WIDTH + 8.0, 18.0), METER_BACK)
+	var fill: float = METER_WIDTH * minf(1.0, damage / top)
+	draw_rect(Rect2(METER_X, METER_Y, fill, METER_HEIGHT), GOLD)
+	if _model.foe_hp > 0.0:
+		var kill_x: float = METER_X + METER_WIDTH * minf(1.0, _model.foe_hp / top)
+		draw_rect(Rect2(kill_x - 1.5, METER_Y - 8.0, 3.0, 26.0), GOLD)
+		_text("kill", Vector2(kill_x, METER_Y - 11.0), GOLD, 12, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(
+		"%s Ki" % NumberFormat.short(_model.ki),
+		Vector2(METER_X, METER_Y - 10.0),
+		GOLD,
+		18,
+		HORIZONTAL_ALIGNMENT_LEFT
+	)
+
+
+func _draw_prompt() -> void:
+	if _model.state != DuelModel.State.FIGHTING:
+		return
+	var message: String = ""
+	var color: Color = DIM_TEXT
+	if _model.kill_reached():
+		message = "KILL: [draw] or ride?"
+		color = GOLD
+	elif _model.ki > 0.0:
+		message = "%d%% of the kill" % int(100.0 * _model.draw_damage() / _model.foe_hp)
+	elif _model.clock < HINT_SECONDS:
+		message = "Parry when the strike reaches the ring"
+	_text(message, Vector2(size.x / 2.0, METER_Y + 32.0), color, 14, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _draw_overlay(title: String, subtitle: String) -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), OVERLAY)
+	_text(title, Vector2(size.x / 2.0, size.y / 2.0), TEXT, 30, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(
+		subtitle,
+		Vector2(size.x / 2.0, size.y / 2.0 + 28.0),
+		DIM_TEXT,
+		14,
+		HORIZONTAL_ALIGNMENT_CENTER
+	)
+
+
+func _text(
+	text: String, pos: Vector2, color: Color, font_size: int, align: HorizontalAlignment
+) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+	var x: float = pos.x
+	if align == HORIZONTAL_ALIGNMENT_CENTER:
+		x -= width / 2.0
+	elif align == HORIZONTAL_ALIGNMENT_RIGHT:
+		x -= width
+	draw_string(font, Vector2(x, pos.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, color)

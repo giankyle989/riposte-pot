@@ -28,54 +28,54 @@ Gate: the owner signs off the side-by-side checklist against v4 (PROJECT_CONTEXT
 Before P1.3.1, write the task 3 implementation plan (core API, events, file list).
 
 **Data and tuning**
-- [ ] P1.3.1 `[data]` `scripts/data/foe_data.gd` (hp, gap range, lead, phrases, red chance,
+- [x] P1.3.1 `[data]` `scripts/data/foe_data.gd` (hp, gap range, lead, phrases, red chance,
   strike scale, foe index, base gold) and `data/foes/ronin.tres`.
-- [ ] P1.3.2 `[data]` Add `MAX_FRAME_DT` and `SLOWMO_SCALE` (from v4) to `Tuning`. Remove
+- [x] P1.3.2 `[data]` Add `MAX_FRAME_DT` and `SLOWMO_SCALE` (from v4) to `Tuning`. Remove
   `STRIKE_LATE_HIT`; the late-hit time is derived from the good window.
 
 **Core rules (`[core]`, test first)**
-- [ ] P1.3.3 Duel clock and phrase scheduler.
+- [x] P1.3.3 Duel clock and phrase scheduler.
   - Uses a seeded RNG, drawing the gap first and then one red roll per strike.
   - Impact time = now + lead + offset.
   - `advance` gives the same result however `dt` is split.
-- [ ] P1.3.4 Parry resolution.
+- [x] P1.3.4 Parry resolution.
   - Candidates within ±window, inclusive; choose the closest, the earlier one on a tie.
   - Perfect is checked before good.
   - A chosen red strike is a hit.
   - Whiff gives a 0.35 s lockout.
   - A strike past the window is a late hit.
-- [ ] P1.3.5 Ki banking.
+- [x] P1.3.5 Ki banking.
   - Good: (Ki + damage) x 1.25. Perfect: (Ki + damage) x 1.6.
   - Strike damage formula with the foe index.
   - Streak counting and its reset rules; a slow-motion event on every 5th perfect.
-- [ ] P1.3.6 Dodge.
+- [x] P1.3.6 Dodge.
   - 0.28 s evasive, 0.45 s cooldown counted from the press.
   - A parry press while evasive is ignored.
   - Dodge is allowed during the whiff lockout.
-- [ ] P1.3.7 Getting hit.
+- [x] P1.3.7 Getting hit.
   - Bust: Ki to 0 and -2 HP. With no Ki: -1 HP.
   - Events carry the cause (early, late, red, locked).
-- [ ] P1.3.8 Draw.
+- [x] P1.3.8 Draw.
   - Instant; strikes within 0.14 s of impact still land.
   - Damage at 0.55 s, end at 0.95 s.
   - Inputs ignored until the end; next phrase at least 0.7 s later.
   - Draw with Ki 0 does nothing.
-- [ ] P1.3.9 Duel end.
+- [x] P1.3.9 Duel end.
   - Foe dies only on a draw.
   - Overkill gold = floor formula, reported as an event value only (no gold state until Phase 2).
   - Win heals 1 HP up to max; hero death ends the duel.
-- [ ] P1.3.10 Short number formatter (ADR 0005): 3 significant figures; Ki rounds down and HP
+- [x] P1.3.10 Short number formatter (ADR 0005): 3 significant figures; Ki rounds down and HP
   rounds up; tested from 0 to 1e300.
 
 **View (`[view]`)**
-- [ ] P1.3.11 `scenes/duel.tscn` and `scripts/duel.gd` with placeholder shapes.
+- [x] P1.3.11 `scenes/duel.tscn` and `scripts/duel.gd` with placeholder shapes.
   - Input is fed to the core per the ARCHITECTURE frame order.
   - `dt` is clamped.
   - Strikes travel to the parry ring; the red strike shows "!".
-- [ ] P1.3.12 HUD: Ki meter with kill line, hero HP, foe HP bar, and the percent and kill prompt.
-- [ ] P1.3.13 Popups: PERFECT, good, WHIFF, EARLY, LATE, LOCKED, BUST with cause, DEFEATED.
-- [ ] P1.3.14 Draw cinematic placeholder: darken, dash, hanging slash line, damage number.
-- [ ] P1.3.15 Pause.
+- [x] P1.3.12 HUD: Ki meter with kill line, hero HP, foe HP bar, and the percent and kill prompt.
+- [x] P1.3.13 Popups: PERFECT, good, WHIFF, EARLY, LATE, LOCKED, BUST with cause, DEFEATED.
+- [x] P1.3.14 Draw cinematic placeholder: darken, dash, hanging slash line, damage number.
+- [x] P1.3.15 Pause.
   - Freezes the clock and strikes; ignored during the draw.
   - Focus loss and gamepad disconnect pause.
   - No pause menu yet (Phase 2, P2.26): a plain "Paused" overlay; pressing `pause` again resumes.
