@@ -1,8 +1,8 @@
 class_name DuelSound
 extends Node
-## Placeholder duel sounds, synthesized at startup until the Phase 2 audio pass.
-## Parries are blade-on-blade blocks: a hard click, a scraping edge and a short, bright steel
-## clang. A perfect adds a long ringing tail. Parry pitch rises through the streak.
+## Duel sounds. Sword steel is recorded (DRAGON-STUDIO on Pixabay, trimmed to the attack; see
+## THIRD_PARTY_NOTICES.md). Dodge and heartbeat are still synthesized placeholders.
+## Parry pitch rises through the streak.
 
 const MIX_RATE: int = 44100
 const PLAYERS: int = 8
@@ -10,76 +10,23 @@ const PITCH_STEP: float = 0.05
 const PITCH_MAX: float = 2.0
 const SAMPLE_MAX: float = 32767.0
 const PEAK: float = 0.9
-## Steel partial ratios (inharmonic, like a struck blade).
-## Dense, slightly detuned pairs beat against each other like a struck edge.
-const BLADE_RATIOS: PackedFloat32Array = [1.0, 1.006, 1.47, 2.09, 2.11, 2.56, 3.18, 3.89]
-const RING_RATIOS: PackedFloat32Array = [1.0, 1.004, 2.04, 2.98]
-const CLICK_RATIOS: PackedFloat32Array = [1.0, 1.5, 2.9]
+const WHIFF_DB: float = -6.0
 
-var _block: AudioStreamWAV
-var _block_perfect: AudioStreamWAV
-var _whiff: AudioStreamWAV
-var _hit: AudioStreamWAV
-var _bust: AudioStreamWAV
-var _sheathe: AudioStreamWAV
-var _slash: AudioStreamWAV
-var _heart: AudioStreamWAV
-var _dodge: AudioStreamWAV
+var _block: AudioStream = preload("res://audio/sfx/sword_block.wav")
+var _block_perfect: AudioStream = preload("res://audio/sfx/sword_perfect.wav")
+var _whiff: AudioStream = preload("res://audio/sfx/sword_whiff.wav")
+var _hit: AudioStream = preload("res://audio/sfx/sword_hit.wav")
+var _bust: AudioStream = preload("res://audio/sfx/sword_break.wav")
+var _sheathe: AudioStream = preload("res://audio/sfx/sword_unsheathe.wav")
+var _slash: AudioStream = preload("res://audio/sfx/sword_slash.wav")
+var _heart: AudioStream
+var _dodge: AudioStream
 var _players: Array[AudioStreamPlayer] = []
 var _next_player: int = 0
 
 
 func _ready() -> void:
-	# Sword block: bright, short, dense steel partials with slight detune, a scraping edge and
-	# a hard click. No low thump (that reads as a plate).
-	_block = _stream(
-		[
-			_noise(0.012, 400.0, 9000.0, true),
-			_band_noise(0.07, 6500.0, 3500.0, 5.0, 0.001, 45.0),
-			_metal(0.22, 1850.0, BLADE_RATIOS, 26.0),
-		],
-		[0.6, 0.5, 0.8],
-		0.8
-	)
-	_block_perfect = _stream(
-		[
-			_noise(0.012, 400.0, 10000.0, true),
-			_band_noise(0.07, 7000.0, 4000.0, 5.0, 0.001, 45.0),
-			_metal(0.2, 1850.0, BLADE_RATIOS, 26.0),
-			_metal(0.8, 2650.0, RING_RATIOS, 4.5),
-		],
-		[0.6, 0.45, 0.6, 0.55],
-		0.9
-	)
-	_whiff = _stream([_band_noise(0.16, 500.0, 2200.0, 1.5, 0.06, 25.0)], [1.0], 0.35)
 	_dodge = _stream([_band_noise(0.12, 300.0, 900.0, 1.2, 0.04, 30.0)], [1.0], 0.25)
-	_hit = _stream(
-		[_drop(0.22, 140.0, 45.0, 14.0), _noise(0.08, 50.0, 1200.0, false)], [0.8, 0.5], 0.75
-	)
-	_bust = _stream(
-		[
-			_drop(0.6, 90.0, 30.0, 6.0),
-			_noise(0.6, 6.0, 900.0, false),
-			_noise(0.05, 80.0, 6000.0, true)
-		],
-		[0.8, 0.7, 0.4],
-		0.9
-	)
-	_sheathe = _stream(
-		[_metal(0.06, 2400.0, CLICK_RATIOS, 60.0), _noise(0.02, 200.0, 6000.0, true)],
-		[0.6, 0.5],
-		0.35
-	)
-	# Slash: a fast whoosh sweeping up through the air, then the edge's sliding "shing".
-	_slash = _stream(
-		[
-			_band_noise(0.22, 400.0, 4500.0, 2.0, 0.07, 20.0),
-			_offset(_band_noise(0.4, 7000.0, 5500.0, 9.0, 0.01, 9.0), 0.05),
-			_offset(_metal(0.45, 3100.0, RING_RATIOS, 8.0), 0.05),
-		],
-		[1.0, 0.45, 0.2],
-		0.85
-	)
 	var beat: PackedFloat32Array = _drop(0.12, 70.0, 40.0, 25.0)
 	_heart = _stream([beat, _offset(beat, 0.18)], [1.0, 0.7], 0.8)
 	for i: int in PLAYERS:
@@ -94,7 +41,7 @@ func parry(perfect: bool, streak: int) -> void:
 
 
 func whiff() -> void:
-	_play(_whiff)
+	_play(_whiff, 1.0, WHIFF_DB)
 
 
 func hit() -> void:
@@ -121,42 +68,16 @@ func dodge() -> void:
 	_play(_dodge)
 
 
-func _play(stream: AudioStreamWAV, pitch: float = 1.0) -> void:
+func _play(stream: AudioStream, pitch: float = 1.0, volume_db: float = 0.0) -> void:
 	var player: AudioStreamPlayer = _players[_next_player]
 	_next_player = (_next_player + 1) % _players.size()
 	player.stream = stream
 	player.pitch_scale = pitch
+	player.volume_db = volume_db
 	player.play()
 
 
 # --- Synthesis (mono float buffers at MIX_RATE) ---
-
-
-## Struck metal: decaying sine partials; higher partials die faster.
-func _metal(
-	seconds: float, base: float, ratios: PackedFloat32Array, decay: float
-) -> PackedFloat32Array:
-	var out: PackedFloat32Array = _silence(seconds)
-	for i: int in out.size():
-		var t: float = float(i) / MIX_RATE
-		var value: float = 0.0
-		for k: int in ratios.size():
-			value += sin(TAU * base * ratios[k] * t) * exp(-t * decay * (1.0 + 0.5 * k)) / (1.0 + k)
-		out[i] = value
-	return out
-
-
-## Decaying noise through a one-pole filter: low-pass, or high-pass for a sharp click.
-func _noise(seconds: float, decay: float, cutoff: float, high_pass: bool) -> PackedFloat32Array:
-	var out: PackedFloat32Array = _silence(seconds)
-	var alpha: float = 1.0 - exp(-TAU * cutoff / MIX_RATE)
-	var low: float = 0.0
-	for i: int in out.size():
-		var raw: float = randf_range(-1.0, 1.0)
-		low += alpha * (raw - low)
-		var value: float = raw - low if high_pass else low
-		out[i] = value * exp(-float(i) / MIX_RATE * decay)
-	return out
 
 
 ## Sine whose pitch falls from start to end: thuds, booms and heartbeats.

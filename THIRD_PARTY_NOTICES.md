@@ -28,3 +28,19 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Sword sound effects (DRAGON-STUDIO, Pixabay)
+
+Source: the "Sword Sounds" collection by DRAGON-STUDIO, https://pixabay.com/collections/sword-sounds-29859284/,
+under the Pixabay Content License (free for commercial use, no attribution required; not to be
+redistributed as standalone files). Trimmed to the attack, mono and normalized in `audio/sfx/`:
+
+| File | Pixabay sound (ID) |
+|---|---|
+| `sword_block.wav` | Sword Clash/Hit (393837) |
+| `sword_perfect.wav` | Sword Fight 2 (393846), first clash only |
+| `sword_slash.wav` | Violent Sword Slice (393848) |
+| `sword_unsheathe.wav` | Sword Unsheathing (393851) |
+| `sword_hit.wav` | Armor Impact from Sword (393843) |
+| `sword_break.wav` | Sword Breaking Sound Effect (393840) |
+| `sword_whiff.wav` | Sword Slice (393847) |
