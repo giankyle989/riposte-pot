@@ -10,7 +10,7 @@ const HERO_MAX_HP: int = 5
 const DUEL_WIN_HEAL: int = 1
 
 # --- Strikes ---
-## Strike damage = STRIKE_BASE_DAMAGE * STRIKE_DAMAGE_GROWTH ^ (foe index in run) * foe strike scale.
+## Strike damage = BASE * GROWTH ^ (foe index in run) * foe strike scale.
 const STRIKE_BASE_DAMAGE: float = 10.0
 const STRIKE_DAMAGE_GROWTH: float = 1.6
 ## A strike this far past its impact time, unparried, hits the hero.
