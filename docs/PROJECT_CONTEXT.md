@@ -4,6 +4,10 @@ Riposte Pot is a 2D side-view duel roguelite for Steam, set in feudal Japan with
 
 The hook is the press-your-luck decision: a parry is a bet, not an attack. Every system protects that decision.
 
+- **Player fantasy:** the calm duelist who rides a rising pot and ends it with one killing draw (an iai strike).
+- **Target player:** roguelite players who like timing and risk.
+- **Comparable games:** Balatro (absurd numbers, run building), Sekiro (parry timing), Punch-Out!! (readable tells, one-on-one), Slay the Spire (branching run map).
+
 This file is the source of truth for design and scope. Build what it says. Do not add features, systems or content beyond the current phase.
 
 ## Design pillars
@@ -11,6 +15,8 @@ This file is the source of truth for design and scope. Build what it says. Do no
 1. **A parry is a bet.** Banking and cashing out is the core decision in every duel.
 2. **Readable tells make it fair.** Every attack announces itself with one clear tell.
 3. **The run makes you absurd.** Blades, charms and omens push late-run draws into the billions.
+
+When pillars conflict, 1 and 2 beat 3. A tell is never made harder to read for spectacle or scale.
 
 ## Fixed decisions
 
@@ -33,7 +39,7 @@ This file is the source of truth for design and scope. Build what it says. Do no
 
 - Work in small steps: one feature per step, and the game must run after every step. Commit to git after each working step with a clear message.
 - Use static typing in GDScript.
-- Put every tuning number in `scripts/tuning.gd` (an autoload named `Tuning`). Never hard-code a tuning value in gameplay scripts.
+- Put every global rule number in `scripts/tuning.gd` (an autoload named `Tuning`). Per-foe values (HP, gap, lead, phrases, red chance, strike scale) live in `data/foes/*.tres`. Per-blade, per-charm and per-omen values live in their own `.tres` files. Never hard-code a tuning value in gameplay scripts.
 - Content (foes, blades, charms, omens, map stops) is data: custom `Resource` scripts saved as `.tres` files.
 - Use placeholder shapes until the Phase 2 art. Timing must never depend on animation length; animations follow the timing data.
 - Timing is everything in a parry game. Drive strike timing from the duel clock (accumulated `delta`), never from frame counts or animation signals.
@@ -46,6 +52,7 @@ This file is the source of truth for design and scope. Build what it says. Do no
   ```
   scenes/        main.tscn, duel.tscn, map.tscn, shop.tscn, ui/
   scripts/       tuning.gd, run_state.gd, meta.gd, duel.gd, foe.gd, strike.gd, map.gd, ui/
+                 (foe.gd and strike.gd are view scripts: drawing only, no rules)
   scripts/core/  pure duel logic (RefCounted, no nodes); exact files decided in Phase 1 task 3
   scripts/data/  Resource scripts for .tres content
   data/          foes/, blades/, charms/, omens/, acts/   (.tres files)
@@ -54,7 +61,10 @@ This file is the source of truth for design and scope. Build what it says. Do no
   addons/gut/    vendored GUT test framework
   art/ audio/
   ```
-- **Autoloads:** `Tuning` (constants), `RunState` (HP, gold, blade, charms, omens, act, map position, stats), `Meta` (unlocks and Dishonor level, saved to `user://save.json`).
+- **Autoloads:** `Tuning` (constants), `RunState` (run seed, HP, gold, blade, charms, omens, act, map position, stats), `Meta` (unlocks, Dishonor level, settings and tutorial flags, saved to `user://save.json`; format in ADR 0006).
+- **Numbers:** Ki, damage and foe HP are `float`. Hero HP, gold and counts are `int` (ADR 0005).
+- **Settings menu:** master, music and SFX volume; window mode; shake and flash intensity (0-100%); reduce flashes; slow motion on or off; button prompt style. Every menu works with keyboard only and with gamepad only, with Back on Esc and B.
+- **Text:** one pixel font, at least 8 px tall at 640 x 360.
 - **Input map:**
   | Action | Keyboard | Mouse | Gamepad |
   |---|---|---|---|
@@ -65,59 +75,80 @@ This file is the source of truth for design and scope. Build what it says. Do no
 
 ## The duel (starting values from prototype v4)
 
+### Duel clock and input
+- The duel clock advances only through the core's `advance(dt)` (ADR 0002). `advance` gives the same result however `dt` is split: `advance(0.1)` equals ten calls of `advance(0.01)`. The view clamps `dt` to `Tuning.MAX_FRAME_DT`, so a frame hitch cannot skip a window.
+- A press is judged at the duel clock value before this frame's `advance(dt)`. During hit stop the clock is frozen, so a press is judged at that frozen value. Presses are not buffered.
+- Presses during the draw cinematic or pause are ignored.
+- Hit stop and slow-motion durations are counted in real (unscaled) seconds. Hit stop passes `dt = 0`. Slow motion multiplies `dt` by `Tuning.SLOWMO_SCALE` (value taken from v4 in task 3). A new hit stop takes the max of the remaining and the new duration, not the sum. Hit stop overrides slow motion, and slow motion resumes afterwards.
+- **Pause** freezes the duel clock and every strike. It is ignored during the draw cinematic. Losing window focus or disconnecting the gamepad pauses automatically (after the cinematic ends, if one is playing). The pause menu has Resume, Settings and Quit run.
+- **Determinism:** `RunState.run_seed` is set at run start. Each duel's RNG is seeded from `run_seed` plus the stop index. At phrase start the core draws the gap first, then one red roll per strike in order, even when the red chance is 0%.
+
 ### Strikes
 - The foe attacks in **phrases**: groups of 1-5 strikes with fixed offsets in seconds, for example `[0, 0.26, 0.52]`.
-- When a phrase starts, each strike gets an impact time = now + lead + offset. The strike travels visibly from the foe to the hero's parry ring over `lead` seconds.
+- When a phrase starts, each strike gets an impact time = now + lead + offset. The strike travels visibly from the foe to the hero's parry ring over `lead` seconds, and its tell shows from impact - lead.
 - After a phrase, the next phrase starts after the last impact plus a random gap from the foe's gap range.
-- Strike damage = 10 x 1.6^(foe index in the run) x foe strike scale.
-- Each strike has a chance to be **red** (unparryable). Red strikes show a red flash and a "!" mark.
+- Strike damage = 10 x 1.6^(foe index) x foe strike scale. **Foe index** is the foe's fixed slot, independent of the path taken: act 1 is 0-5 (Ronin 0 to Akaoni Warlord 5), act 2 is 6-11, act 3 is 12-17, Champion k is 18 + k.
+- Each strike has a `kind`: normal, red, feint, double or grab (see Tell types). Phase 1 builds normal and red only.
+- Each strike has a chance to be **red** (unparryable), rolled when the phrase starts. Red strikes show a red flash and a "!" mark for their whole lead.
 
 ### Parry
-- On `parry`, find the unresolved strike whose impact time is closest to now.
-  - Within ±0.14 s: **good parry**. Ki = (Ki + strike damage) x 1.25.
+- On `parry`, take the unresolved strikes whose impact time is within ±0.14 s of now (bounds inclusive).
+  - None: **whiff**. Parry is locked out for 0.35 s.
+  - Otherwise choose the closest one; on a tie, the earlier one. Check perfect before good.
   - Within ±0.06 s: **perfect parry**. Ki = (Ki + strike damage) x 1.6. Every 5th perfect in a streak triggers 0.2 s slow motion.
-  - Red strike: parrying it counts as getting hit.
-  - No strike in range: **whiff**. Parry is locked out for 0.35 s.
-- A strike that passes its impact time by more than 0.14 s unparried hits the hero.
+  - Within ±0.14 s: **good parry**. Ki = (Ki + strike damage) x 1.25.
+  - If the chosen strike is red, it resolves as a hit at once.
+  - A successful parry has no lockout.
+- A strike hits the hero once it is more than the current good window (after charm and blade modifiers) past its impact time. `STRIKE_LATE_HIT` is derived from that window, never set on its own, so there is never a gap or overlap between "parryable" and "hit".
+- **Streak** = consecutive successful parries. Whiffs, hits and draws reset it; dodges do not. "Every 5th perfect" counts perfects within the current streak.
 
 ### Dodge
-- `dodge` makes the hero evasive for 0.28 s, with a 0.45 s cooldown.
-- A strike that lands during a dodge is avoided. Dodging banks nothing, so dodging a normal strike costs the Ki gain but keeps the pot.
+- `dodge` makes the hero evasive for 0.28 s. The 0.45 s cooldown counts from the press.
+- A strike is avoided if the hero is evasive at its impact time; it then resolves with no effect. Dodging banks nothing, so dodging a normal strike costs the Ki gain but keeps the pot.
+- A `parry` press while evasive is ignored (no whiff). Dodge is allowed during the whiff lockout.
 
 ### Getting hit
 - With Ki in the pot: **bust**. The pot explodes, Ki = 0, the hero loses 2 HP.
 - With no Ki: the hero loses 1 HP.
-- The parry streak resets on any hit.
+- Any hit resets the streak.
 
 ### The draw (cash out)
-- `draw` with Ki > 0 starts a cinematic draw: the screen darkens, the hero dashes through the foe, a slash line hangs in the air.
-- Damage equal to the whole pot lands 0.55 s after the press; the cinematic ends at 0.95 s. All incoming strikes are cancelled. Ki resets to 0.
+- `draw` with Ki > 0 starts a cinematic draw at once: the screen darkens, the hero dashes through the foe, a slash line hangs in the air. `draw` with Ki = 0 does nothing.
+- **No panic escape:** strikes already within 0.14 s of impact at the press still resolve normally, so a bust can still happen. All other strikes are cancelled.
+- Damage equal to the whole pot (after blade and omen multipliers) lands 0.55 s after the press; the cinematic ends at 0.95 s. Ki resets to 0. Apart from those late strikes, the hero cannot be hit until 0.95 s, and parry, dodge and draw presses are ignored until then.
+- Draw is allowed during the whiff lockout and during a dodge, and it ends the dodge.
 - After the draw, the foe's next phrase starts at least 0.7 s later.
 - If the foe survives, the duel continues with an empty pot.
 
 ### Readability of the bet
-- **Kill line:** the Ki meter shows a mark at the foe's remaining HP, so "enough to kill" is visible at a glance.
-- When Ki ≥ foe HP: the foe's health bar glows gold and pulses, a red vignette pulses like a heartbeat, and the prompt reads "Cash out now = KILL. Or ride it higher?".
-- Below the kill line, the prompt shows Ki as a percentage of the foe's HP.
+- **Kill line:** the Ki meter shows a mark where draw damage (Ki after blade and omen multipliers) equals the foe's remaining HP, so "enough to kill" is visible at a glance. The kill-line state comes from exact values, never from displayed text.
+- When draw damage ≥ foe remaining HP: the foe's health bar glows gold and pulses, a dark gold vignette pulses like a heartbeat (red is reserved for the unparryable tell), and the prompt reads "KILL: [draw] or ride?".
+- Below the kill line, the prompt shows draw damage as a percentage of the foe's remaining HP.
 - The hero glows with a radius that grows with log10(Ki).
+- **Why was I hit:** a whiff shows "EARLY" when the nearest strike is still incoming. A strike that passes unparried shows "LATE". A press during the whiff lockout shows "LOCKED". A bust popup names its cause.
 
 ### Overkill pays
-- Ki above the kill line converts to gold: gold reward = base gold x (1 + min(2, excess Ki / foe max HP)). Base gold: duel 10, elite 25, boss 60.
+- Gold is paid once, on the killing draw: excess = draw damage - foe remaining HP. Gold reward = floor(base gold x (1 + min(2, excess / foe max HP))) x each gold multiplier (charms, omens). Base gold: duel 10, elite 25, boss 60.
+- Example: Ronin at full HP (60) drawn with 100 Ki: excess 40, floor(10 x 1.667) = 16 gold.
 
 ### Duel end
 - Winning a duel heals 1 HP (up to max). The hero starts each run with 5 HP (max 5).
 
 ## Tell types
 
-Every attack uses exactly one tell, so players learn tells, not foes.
+Every attack uses exactly one tell, so players learn tells, not foes. Every tell differs by shape and sound as well as color, so it reads without color vision.
 
-| Tell | Look | Correct answer |
-|---|---|---|
-| Normal | White wind-up flash | Parry |
-| Red | Red flash and "!" | Dodge |
-| Feint | Long pause before the strike | Wait, then parry; early presses whiff |
-| Double | Double flash | Two hits, parry both |
-| Grab | Purple glow | Dodge; a successful grab steals half the pot |
+| Tell | Look | Shape / Sound | Correct answer |
+|---|---|---|---|
+| Normal | White wind-up flash | Single flash / steel ring | Parry |
+| Red | Red flash and "!" | "!" mark / low gong | Dodge |
+| Feint | Long pause before the strike | Wind-up held with a tremble / breath-in | Wait, then parry; early presses whiff |
+| Double | Double flash | Two flash pulses / two rings | Two hits, parry both |
+| Grab | Purple glow | Open-hand icon / rattling chain | Dodge; a successful grab steals half the pot |
+
+- **Feint:** the wind-up holds an extra `feint_hold` seconds (foe data) before travel starts.
+- **Double:** two strikes that share one tell.
+- **Grab:** only a dodge avoids it. A parried or undodged grab lands: it removes floor(Ki / 2), with no HP loss and no bust.
 
 ## Foes
 
@@ -126,14 +157,14 @@ Each foe is a timing profile plus one twist on the pot decision. Stage values fr
 | Foe | Act | Role | HP | Gap | Lead | Phrases | Red | Scale | Twist |
 |---|---|---|---|---|---|---|---|---|---|
 | Ronin | 1 | Regular | 60 | 0.9-1.3 | 1.05 | [0], [0], [0, 0.4] | 0% | 1.0 | Tutorial foe, no twist |
-| Masked Duelist | 1 | Regular | 500 | 0.7-1.1 | 0.95 | [0], [0, 0.32], [0, 0.26, 0.52] | 8% | 0.9 | Fast combos; perfects come often |
+| Masked Duelist | 1 | Regular | 500 | 0.7-1.1 | 0.95 | [0], [0, 0.32], [0, 0.26, 0.52] | 8% | 0.9 | Fast combos; perfects come often; a whiff halves the pot |
 | Ashigaru Archer | 1 | Regular | 1,200 | 0.8-1.2 | 1.1 | [0], [0, 0.45] | 25% | 1.0 | Red arrows force dodges, which pause banking |
 | Oni Brute | 1 | Regular | 4,000 | 0.75-1.15 | 0.9 | [0], [0, 0.5], [0, 0.24, 0.48] | 18% | 1.4 | Parries add a lot of Ki, but a bust costs 3 HP |
-| Twin Kunoichi | 1 | Elite | 40,000 | 0.55-0.9 | 0.8 | [0, 0.2], [0, 0.2, 0.4], [0, 0.16, 0.32, 0.62] | 15% | 1.0 | Two foes, strikes alternate sides |
+| Twin Kunoichi | 1 | Elite | 40,000 | 0.55-0.9 | 0.8 | [0, 0.2], [0, 0.2, 0.4], [0, 0.16, 0.32, 0.62] | 15% | 1.0 | Two foes with two HP bars (20,000 each, 40,000 total); strikes alternate between them; a draw hits only the twin that struck last |
 | Akaoni Warlord | 1 | Boss | 600,000 | 0.5-0.85 | 0.72 | [0, 0.22, 0.44], [0, 0.17, 0.34, 0.51], [0, 0.3, 0.46, 0.62, 0.92] | 22% | 1.6 | 3 phases; each phase change heals the boss 30%, so a draw just before it is the big decision |
 | Kitsune | 2 | Regular | scales | | | | | | Feints and delayed strikes punish early presses |
 | Tanuki Ki Thief | 2 | Regular | scales | | | | | | Grabs steal half the pot |
-| Tengu | 2 | Regular | scales | | | | | | Strikes from above and below; red rate 30% |
+| Tengu | 2 | Regular | scales | | | | | | Strikes from above and below (cosmetic only, no directional input); red rate 30% |
 | Kappa | 2 | Regular | scales | | | | | | Doubles only; parrying both refunds 1 HP once per duel |
 | Yuki-onna | 2 | Elite | scales | | | | | | Pot slowly freezes: Ki decays 3% per second |
 | Raijin's Herald | 2 | Boss | scales | | | | | | Lightning phrases speed up the longer the pot rides |
@@ -142,8 +173,10 @@ Each foe is a timing profile plus one twist on the pot decision. Stage values fr
 | Rokurokubi | 3 | Regular | scales | | | | | | Strike lead shrinks after each parry |
 | Onryo | 3 | Regular | scales | | | | | | A bust also removes one charm for the duel |
 | Shadow Twin | 3 | Elite | scales | | | | | | Copies the hero's last 5 parries back as its phrase |
-| Shogun of Ash | 3 | Boss | scales | | | | | | Final boss; phases with new tells; phase changes heal |
+| Shogun of Ash | 3 | Boss | scales | | | | | | Final boss; each phase recombines the five tells faster (no new tells); phase changes heal |
 
+- **Ronin teaches by play.** One-time prompts, each with the current device's button glyph: "Parry when the flash hits the ring" (first strike), "Ki banked. Draw to cash out" (first parry), "Hit while holding Ki = BUST" (first bust), and the kill prompt (first time the kill line is reached). Dodge is taught on the first red strike (Masked Duelist). Seen prompts are stored in `Meta`.
+- **Akaoni Warlord phases:** phases change at 2/3 and 1/3 of max HP. Draw damage carries through thresholds. Each heal (30% of max HP) applies after the draw resolves, and only if the boss survives. The kill line shows current HP and ignores pending heals.
 - Act 2 and 3 foes use the same stage format; their numbers are tuned in Phase 4 using the act 1 values as the base (HP roughly x10 per regular foe step).
 - Foe HP within a run also scales by act: act 2 x50, act 3 x2,500 relative to act 1 values.
 - **Champion mode** (after a win): Champion k has HP = 600,000 x 12^k, lead = max(0.5, 0.72 - 0.04 x k), and the boss phrase set.
@@ -151,11 +184,14 @@ Each foe is a timing profile plus one twist on the pot decision. Stage values fr
 ## Run structure
 
 - A run is 3 acts. Each act is a branching map of 6 columns of stops, 2-3 lanes wide, followed by the act boss.
-- **Stop types:** Duel, Elite duel (better reward), Shrine (choose 1 of 3 charms), Merchant (buy charms, omens, healing with gold), Rest (heal 2 HP or remove a charm).
+- **Stop types:** Duel, Elite duel (elite base gold, then choose 1 of 3 charms as at a Shrine), Shrine (choose 1 of 3 charms), Merchant (buy charms, omens, healing with gold), Rest (heal 2 HP or remove a charm).
 - Each act map has at least 1 shrine, 1 merchant, 1 rest and 1 elite.
 - The run ends when HP hits 0 or the act 3 boss falls. A win unlocks Champion mode for that run.
 - The end screen shows foes defeated, furthest stop, biggest draw, and blade and charms used.
+- **Gold** starts at 0 each run, carries between acts and is lost when the run ends.
+- **Merchant stock:** 3 charms and 2 omens drawn uniformly from the unlocked pools, with no duplicates and no charms already owned, plus unlimited heals. No restock. Shrine and elite offers use the same draw rule.
 - **Merchant prices (starting values):** charm 40-60 gold, omen 20 gold, heal 1 HP 15 gold.
+- **Pacing:** a path holds about 4 fights plus the boss per act (about 15 per run). Time targets: regular duel 45-75 s, elite 90 s, boss 120-180 s, map and shop about 20 s per stop, about 22-28 minutes per run. These are estimates; check them against the v4 prototype's Ronin and Akaoni fights.
 
 ## Build system
 
@@ -167,7 +203,16 @@ Each foe is a timing profile plus one twist on the pot decision. Stage values fr
 | Nodachi | Draw deals x2, but parry windows are 20% tighter | High skill |
 | Cursed Blade | Ki grows x1.5 faster, but decays 5% every second you hold it | Fast, aggressive |
 
+### Modifier rules
+- **Parry windows:** effective window = (base + additive charms) x blade multiplier, applied to both the good and the perfect window.
+- **Gold multipliers** multiply the final reward (see Overkill pays).
+- **Cursed Blade:** each parry multiplier becomes 1 + (mult - 1) x 1.5 (good 1.375, perfect 1.9).
+- **Decay:** Ki x (1 - rate)^dt, and decay rates multiply (Yuki-onna with Cursed Blade gives (0.97 x 0.95)^dt). Ki below 1 snaps to 0.
+- These constants live in `Tuning` or the blade's `.tres`.
+
 ### Charms (up to 5 slots)
+With 5 charms, a new charm offer may replace one or be skipped.
+
 Each charm changes one rule of the pot. Starting set:
 - Perfect parries multiply Ki by x2 instead of x1.6.
 - A bust keeps 20% of the pot.
@@ -181,7 +226,7 @@ Each charm changes one rule of the pot. Starting set:
 Bust protection exists only as charms, never as a default rule.
 
 ### Omens (one-use gambles)
-Examples:
+Hold at most 2 omens; getting a third requires discarding one. Examples:
 - 50%: Ki x3. 50%: Ki halves.
 - Next duel: foe has double HP and drops double gold.
 - Next draw deals x5, but the next hit costs 3 HP.
@@ -196,6 +241,8 @@ Examples:
 | Omens | 4 | 6 | about 12 |
 | Dishonor levels | 0 | 0 | 10 |
 
+Demo = Phase 2 slice + 2 omens + polish. No new foes or charms.
+
 ## Meta progression
 
 - Wins and milestones (first elite killed, first act cleared, draw over 1 million) unlock new blades, charms and omens into the pools.
@@ -207,26 +254,36 @@ Examples:
 - Every parry: hit stop (60 ms good, 100 ms perfect), screen shake (2 good, 5 perfect), sparks, and a sound with rising pitch through the streak.
 - Bust: big orange explosion, 12 screen shake, flash.
 - Draw: darken, dash, hanging slash line, then damage number sized by log10(damage), shake up to 18, flash, 0.3 s slow motion.
-- Popups: "PERFECT x1.6", "good x1.25", "WHIFF", "BUST! <Ki> Ki exploded", "<FOE> DEFEATED".
-- Ki display uses short number format (1.2K, 3.4M, 5.6B).
+- Popups: "PERFECT x1.6", "good x1.25", "WHIFF", "EARLY", "LATE", "LOCKED", "BUST! <Ki> Ki exploded", "<FOE> DEFEATED".
+- **Number format:** short, with 3 significant figures (999, 1.20K, 3.45M, 5.67B, 8.90T, then Qa, Qi, then scientific notation). Ki rounds down and foe HP rounds up, so the display never shows a kill that is not there.
+- **Comfort and accessibility:** all shake and flash route through one intensity setting (0-100%). Flashes never exceed 3 per second. "Reduce flashes" swaps flashes for a darken. Slow motion can be turned off; it is visual feedback and never changes the rules (ADR 0002).
 
 ## Art and audio
 
 - **Art:** Mattz Art (xzany.itch.io) samurai packs and Oni pack. Buy the Samurai bundle from the same artist in Phase 2 once its contents are checked against the foe list. Every foe needs idle, wind-up, attack, hit and death animations; the hero needs idle, parry, dodge, draw and hit.
+- **Art coverage check (before buying):** map each of the 6 act 1 foes to a pack sprite; mark each unmatched foe "recolor" or "cut/replace". Do the same for acts 2-3 before Phase 4. Icon and UI art for charms, omens, the map and the Ki meter also needs a source, decided before the art buy. Art budget cap: $100; anything beyond is an owner decision.
+- **Animation timing:** pack wind-ups are stretched to the strike lead, never the reverse.
+- **Color reservation:** red is only for unparryable strikes, purple only for grabs, gold only for the kill line. Backgrounds and other effects avoid these colors (the act 1 sun is muted or orange).
 - **Settings:** act 1 dusk road with red sun, torii gate and falling sakura; act 2 haunted bamboo forest at night; act 3 burning castle.
-- **Audio:** steel clash (good), bright ring (perfect), whiff swish, bust explosion, sheathe click and draw slash, heartbeat when Ki ≥ kill line. Music: taiko and shamisen, intensity rises with the pot.
+- **Names:** "pot" and "cash out" stay in the UI because they make the hook clear. The draw is an iai strike. Charms are omamori; omens are omikuji fortune slips.
+- **Audio:** steel clash (good), bright ring (perfect), whiff swish, bust explosion, sheathe click and draw slash, heartbeat when Ki ≥ kill line, one sound per tell (see Tell types). Music: taiko and shamisen, intensity rises with the pot.
 
 ## Phases
 
 A phase is done only when its gate passes.
 
-| Phase | Contents | Gate |
-|---|---|---|
-| 1. The duel | Project setup; one foe with strikes, parry, dodge, Ki meter with kill line, bust and draw, using placeholder art; hit stop, shake and sound | The Godot duel feels as good as the v4 browser prototype |
-| 2. Vertical slice | Act 1 map, 6 act 1 foes, Katana, 12 charms, 4 omens, merchant and rest; art packs in | itch.io playtest: strangers replay without being asked |
-| 3. Steam page and demo | Store page and trailer early; polish act 1 into the public demo | 2,000+ wishlists before Next Fest |
-| 4. Full content | Acts 2-3, 4 blades, about 40 charms, Dishonor, Champion mode, leaderboard, meta unlocks; Steam Next Fest | Top Next Fest complaints fixed |
-| 5. Launch | Release, then patches and new charms | Launched |
+| Phase | Contents | Gate | Effort (working sessions) |
+|---|---|---|---|
+| 1. The duel | Project setup; one foe with strikes, parry, dodge, Ki meter with kill line, bust and draw, using placeholder art; hit stop, shake and sound | The Godot duel feels as good as the v4 browser prototype (checklist below) | 15-25 |
+| 2. Vertical slice | Act 1 map, 6 act 1 foes, Katana, 12 charms, 4 omens, shrine, merchant and rest; settings and pause menus; art packs in | itch.io playtest: 8+ strangers play; 5+ start a second run unprompted; 3+ finish act 1 | 60-100 |
+| 3. Steam page and demo | Store page and trailer early; polish act 1 into the public demo | 2,000+ wishlists before Next Fest | 30-50 |
+| 4. Full content | Acts 2-3, 4 blades, about 40 charms, Dishonor, Champion mode, leaderboard, meta unlocks; Steam Next Fest | Top Next Fest complaints fixed | 150-250 |
+| 5. Launch | Release, then patches and new charms | Launched | 20-30 |
+
+- **Phase 1 gate checklist:** the owner compares the Godot duel side by side with v4 and checks that these match: parry windows (0.14 / 0.06 s), whiff lockout, hit stop, shake, draw timing (0.55 / 0.95 s) and the kill-line effects. The owner then records the sign-off in this file.
+- **Effort** figures are starting guesses, replaced by real estimates after Phase 1. If a phase passes 1.5x its upper figure, the owner reviews scope (see the `cut` skill) before continuing.
+- **Next Fest registration date:** not yet chosen. Steam needs the page live and approved weeks ahead, so plan Phase 3 back from it.
+- The next phase's task list is written at the end of the current phase and approved by the owner.
 
 Steam Direct fee: $100. Art budget: $50-100.
 
@@ -237,7 +294,7 @@ The store page and trailer show the cash-out decision in the first 5 seconds.
 Tasks, in order:
 1. Create the Godot 4.7 project with the folder layout, autoloads and input map above.
 2. Create `tuning.gd` with every number from "The duel".
-3. Build one duel against the Ronin: phrases, strikes travelling to the parry ring, good and perfect windows, whiff lockout, dodge, Ki meter with kill line, bust, and the draw cinematic.
+3. Build one duel against the Ronin: phrases, strikes travelling to the parry ring, good and perfect windows, whiff lockout, dodge, Ki meter with kill line, bust, and the draw cinematic, following "Duel clock and input". Add `MAX_FRAME_DT` and `SLOWMO_SCALE` to `Tuning`, and derive the late-hit time from the good window instead of a separate `STRIKE_LATE_HIT`.
 4. Add hit stop, screen shake and a sound on every parry, and the kill-line readability effects.
 5. Compare side by side with the v4 browser prototype and tune until it matches.
 

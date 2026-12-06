@@ -7,7 +7,7 @@
 | Layer | Where | Rules |
 |---|---|---|
 | Data | `data/**/*.tres` + Resource scripts in `scripts/data/` | Content only: foes, blades, charms, omens, acts. No logic beyond small helpers. |
-| Core (pure logic) | `scripts/core/` | `RefCounted` classes, no `Node`, no scene tree, no `Input`, no `Time`. Time is passed in (`advance(dt)`); randomness is an injected, seeded `RandomNumberGenerator`. Every tuning number comes from `Tuning` (reading the autoload's constants is the one allowed exception to "no Node"). Fully unit-tested. |
+| Core (pure logic) | `scripts/core/` | `RefCounted` classes, no `Node`, no scene tree, no `Input`, no `Time`. Time is passed in (`advance(dt)`); randomness is an injected, seeded `RandomNumberGenerator`. Global rule numbers come from `Tuning`; content values (foe, blade, charm, omen) come from Resource data passed in. Reading the autoload's constants is the one allowed exception to "no Node". Fully unit-tested. |
 | View (scenes) | `scenes/` + their scripts (`scripts/duel.gd`, `scripts/ui/`) | Reads input actions, feeds the core (`advance(delta)`, `press_parry()`), draws core state, plays effects from core events. Holds no gameplay rules. Layout/drawing numbers may live here. |
 | Autoloads | `scripts/tuning.gd`, `run_state.gd`, `meta.gd` | `Tuning`: constants only. `RunState`: run data, no duel logic. `Meta`: save file. |
 
