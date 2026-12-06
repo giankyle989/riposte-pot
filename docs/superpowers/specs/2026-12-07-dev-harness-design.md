@@ -89,6 +89,8 @@ In `project.godot`:
 
 `check.ps1` treats any `SCRIPT ERROR` / `Parse Error` in Godot's output as failure. Warnings are reported but do not fail the check (they fire on legitimate dynamic code; tightening is a later ADR if they get ignored).
 
+Implementation note: the `unsafe_*` warnings show only in the Godot editor, not in headless output, so the check enforces only `untyped_declaration` (an error).
+
 ### 3. Lint and format (`gdtoolkit`)
 
 - `gdformat` formats; `gdformat --check` in the check script.

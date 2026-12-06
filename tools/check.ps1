@@ -19,8 +19,13 @@ function Invoke-Native {
     $err = [System.IO.Path]::GetTempFileName()
     try {
         $quoted = ($Arguments | ForEach-Object { '"' + $_ + '"' }) -join ' '
-        $p = Start-Process -FilePath $Exe -ArgumentList $quoted -NoNewWindow -Wait -PassThru `
+        $p = Start-Process -FilePath $Exe -ArgumentList $quoted -NoNewWindow -PassThru `
             -RedirectStandardOutput $out -RedirectStandardError $err
+        $null = $p.Handle  # keep the handle so ExitCode is readable on PS 5.1
+        if (-not $p.WaitForExit(120000)) {
+            try { $p.Kill() } catch { }
+            throw "$Exe timed out after 120 s"
+        }
         $text = (Get-Content -LiteralPath $out -Raw) + (Get-Content -LiteralPath $err -Raw)
         return [pscustomobject]@{ Code = $p.ExitCode; Text = [string]$text }
     } finally {
@@ -62,7 +67,7 @@ function Test-GodotOutput {
     param($Result, [string[]]$Patterns)
     if ($Result.Code -ne 0) { return "exit code $($Result.Code)`n$($Result.Text)" }
     foreach ($p in $Patterns) {
-        if ($Result.Text -match $p) { return "output contains '$p'`n$($Result.Text)" }
+        if ($Result.Text -cmatch $p) { return "output contains '$p'`n$($Result.Text)" }
     }
     return $null
 }
@@ -147,6 +152,11 @@ try {
             $r = Invoke-Native $script:godot @('--headless', '--path', '.', '-s', 'addons/gut/gut_cmdln.gd',
                 '-gconfig', '.gutconfig.json', '-gexit')
             if ($r.Code -ne 0) { return "exit code $($r.Code)`n$($r.Text)" }
+            $plain = $r.Text -replace '\x1b\[[0-9;]*m', ''
+            $m = [regex]::Match($plain, '(?m)^Tests\s+(\d+)')
+            if (-not $m.Success -or [int]$m.Groups[1].Value -eq 0) {
+                return "GUT ran 0 tests - check .gutconfig.json dirs and test_ prefix`n$($r.Text)"
+            }
             return $null
         })
 
@@ -154,7 +164,7 @@ try {
         if (-not $Fast) {
             [void](Invoke-Stage 'boot' {
                 $r = Invoke-Native $script:godot @('--headless', '--path', '.', '--quit-after', '60')
-                return (Test-GodotOutput $r @('SCRIPT ERROR', 'ERROR:'))
+                return (Test-GodotOutput $r @('SCRIPT ERROR', '(?m)^ERROR:'))
             })
         }
     }

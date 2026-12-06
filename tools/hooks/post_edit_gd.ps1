@@ -57,8 +57,13 @@ function Invoke-Native {
     $err = [System.IO.Path]::GetTempFileName()
     try {
         $quoted = ($Arguments | ForEach-Object { '"' + $_ + '"' }) -join ' '
-        $p = Start-Process -FilePath $Exe -ArgumentList $quoted -NoNewWindow -Wait -PassThru `
+        $p = Start-Process -FilePath $Exe -ArgumentList $quoted -NoNewWindow -PassThru `
             -RedirectStandardOutput $out -RedirectStandardError $err
+        $null = $p.Handle  # keep the handle so ExitCode is readable on PS 5.1
+        if (-not $p.WaitForExit(30000)) {
+            try { $p.Kill() } catch { }
+            return [pscustomobject]@{ Code = 1; Text = "$Exe timed out after 30 s" }
+        }
         $text = (Get-Content -LiteralPath $out -Raw) + (Get-Content -LiteralPath $err -Raw)
         return [pscustomobject]@{ Code = $p.ExitCode; Text = [string]$text }
     } finally {

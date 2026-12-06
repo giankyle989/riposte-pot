@@ -9,12 +9,20 @@ say so instead of building it. Layers and event flow: `docs/ARCHITECTURE.md`. De
 1. Pick the next unfinished task of the current phase. One feature per step.
 2. Core changes: write the failing test first, then the code.
 3. Run `tools/check.ps1` until green.
-4. Run the game (`godot --path .`) and say what the owner should try. Anything about feel is the owner's verdict.
-5. Run the `scope-reviewer` agent on the diff.
+4. Run the game without blocking (dot-source `tools/godot_path.ps1`, then
+   `Start-Process (Get-GodotExe) -ArgumentList '--path','.'`) and say what the owner should try.
+   Anything about feel is the owner's verdict.
+5. Stage the change (`git add`), then run the `scope-reviewer` agent.
 6. Commit with a clear message. The pre-commit hook re-runs the check.
 7. A decision that future sessions might reverse -> new ADR in the same commit.
 
 Feel is the owner's verdict: never claim a duel feels right.
+
+## Setup once (new clone/machine)
+
+- Install Godot 4.7.2 to `%USERPROFILE%\tools\godot-4.7.2\` or set `$env:GODOT`.
+- `py -3.13 -m pip install --user gdtoolkit==4.5.0`
+- `git config core.hooksPath .githooks`
 
 ## Commands (Windows PowerShell)
 
@@ -27,7 +35,7 @@ Feel is the owner's verdict: never claim a duel feels right.
 - One test run: dot-source `tools/godot_path.ps1`, then
   `& (Get-GodotExe) --headless --path . -s addons/gut/gut_cmdln.gd -gconfig .gutconfig.json -gexit`
   (space-separated `-gconfig`). Tests live in `tests/unit/test_*.gd` (GUT 9.7.1).
-- Run the game: `& (Get-GodotExe) --path .`. Godot is `$env:GODOT` or
+- Run the game: `Start-Process (Get-GodotExe) -ArgumentList '--path','.'`. Godot is `$env:GODOT` or
   `%USERPROFILE%\tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe` (editor: the non-console exe).
 - gdformat/gdlint 4.5.0 live in `%APPDATA%\Python\Python313\Scripts`. If gdtoolkit cannot parse a
   file Godot accepts, add it to `tools/gdtoolkit_exclude.txt` with a reason. Never rewrite valid
@@ -57,5 +65,6 @@ Feel is the owner's verdict: never claim a duel feels right.
 - Call down, signal up. Never call up the tree.
 - Autoloads are only `Tuning`, `RunState`, `Meta`. A new one needs an ADR.
 - `Engine.time_scale` must not change the duel clock by accident (ADR 0002).
-- No untyped `var x = ...`; the engine rejects it.
+- No untyped `var x = ...`; the engine rejects it. The `unsafe_*` warnings show only in the Godot
+  editor; the check enforces only `untyped_declaration` (error).
 - Do not hand-edit `.tscn`/`.tres` beyond trivial changes; build nodes in code or the editor.
