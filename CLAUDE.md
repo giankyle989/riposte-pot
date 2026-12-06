@@ -18,6 +18,12 @@ say so instead of building it. Layers and event flow: `docs/ARCHITECTURE.md`. De
 
 Feel is the owner's verdict: never claim a duel feels right.
 
+## Specialist agents and skills
+
+`.claude/agents/` and `.claude/skills/` hold specialists adapted from Claude-Code-Game-Studios
+(MIT, see `THIRD_PARTY_NOTICES.md`). They advise and help; this file, PROJECT_CONTEXT, ARCHITECTURE
+and the ADRs override them when they disagree. Their reports go under `docs/reports/` only when asked.
+
 ## Setup once (new clone/machine)
 
 - Install Godot 4.7.2 to `%USERPROFILE%\tools\godot-4.7.2\` or set `$env:GODOT`.
