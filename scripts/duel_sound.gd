@@ -1,18 +1,19 @@
 class_name DuelSound
 extends Node
 ## Placeholder duel sounds, synthesized at startup until the Phase 2 audio pass.
-## Parries are blade-on-blade blocks: a sharp impact click, an inharmonic steel clang and a
-## short body thump. A perfect adds a bright ringing tail. Parry pitch rises through the streak.
+## Parries are blade-on-blade blocks: a hard click, a scraping edge and a short, bright steel
+## clang. A perfect adds a long ringing tail. Parry pitch rises through the streak.
 
-const MIX_RATE: int = 22050
+const MIX_RATE: int = 44100
 const PLAYERS: int = 8
 const PITCH_STEP: float = 0.05
 const PITCH_MAX: float = 2.0
 const SAMPLE_MAX: float = 32767.0
 const PEAK: float = 0.9
 ## Steel partial ratios (inharmonic, like a struck blade).
-const CLANG_RATIOS: PackedFloat32Array = [1.0, 2.32, 3.87, 5.41]
-const RING_RATIOS: PackedFloat32Array = [1.0, 2.76, 4.2, 5.93]
+## Dense, slightly detuned pairs beat against each other like a struck edge.
+const BLADE_RATIOS: PackedFloat32Array = [1.0, 1.006, 1.47, 2.09, 2.11, 2.56, 3.18, 3.89]
+const RING_RATIOS: PackedFloat32Array = [1.0, 1.004, 2.04, 2.98]
 const CLICK_RATIOS: PackedFloat32Array = [1.0, 1.5, 2.9]
 
 var _block: AudioStreamWAV
@@ -29,27 +30,29 @@ var _next_player: int = 0
 
 
 func _ready() -> void:
+	# Sword block: bright, short, dense steel partials with slight detune, a scraping edge and
+	# a hard click. No low thump (that reads as a plate).
 	_block = _stream(
 		[
-			_noise(0.03, 120.0, 6000.0, true),
-			_metal(0.2, 820.0, CLANG_RATIOS, 22.0),
-			_drop(0.08, 180.0, 90.0, 40.0)
+			_noise(0.012, 400.0, 9000.0, true),
+			_band_noise(0.07, 6500.0, 3500.0, 5.0, 0.001, 45.0),
+			_metal(0.22, 1850.0, BLADE_RATIOS, 26.0),
 		],
-		[0.7, 0.55, 0.6],
+		[0.6, 0.5, 0.8],
 		0.8
 	)
 	_block_perfect = _stream(
 		[
-			_noise(0.03, 120.0, 7000.0, true),
-			_metal(0.15, 820.0, CLANG_RATIOS, 25.0),
-			_metal(0.55, 1150.0, RING_RATIOS, 6.0),
-			_drop(0.08, 200.0, 95.0, 40.0),
+			_noise(0.012, 400.0, 10000.0, true),
+			_band_noise(0.07, 7000.0, 4000.0, 5.0, 0.001, 45.0),
+			_metal(0.2, 1850.0, BLADE_RATIOS, 26.0),
+			_metal(0.8, 2650.0, RING_RATIOS, 4.5),
 		],
-		[0.7, 0.35, 0.6, 0.5],
+		[0.6, 0.45, 0.6, 0.55],
 		0.9
 	)
-	_whiff = _stream([_swish(0.16, 2500.0)], [1.0], 0.35)
-	_dodge = _stream([_swish(0.12, 1500.0)], [1.0], 0.25)
+	_whiff = _stream([_band_noise(0.16, 500.0, 2200.0, 1.5, 0.06, 25.0)], [1.0], 0.35)
+	_dodge = _stream([_band_noise(0.12, 300.0, 900.0, 1.2, 0.04, 30.0)], [1.0], 0.25)
 	_hit = _stream(
 		[_drop(0.22, 140.0, 45.0, 14.0), _noise(0.08, 50.0, 1200.0, false)], [0.8, 0.5], 0.75
 	)
@@ -67,13 +70,14 @@ func _ready() -> void:
 		[0.6, 0.5],
 		0.35
 	)
+	# Slash: a fast whoosh sweeping up through the air, then the edge's sliding "shing".
 	_slash = _stream(
 		[
-			_swish(0.3, 5000.0),
-			_metal(0.6, 1600.0, CLANG_RATIOS, 6.0),
-			_drop(0.3, 120.0, 40.0, 10.0)
+			_band_noise(0.22, 400.0, 4500.0, 2.0, 0.07, 20.0),
+			_offset(_band_noise(0.4, 7000.0, 5500.0, 9.0, 0.01, 9.0), 0.05),
+			_offset(_metal(0.45, 3100.0, RING_RATIOS, 8.0), 0.05),
 		],
-		[0.6, 0.3, 0.5],
+		[1.0, 0.45, 0.2],
 		0.85
 	)
 	var beat: PackedFloat32Array = _drop(0.12, 70.0, 40.0, 25.0)
@@ -167,11 +171,23 @@ func _drop(seconds: float, start: float, end: float, decay: float) -> PackedFloa
 	return out
 
 
-## Filtered noise that swells and fades: a blade cutting air.
-func _swish(seconds: float, cutoff: float) -> PackedFloat32Array:
-	var out: PackedFloat32Array = _noise(seconds, 0.0, cutoff, false)
+## Noise through a band-pass whose center glides from f_from to f_to (exponentially):
+## swishes, whooshes and edge scrapes. Linear attack, then exponential decay.
+func _band_noise(
+	seconds: float, f_from: float, f_to: float, q: float, attack: float, decay: float
+) -> PackedFloat32Array:
+	var out: PackedFloat32Array = _silence(seconds)
+	var low: float = 0.0
+	var band: float = 0.0
 	for i: int in out.size():
-		out[i] *= pow(sin(PI * float(i) / out.size()), 2.0)
+		var t: float = float(i) / MIX_RATE
+		var center: float = f_from * pow(f_to / f_from, t / seconds)
+		var f: float = 2.0 * sin(PI * center / MIX_RATE)
+		var high: float = randf_range(-1.0, 1.0) - low - band / q
+		band += f * high
+		low += f * band
+		var envelope: float = t / attack if t < attack else exp(-(t - attack) * decay)
+		out[i] = band * envelope
 	return out
 
 
