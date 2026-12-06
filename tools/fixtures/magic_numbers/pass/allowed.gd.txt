@@ -1,0 +1,9 @@
+var a: int = 0
+var b: float = 1.0
+var c: int = -1
+var v: Vector2 = Vector2.ZERO
+var x2: int = a + b_1
+var s: String = "lead 0.95 and 3 strikes"
+# comment with 0.14 in it
+var d: float = 0.5  # not-tuning: half, a geometric fact
+var e: float = Tuning.PARRY_GOOD_WINDOW
