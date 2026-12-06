@@ -94,7 +94,7 @@ Before P1.3.1, write the task 3 implementation plan (core API, events, file list
 - [x] P1.4.6 `[view]` Draw damage number sized by log10(damage); 0.3 s slow motion after the draw.
 
 ### Task 5 - Match v4
-- [ ] P1.5.1 Write the side-by-side checklist in `docs/reports/`: windows, lockout, hit stop, shake,
+- [x] P1.5.1 Write the side-by-side checklist in `docs/reports/`: windows, lockout, hit stop, shake,
   draw timing, kill-line effects.
 - [ ] P1.5.2 `[owner]` Measure input and audio latency, with V-Sync on and off, against v4.
 - [ ] P1.5.3 Tune `Tuning` values until the checklist matches. Each change has its reason in the
