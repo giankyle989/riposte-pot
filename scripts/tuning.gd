@@ -13,8 +13,10 @@ const DUEL_WIN_HEAL: int = 1
 ## Strike damage = BASE * GROWTH ^ (foe index in run) * foe strike scale.
 const STRIKE_BASE_DAMAGE: float = 10.0
 const STRIKE_DAMAGE_GROWTH: float = 1.6
-## A strike this far past its impact time, unparried, hits the hero.
-const STRIKE_LATE_HIT: float = 0.14
+## The first phrase of a duel starts this long after the duel begins (browser demo value).
+const DUEL_FIRST_PHRASE_DELAY: float = 0.8
+# An unparried strike hits once it is more than the good parry window past impact;
+# that time is derived from the window, so there is no separate constant.
 
 # --- Parry ---
 const PARRY_GOOD_WINDOW: float = 0.14
@@ -46,6 +48,12 @@ const OVERKILL_MAX_BONUS: float = 2.0
 const GOLD_BASE_DUEL: int = 10
 const GOLD_BASE_ELITE: int = 25
 const GOLD_BASE_BOSS: int = 60
+
+# --- Duel clock (ADR 0002) ---
+## The view never feeds the core a frame longer than this, so a hitch cannot skip a window.
+const MAX_FRAME_DT: float = 0.05
+## Slow motion multiplies the duel dt by this (browser demo value; confirm against v4 in task 5).
+const SLOWMO_SCALE: float = 0.35
 
 # --- Game feel ---
 const HITSTOP_GOOD: float = 0.06

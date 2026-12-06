@@ -1,0 +1,19 @@
+class_name FoeData
+extends Resource
+## One foe's stage values (see "Foes" in docs/PROJECT_CONTEXT.md).
+
+enum Rank { REGULAR, ELITE, BOSS }
+
+@export var display_name: String = ""
+## Fixed slot: act 1 is 0-5, act 2 is 6-11, act 3 is 12-17, Champion k is 18 + k.
+@export var foe_index: int = 0
+@export var rank: Rank = Rank.REGULAR
+@export var hp: float = 1.0
+@export var gap_min: float = 1.0
+@export var gap_max: float = 1.0
+## Seconds a strike travels from the foe to the parry ring.
+@export var lead: float = 1.0
+## Each phrase is a list of strike offsets in seconds, for example [0, 0.26, 0.52].
+@export var phrases: Array[PackedFloat64Array] = []
+@export_range(0.0, 1.0) var red_chance: float = 0.0
+@export var strike_scale: float = 1.0
