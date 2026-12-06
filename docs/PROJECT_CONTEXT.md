@@ -37,6 +37,7 @@ This file is the source of truth for design and scope. Build what it says. Do no
 - Content (foes, blades, charms, omens, map stops) is data: custom `Resource` scripts saved as `.tres` files.
 - Use placeholder shapes until the Phase 2 art. Timing must never depend on animation length; animations follow the timing data.
 - Timing is everything in a parry game. Drive strike timing from the duel clock (accumulated `delta`), never from frame counts or animation signals.
+- Tooling and test work that serves the current phase is in scope. See `CLAUDE.md` for the workflow and `docs/ARCHITECTURE.md` for the layers.
 
 ## Technical setup
 
@@ -44,8 +45,13 @@ This file is the source of truth for design and scope. Build what it says. Do no
 - **Folder layout:**
   ```
   scenes/        main.tscn, duel.tscn, map.tscn, shop.tscn, ui/
-  scripts/       tuning.gd, run_state.gd, duel.gd, foe.gd, strike.gd, map.gd, ui/
+  scripts/       tuning.gd, run_state.gd, meta.gd, duel.gd, foe.gd, strike.gd, map.gd, ui/
+  scripts/core/  pure duel logic (RefCounted, no nodes); exact files decided in Phase 1 task 3
+  scripts/data/  Resource scripts for .tres content
   data/          foes/, blades/, charms/, omens/, acts/   (.tres files)
+  tests/         GUT tests (tests/unit/)
+  tools/         check.ps1 and other dev tooling
+  addons/gut/    vendored GUT test framework
   art/ audio/
   ```
 - **Autoloads:** `Tuning` (constants), `RunState` (HP, gold, blade, charms, omens, act, map position, stats), `Meta` (unlocks and Dishonor level, saved to `user://save.json`).

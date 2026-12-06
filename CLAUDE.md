@@ -1,0 +1,61 @@
+# Riposte Pot - rules for Claude
+
+`docs/PROJECT_CONTEXT.md` is the source of truth for design and scope. Build only the current
+phase's tasks, in order. Refuse anything on its "Out of scope" list; if a request conflicts,
+say so instead of building it. Layers and event flow: `docs/ARCHITECTURE.md`. Decisions: `docs/adr/`.
+
+## Workflow (every step)
+
+1. Pick the next unfinished task of the current phase. One feature per step.
+2. Core changes: write the failing test first, then the code.
+3. Run `tools/check.ps1` until green.
+4. Run the game (`godot --path .`) and say what the owner should try. Anything about feel is the owner's verdict.
+5. Run the `scope-reviewer` agent on the diff.
+6. Commit with a clear message. The pre-commit hook re-runs the check.
+7. A decision that future sessions might reverse -> new ADR in the same commit.
+
+Feel is the owner's verdict: never claim a duel feels right.
+
+## Commands (Windows PowerShell)
+
+- Check: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/check.ps1 [-Fast]`
+  Stages: godot (4.7.x), compile (import + `tools/compile_all.gd`), lint (`gdformat --check`,
+  `gdlint` on `scripts/` and `tests/`), magic-numbers (`scripts/core/` only), tests (GUT), boot
+  (skipped by `-Fast`). Runs every stage, reports each, exit 0/1. About 18 s.
+- Magic numbers in core: only `0`, `1`, `-1`, `0.0`, `1.0` are allowed. Anything else goes in
+  `Tuning`, or the line ends with `# not-tuning: <reason>`.
+- One test run: dot-source `tools/godot_path.ps1`, then
+  `& (Get-GodotExe) --headless --path . -s addons/gut/gut_cmdln.gd -gconfig .gutconfig.json -gexit`
+  (space-separated `-gconfig`). Tests live in `tests/unit/test_*.gd` (GUT 9.7.1).
+- Run the game: `& (Get-GodotExe) --path .`. Godot is `$env:GODOT` or
+  `%USERPROFILE%\tools\godot-4.7.2\Godot_v4.7.2-stable_win64_console.exe` (editor: the non-console exe).
+- gdformat/gdlint 4.5.0 live in `%APPDATA%\Python\Python313\Scripts`. If gdtoolkit cannot parse a
+  file Godot accepts, add it to `tools/gdtoolkit_exclude.txt` with a reason. Never rewrite valid
+  code to please the tool.
+
+## Hooks
+
+- Edit hook (`.claude/settings.json`, `tools/hooks/post_edit_gd.ps1`): formats and lints every
+  edited `.gd` under `scripts/` or `tests/`; lint failures reach you, so fix them. gdformat may
+  rewrite the file, so re-read before editing again if an edit is refused as stale.
+- Pre-commit (`.githooks/pre-commit`, `core.hooksPath=.githooks`) runs `check.ps1 -Fast`.
+  Never `git commit --no-verify`.
+
+## Layers (details in ARCHITECTURE)
+
+- `scripts/core/` (created in Phase 1 task 3): `RefCounted` only, no Node/Input/Time. Time via
+  `advance(dt)`, seeded injected RNG, tuning numbers from `Tuning`, tested with exact numbers.
+- Views (`scenes/`, `scripts/duel.gd`, `scripts/ui/`) read input, feed the core, draw core events.
+  No gameplay rules in views.
+
+## Godot traps
+
+- Never derive gameplay timing from frame counts, `_process` call counts, `AnimationPlayer`
+  lengths or animation signals. Timing comes from the duel clock only.
+- No hard-coded cross-scene node paths (`get_node("../../X")`). Use `@export` node references or
+  `%UniqueName` inside a scene.
+- Call down, signal up. Never call up the tree.
+- Autoloads are only `Tuning`, `RunState`, `Meta`. A new one needs an ADR.
+- `Engine.time_scale` must not change the duel clock by accident (ADR 0002).
+- No untyped `var x = ...`; the engine rejects it.
+- Do not hand-edit `.tscn`/`.tres` beyond trivial changes; build nodes in code or the editor.
