@@ -34,16 +34,38 @@ const RING_COLOR: Color = Color(0.95, 0.92, 0.86, 0.6)
 const RING_LOCKED: Color = Color("6b5f86")
 const DODGE_BAR: Color = Color(0.5, 0.82, 0.72, 0.8)
 const SLASH_COLOR: Color = Color(1.0, 0.98, 0.92)
+const SPARK_WHITE: Color = Color("ffffff")
+const BUST_ORANGE: Color = Color("ff8a3c")
+const SPARKS_GOOD: int = 10
+const SPARKS_PERFECT: int = 18
+const SPARKS_BUST: int = 30
+const HERO_CHEST: Vector2 = Vector2(0.0, -50.0)
+const GLOW_BASE: float = 14.0
+const GLOW_PER_DECADE: float = 10.0
+const GLOW_INNER: Color = Color(0.95, 0.76, 0.31, 0.55)
+const VIGNETTE_BASE: float = 0.18
+const VIGNETTE_PULSE: float = 0.3
+const WORLD_MARGIN: float = 24.0
 
 @export var foe: FoeData
 
 var _model: DuelModel
 var _hud: DuelHud
+var _time: DuelTime
+var _fx: DuelFx
+var _sound: DuelSound
 var _paused: bool = false
 var _pause_pending: bool = false
+## Heartbeat phase 0-1 while the kill line is reached, -1 when it is not.
+var _heart_phase: float = -1.0
+var _glow: GradientTexture2D = DuelFx.radial_texture(GLOW_INNER, Color(GLOW_INNER, 0.0), 0.0)
 
 
 func _ready() -> void:
+	_fx = DuelFx.new()
+	add_child(_fx)
+	_sound = DuelSound.new()
+	add_child(_sound)
 	var layer: CanvasLayer = CanvasLayer.new()
 	add_child(layer)
 	_hud = DuelHud.new()
@@ -68,12 +90,16 @@ func _process(delta: float) -> void:
 			_start_duel()
 	elif not _paused:
 		_feed_input()
-		_model.advance(minf(delta, Tuning.MAX_FRAME_DT))
+		_model.advance(_time.step(delta))
 		for event: DuelEvent in _model.take_events():
 			_hud.on_event(event)
+			_play_feel(event)
 		if _pause_pending and _model.state != DuelModel.State.DRAWING:
 			_paused = true
 			_pause_pending = false
+	_update_heartbeat(delta)
+	_fx.tick(delta)
+	position = _fx.shake_offset()
 	_hud.paused = _paused
 	_hud.tick(delta)
 	queue_redraw()
@@ -84,6 +110,8 @@ func _start_duel() -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.randomize()
 	_model = DuelModel.new(foe, rng, Tuning.HERO_START_HP, Tuning.HERO_MAX_HP)
+	_time = DuelTime.new()
+	_heart_phase = -1.0
 	_paused = false
 	_pause_pending = false
 	_hud.show_duel(_model, foe)
@@ -107,6 +135,67 @@ func _request_pause() -> void:
 		_paused = true
 
 
+## Hit stop, slow motion, shake, sparks, flash and sound for one core event.
+func _play_feel(event: DuelEvent) -> void:
+	match event.type:
+		DuelEvent.Type.PARRY_GOOD:
+			_time.hit_stop(Tuning.HITSTOP_GOOD)
+			_fx.shake(Tuning.SHAKE_GOOD)
+			_fx.sparks(RING, SPARKS_GOOD, SPARK_WHITE)
+			_sound.parry(false, _model.streak)
+		DuelEvent.Type.PARRY_PERFECT:
+			_time.hit_stop(Tuning.HITSTOP_PERFECT)
+			_fx.shake(Tuning.SHAKE_PERFECT)
+			_fx.sparks(RING, SPARKS_PERFECT, GOLD)
+			_sound.parry(true, _model.streak)
+		DuelEvent.Type.SLOWMO:
+			_time.slow_motion(Tuning.PERFECT_SLOWMO_DURATION)
+		DuelEvent.Type.WHIFF:
+			_sound.whiff()
+		DuelEvent.Type.DODGE:
+			_sound.dodge()
+		DuelEvent.Type.HIT:
+			_fx.shake(Tuning.SHAKE_HIT)
+			_sound.hit()
+		DuelEvent.Type.BUST:
+			_fx.shake(Tuning.SHAKE_BUST)
+			_fx.flash(BUST_ORANGE)
+			_fx.sparks(Vector2(HERO_X, GROUND_Y) + HERO_CHEST, SPARKS_BUST, BUST_ORANGE)
+			_sound.bust()
+		DuelEvent.Type.DRAW_START:
+			_sound.sheathe()
+		DuelEvent.Type.DRAW_DAMAGE:
+			var decades: float = log(event.amount + 1.0) / log(10.0)
+			_fx.shake(
+				minf(
+					Tuning.SHAKE_DRAW_MAX,
+					Tuning.SHAKE_DRAW_BASE + Tuning.SHAKE_DRAW_PER_DECADE * decades
+				)
+			)
+			_fx.flash(SPARK_WHITE)
+			_time.slow_motion(Tuning.DRAW_SLOWMO_DURATION)
+			_sound.slash()
+
+
+## Heartbeat sound and dark gold vignette pulse while the kill line is reached.
+func _update_heartbeat(real_dt: float) -> void:
+	var kill: bool = _model.state == DuelModel.State.FIGHTING and _model.kill_reached()
+	if not kill or _paused:
+		if not kill:
+			_heart_phase = -1.0
+		_fx.vignette_alpha = 0.0 if not kill else _fx.vignette_alpha
+		return
+	if _heart_phase < 0.0:
+		_heart_phase = 0.0
+		_sound.heartbeat()
+	else:
+		_heart_phase += real_dt / Tuning.HEARTBEAT_PERIOD
+		if _heart_phase >= 1.0:
+			_heart_phase -= 1.0
+			_sound.heartbeat()
+	_fx.vignette_alpha = VIGNETTE_BASE + VIGNETTE_PULSE * pow(1.0 - _heart_phase, 2.0)
+
+
 func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 	if not connected and not _model.is_over():
 		_request_pause()
@@ -117,10 +206,12 @@ func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 
 func _draw() -> void:
 	var view: Vector2 = get_viewport_rect().size
-	draw_rect(Rect2(0.0, 0.0, view.x, GROUND_Y * 0.55), SKY)
-	draw_rect(Rect2(0.0, GROUND_Y * 0.55, view.x, GROUND_Y * 0.45), HORIZON)
-	draw_rect(Rect2(0.0, GROUND_Y, view.x, view.y - GROUND_Y), GROUND)
+	var m: float = WORLD_MARGIN
+	draw_rect(Rect2(-m, -m, view.x + 2.0 * m, GROUND_Y * 0.55 + m), SKY)
+	draw_rect(Rect2(-m, GROUND_Y * 0.55, view.x + 2.0 * m, GROUND_Y * 0.45), HORIZON)
+	draw_rect(Rect2(-m, GROUND_Y, view.x + 2.0 * m, view.y - GROUND_Y + m), GROUND)
 	_draw_foe()
+	_draw_hero_glow()
 	_draw_hero()
 	if _model.state != DuelModel.State.DRAWING:
 		draw_arc(
@@ -164,6 +255,16 @@ func _draw_hero() -> void:
 	if cooldown > 0.0 and _model.state == DuelModel.State.FIGHTING:
 		var width: float = 40.0 * cooldown / Tuning.DODGE_COOLDOWN
 		draw_rect(Rect2(HERO_X - 20.0, GROUND_Y + 8.0, width, 3.0), DODGE_BAR)
+
+
+## Gold glow around the hero whose radius grows with log10(Ki).
+func _draw_hero_glow() -> void:
+	if _model.ki <= 0.0:
+		return
+	var radius: float = GLOW_BASE + GLOW_PER_DECADE * log(_model.ki + 1.0) / log(10.0)
+	var center: Vector2 = Vector2(HERO_X, GROUND_Y) + HERO_CHEST
+	var half: Vector2 = Vector2(radius, radius) * 2.0
+	draw_texture_rect(_glow, Rect2(center - half, half * 2.0), false)
 
 
 func _dash_x(elapsed: float) -> float:

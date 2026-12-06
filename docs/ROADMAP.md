@@ -82,16 +82,16 @@ Before P1.3.1, write the task 3 implementation plan (core API, events, file list
 - [ ] P1.3.16 `[owner]` Play the Ronin duel; first feel notes go into the playtest-report skill.
 
 ### Task 4 - Feel and readability
-- [ ] P1.4.1 `[view]` Hit stop and slow motion in one place in the view (ADR 0002): real-second
+- [x] P1.4.1 `[view]` Hit stop and slow motion in one place in the view (ADR 0002): real-second
   durations, max-not-sum, and hit stop overrides slow motion.
-- [ ] P1.4.2 `[view]` Screen shake (2 / 5 / 12 / up to 18), routed through one intensity value for
+- [x] P1.4.2 `[view]` Screen shake (2 / 5 / 12 / up to 18), routed through one intensity value for
   the later setting.
-- [ ] P1.4.3 `[view]` Parry sparks, bust explosion and draw flash (at most 3 flashes per second).
-- [ ] P1.4.4 `[view]` Placeholder sounds: good clash, perfect ring, pitch rising through the streak,
+- [x] P1.4.3 `[view]` Parry sparks, bust explosion and draw flash (at most 3 flashes per second).
+- [x] P1.4.4 `[view]` Placeholder sounds: good clash, perfect ring, pitch rising through the streak,
   whiff, bust, sheathe and slash.
-- [ ] P1.4.5 `[view]` Kill-line effects: gold glow and pulse on the foe bar, dark gold heartbeat
+- [x] P1.4.5 `[view]` Kill-line effects: gold glow and pulse on the foe bar, dark gold heartbeat
   vignette, heartbeat sound, and a hero glow sized by log10(Ki).
-- [ ] P1.4.6 `[view]` Draw damage number sized by log10(damage); 0.3 s slow motion after the draw.
+- [x] P1.4.6 `[view]` Draw damage number sized by log10(damage); 0.3 s slow motion after the draw.
 
 ### Task 5 - Match v4
 - [ ] P1.5.1 Write the side-by-side checklist in `docs/reports/`: windows, lockout, hit stop, shake,

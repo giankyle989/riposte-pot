@@ -63,3 +63,15 @@ const SHAKE_PERFECT: float = 5.0
 const SHAKE_BUST: float = 12.0
 const SHAKE_DRAW_MAX: float = 18.0
 const DRAW_SLOWMO_DURATION: float = 0.3
+## A hit with an empty pot (browser demo value).
+const SHAKE_HIT: float = 5.0
+## Draw shake = min(SHAKE_DRAW_MAX, SHAKE_DRAW_BASE + SHAKE_DRAW_PER_DECADE * log10(damage + 1)).
+const SHAKE_DRAW_BASE: float = 4.0
+const SHAKE_DRAW_PER_DECADE: float = 2.0
+## Shake magnitude lost per real second.
+const SHAKE_DECAY: float = 40.0
+const FLASH_DURATION: float = 0.15
+## Flashes never exceed 3 per second.
+const FLASH_MIN_INTERVAL: float = 1.0 / 3.0
+## Heartbeat (sound and vignette pulse) while the kill line is reached.
+const HEARTBEAT_PERIOD: float = 0.84
