@@ -11,7 +11,6 @@ const SPARK_GRAVITY: float = 300.0
 const SPARK_LIFE_MIN: float = 0.25
 const SPARK_LIFE_MAX: float = 0.55
 const SPARK_SIZE: float = 2.5
-const FLASH_MAX_ALPHA: float = 0.4
 const COVER_MARGIN: float = 24.0
 const VIGNETTE_COLOR: Color = Color(0.55, 0.38, 0.05)
 const VIGNETTE_CLEAR_UNTIL: float = 0.45
@@ -24,7 +23,7 @@ var vignette_alpha: float = 0.0
 var _time: float = 0.0
 var _shake: float = 0.0
 var _flash_color: Color = Color.WHITE
-var _flash_left: float = 0.0
+var _flash_strength: float = 0.0
 var _last_flash_at: float = -INF
 var _sparks: Array[Dictionary] = []
 var _vignette: GradientTexture2D = radial_texture(
@@ -50,13 +49,14 @@ func shake(amount: float) -> void:
 	_shake = maxf(_shake, amount * intensity)
 
 
-## Starts a flash unless one started less than FLASH_MIN_INTERVAL ago (max 3 per second).
-func flash(color: Color) -> void:
+## Starts a flash of `strength` (0-1) unless one started less than FLASH_MIN_INTERVAL ago
+## (max 3 per second).
+func flash(color: Color, strength: float) -> void:
 	if intensity <= 0.0 or _time - _last_flash_at < Tuning.FLASH_MIN_INTERVAL:
 		return
 	_last_flash_at = _time
 	_flash_color = color
-	_flash_left = Tuning.FLASH_DURATION
+	_flash_strength = strength
 
 
 func sparks(at: Vector2, count: int, color: Color) -> void:
@@ -76,7 +76,7 @@ func shake_offset() -> Vector2:
 func tick(real_dt: float) -> void:
 	_time += real_dt
 	_shake = maxf(0.0, _shake - Tuning.SHAKE_DECAY * real_dt)
-	_flash_left = maxf(0.0, _flash_left - real_dt)
+	_flash_strength = maxf(0.0, _flash_strength - Tuning.FLASH_DECAY * real_dt)
 	for s: Dictionary in _sparks:
 		var velocity: Vector2 = s["vel"]
 		s["pos"] = (s["pos"] as Vector2) + velocity * real_dt
@@ -96,7 +96,7 @@ func _draw() -> void:
 		color.a = clampf((s["life"] as float) * 2.0, 0.0, 1.0)
 		var pos: Vector2 = s["pos"]
 		draw_rect(Rect2(pos, Vector2(SPARK_SIZE, SPARK_SIZE)), color)
-	if _flash_left > 0.0:
+	if _flash_strength > 0.0:
 		var flash_color: Color = _flash_color
-		flash_color.a = FLASH_MAX_ALPHA * intensity * _flash_left / Tuning.FLASH_DURATION
+		flash_color.a = Tuning.FLASH_ALPHA * intensity * _flash_strength
 		draw_rect(cover, flash_color)

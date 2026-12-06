@@ -16,7 +16,7 @@ func test_first_phrase_starts_after_delay() -> void:
 
 func test_phrase_offsets_set_impacts() -> void:
 	var m: DuelModel = _model(_foe([[0, 0.26, 0.52]]))
-	_go_to(m, 1.0)
+	_go_to(m, Tuning.DUEL_FIRST_PHRASE_DELAY + 0.1)
 	assert_eq(m.strikes.size(), 3)
 	assert_almost_eq(m.strikes[2].impact_time, FIRST_IMPACT + 0.52, 0.000001)
 
@@ -26,7 +26,7 @@ func test_strike_damage_grows_with_foe_index() -> void:
 	foe.foe_index = 2
 	foe.strike_scale = 1.5
 	var m: DuelModel = _model(foe)
-	_go_to(m, 1.0)
+	_go_to(m, Tuning.DUEL_FIRST_PHRASE_DELAY + 0.1)
 	assert_almost_eq(m.strikes[0].damage, 10.0 * 1.6 * 1.6 * 1.5, 0.000001)
 
 

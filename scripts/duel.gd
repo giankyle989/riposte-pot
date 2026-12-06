@@ -13,13 +13,14 @@ const STRIKE_DRAW_MAX_PROGRESS: float = 1.15
 const TELL_FLASH_SECONDS: float = 0.18
 const PARRY_RING_FADE: float = 0.35
 const DODGE_OFFSET: float = 18.0
-const DASH_OUT_END: float = 0.3
+const DASH_OUT_END: float = 0.2
 const DASH_HOLD_END: float = 0.8
 const DASH_PAST_FOE: float = 40.0
 const DARKEN_MAX: float = 0.6
-const DARKEN_RATE: float = 3.0
-const SLASH_SHOW: float = 0.25
-const SLASH_FADE: float = 0.4
+## Darken ramps in over DARKEN_IN, then fades out from DASH_HOLD_END to the end of the cinematic.
+const DARKEN_IN: float = 0.15
+const SLASH_SHOW: float = 0.2
+const SLASH_GROW: float = 0.1
 
 const SKY: Color = Color("2a1b47")
 const HORIZON: Color = Color("9b3a4a")
@@ -40,11 +41,14 @@ const SPARKS_GOOD: int = 10
 const SPARKS_PERFECT: int = 18
 const SPARKS_BUST: int = 30
 const HERO_CHEST: Vector2 = Vector2(0.0, -50.0)
-const GLOW_BASE: float = 14.0
+## Glow radius = min(GLOW_MAX, GLOW_BASE + GLOW_PER_DECADE * log10(Ki + 1)) + GLOW_PAD (v4).
+const GLOW_BASE: float = 10.0
 const GLOW_PER_DECADE: float = 10.0
+const GLOW_MAX: float = 70.0
+const GLOW_PAD: float = 24.0
 const GLOW_INNER: Color = Color(0.95, 0.76, 0.31, 0.55)
-const VIGNETTE_BASE: float = 0.18
-const VIGNETTE_PULSE: float = 0.3
+const VIGNETTE_BASE: float = 0.12
+const VIGNETTE_PULSE: float = 0.1
 const WORLD_MARGIN: float = 24.0
 
 @export var foe: FoeData
@@ -159,7 +163,7 @@ func _play_feel(event: DuelEvent) -> void:
 			_sound.hit()
 		DuelEvent.Type.BUST:
 			_fx.shake(Tuning.SHAKE_BUST)
-			_fx.flash(BUST_ORANGE)
+			_fx.flash(BUST_ORANGE, Tuning.FLASH_BUST)
 			_fx.sparks(Vector2(HERO_X, GROUND_Y) + HERO_CHEST, SPARKS_BUST, BUST_ORANGE)
 			_sound.bust()
 		DuelEvent.Type.DRAW_START:
@@ -172,7 +176,7 @@ func _play_feel(event: DuelEvent) -> void:
 					Tuning.SHAKE_DRAW_BASE + Tuning.SHAKE_DRAW_PER_DECADE * decades
 				)
 			)
-			_fx.flash(SPARK_WHITE)
+			_fx.flash(SPARK_WHITE, Tuning.FLASH_DRAW)
 			_time.slow_motion(Tuning.DRAW_SLOWMO_DURATION)
 			_sound.slash()
 
@@ -193,7 +197,7 @@ func _update_heartbeat(real_dt: float) -> void:
 		if _heart_phase >= 1.0:
 			_heart_phase -= 1.0
 			_sound.heartbeat()
-	_fx.vignette_alpha = VIGNETTE_BASE + VIGNETTE_PULSE * pow(1.0 - _heart_phase, 2.0)
+	_fx.vignette_alpha = VIGNETTE_BASE + VIGNETTE_PULSE * maxf(0.0, sin(TAU * _heart_phase))
 
 
 func _on_joy_connection_changed(_device: int, connected: bool) -> void:
@@ -261,9 +265,10 @@ func _draw_hero() -> void:
 func _draw_hero_glow() -> void:
 	if _model.ki <= 0.0:
 		return
-	var radius: float = GLOW_BASE + GLOW_PER_DECADE * log(_model.ki + 1.0) / log(10.0)
+	var decades: float = log(_model.ki + 1.0) / log(10.0)
+	var radius: float = minf(GLOW_MAX, GLOW_BASE + GLOW_PER_DECADE * decades) + GLOW_PAD
 	var center: Vector2 = Vector2(HERO_X, GROUND_Y) + HERO_CHEST
-	var half: Vector2 = Vector2(radius, radius) * 2.0
+	var half: Vector2 = Vector2(radius, radius)
 	draw_texture_rect(_glow, Rect2(center - half, half * 2.0), false)
 
 
@@ -308,18 +313,18 @@ func _draw_strikes() -> void:
 
 func _draw_cinematic(view: Vector2) -> void:
 	var elapsed: float = _model.draw_elapsed()
-	draw_rect(
-		Rect2(Vector2.ZERO, view), Color(0.02, 0.01, 0.05, minf(DARKEN_MAX, elapsed * DARKEN_RATE))
+	var fade_out: float = (
+		(elapsed - DASH_HOLD_END) / (Tuning.DRAW_CINEMATIC_DURATION - DASH_HOLD_END)
 	)
-	if elapsed > SLASH_SHOW:
+	var dark: float = minf(1.0, elapsed / DARKEN_IN) * clampf(1.0 - fade_out, 0.0, 1.0)
+	draw_rect(Rect2(Vector2.ZERO, view), Color(0.02, 0.01, 0.05, DARKEN_MAX * dark))
+	if elapsed >= SLASH_SHOW:
+		var grow: float = minf(1.0, (elapsed - SLASH_SHOW) / SLASH_GROW)
+		var from: Vector2 = Vector2(HERO_X + 20.0, GROUND_Y - 90.0)
+		var to: Vector2 = Vector2(FOE_X + 60.0, GROUND_Y - 20.0)
 		var slash: Color = SLASH_COLOR
-		slash.a = clampf(1.0 - (elapsed - Tuning.DRAW_DAMAGE_DELAY) / SLASH_FADE, 0.0, 1.0)
-		draw_line(
-			Vector2(HERO_X + 20.0, GROUND_Y - 90.0),
-			Vector2(FOE_X + 60.0, GROUND_Y - 20.0),
-			slash,
-			3.0
-		)
+		slash.a = dark
+		draw_line(from, from.lerp(to, grow), slash, 3.0)
 	_draw_fighter(_dash_x(elapsed), HERO_COLOR)
 
 

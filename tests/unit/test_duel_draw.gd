@@ -13,22 +13,25 @@ func test_draw_deals_pot_and_duel_continues() -> void:
 	var m: DuelModel = _model(_foe([[0]]))
 	_go_to(m, FIRST_IMPACT)
 	m.press_parry()
-	_go_to(m, 2.5)
+	_go_to(m, FIRST_IMPACT + 0.1)
 	m.take_events()
 	m.press_draw()
 	assert_eq(m.state, DuelModel.State.DRAWING)
 	m.press_parry()
 	m.press_dodge()
-	_go_to(m, 2.5 + Tuning.DRAW_DAMAGE_DELAY + 0.001)
+	_go_to(m, FIRST_IMPACT + 0.1 + Tuning.DRAW_DAMAGE_DELAY + 0.001)
 	assert_almost_eq(m.foe_hp, 60.0 - 16.0, 0.000001)
 	assert_eq(m.ki, 0.0)
-	_go_to(m, 2.5 + Tuning.DRAW_CINEMATIC_DURATION + 0.001)
+	_go_to(m, FIRST_IMPACT + 0.1 + Tuning.DRAW_CINEMATIC_DURATION + 0.001)
 	var events: Array[DuelEvent] = m.take_events()
 	assert_false(_has(events, DuelEvent.Type.WHIFF), "inputs ignored during the draw")
 	assert_false(_has(events, DuelEvent.Type.DODGE))
 	assert_true(_has(events, DuelEvent.Type.DRAW_END))
 	assert_eq(m.state, DuelModel.State.FIGHTING)
-	_go_to(m, 2.5 + Tuning.DRAW_CINEMATIC_DURATION + Tuning.DRAW_NEXT_PHRASE_DELAY - 0.01)
+	_go_to(
+		m,
+		FIRST_IMPACT + 0.1 + Tuning.DRAW_CINEMATIC_DURATION + Tuning.DRAW_NEXT_PHRASE_DELAY - 0.01
+	)
 	assert_eq(m.strikes.size(), 0, "next phrase waits after the draw")
 
 

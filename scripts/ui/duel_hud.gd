@@ -34,7 +34,7 @@ const POPUP_FADE: float = 1.1
 const POPUP_AT: Vector2 = Vector2(215.0, 185.0)
 const BIG_POPUP_AT: Vector2 = Vector2(320.0, 150.0)
 const DAMAGE_AT: Vector2 = Vector2(470.0, 140.0)
-const PULSE_SPEED: float = 8.0
+const PULSE_SPEED: float = 10.0
 
 var paused: bool = false
 

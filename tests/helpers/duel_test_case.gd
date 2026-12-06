@@ -2,10 +2,10 @@ class_name DuelTestCase
 extends GutTest
 ## Shared builders for the duel rule tests (docs/PROJECT_CONTEXT.md, "The duel").
 ## With lead 1.0 the first strike of the first phrase lands at
-## DUEL_FIRST_PHRASE_DELAY + 1.0 = 1.8 s.
+## DUEL_FIRST_PHRASE_DELAY + 1.0 = 2.4 s.
 
 const LEAD: float = 1.0
-const FIRST_IMPACT: float = 1.8
+const FIRST_IMPACT: float = 2.4
 
 
 func _foe(phrases: Array, red: float = 0.0, hp: float = 60.0) -> FoeData:
