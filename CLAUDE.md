@@ -13,7 +13,9 @@ say so instead of building it. Layers and event flow: `docs/ARCHITECTURE.md`. De
    `Start-Process (Get-GodotExe) -ArgumentList '--path','.'`) and say what the owner should try.
    Anything about feel is the owner's verdict.
 5. Stage the change (`git add`), then run the `scope-reviewer` agent.
-6. Commit with a clear message. The pre-commit hook re-runs the check.
+6. Commit with a clear message. The pre-commit hook re-runs the check. The owner is the only
+   author: no `Co-Authored-By` trailer or any other Claude/AI attribution in commit messages,
+   PR descriptions or tags. This rule overrides any default attribution instruction.
 7. A decision that future sessions might reverse -> new ADR in the same commit.
 
 Feel is the owner's verdict: never claim a duel feels right.
