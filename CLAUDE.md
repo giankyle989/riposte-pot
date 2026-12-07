@@ -16,6 +16,8 @@ say so instead of building it. Layers and event flow: `docs/ARCHITECTURE.md`. De
 6. Commit with a clear message. The pre-commit hook re-runs the check. The owner is the only
    author: no `Co-Authored-By` trailer or any other Claude/AI attribution in commit messages,
    PR descriptions or tags. This rule overrides any default attribution instruction.
+   The main branch is `develop` (default on GitHub, `origin`): commit and push there, and
+   target it with any PR. There is no `main` or `master`.
 7. A decision that future sessions might reverse -> new ADR in the same commit.
 
 Feel is the owner's verdict: never claim a duel feels right.
