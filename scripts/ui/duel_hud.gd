@@ -33,7 +33,10 @@ const METER_WIDTH: float = 520.0
 const METER_HEIGHT: float = 10.0
 const METER_HEADROOM_HP: float = 1.6
 const METER_HEADROOM_KI: float = 1.1
-const HINT_SECONDS: float = 1.2
+## Tutorial banner (P2.24): above the popups and the strike path, below the HP bars.
+const BANNER_Y: float = 100.0
+const BANNER_SECONDS: float = 3.5
+const BANNER_SIZE: int = 15
 const POPUP_RISE: float = 28.0
 const POPUP_FADE: float = 1.1
 const POPUP_AT: Vector2 = Vector2(215.0, 185.0)
@@ -42,12 +45,18 @@ const DAMAGE_AT: Vector2 = Vector2(470.0, 140.0)
 const PULSE_SPEED: float = 10.0
 
 var paused: bool = false
+## The last-used device is a gamepad, so glyphs name its buttons.
+var gamepad: bool = false
+## The first kill line ever: the kill prompt is the long tutorial one while the line holds.
+var kill_long: bool = false
 
 var _model: DuelModel
 var _foe: FoeData
 var _popups: Array[Dictionary] = []
 var _time: float = 0.0
 var _gold: int = 0
+var _banner: String = ""
+var _banner_left: float = 0.0
 
 
 func _ready() -> void:
@@ -60,11 +69,31 @@ func show_duel(model: DuelModel, foe: FoeData) -> void:
 	_foe = foe
 	_popups.clear()
 	_gold = 0
+	_banner = ""
+	kill_long = false
+
+
+## Shows a tutorial prompt (TutorialPrompts id), replacing any shown one; "" shows nothing.
+func show_prompt(id: String) -> void:
+	if id == "":
+		return
+	_banner = id
+	_banner_left = BANNER_SECONDS
+
+
+## Action name to its button glyph on the last-used device.
+func glyphs() -> Dictionary:
+	var joy: String = Input.get_joy_name(0) if gamepad else ""
+	var result: Dictionary = {}
+	for action: StringName in [&"parry", &"dodge", &"draw"]:
+		result[action] = InputGlyphs.label(action, gamepad, joy)
+	return result
 
 
 ## Advances popup fades in real time.
 func tick(delta: float) -> void:
 	_time += delta
+	_banner_left -= delta
 	for p: Dictionary in _popups:
 		p["pos"] = (p["pos"] as Vector2) + Vector2(0.0, -POPUP_RISE * delta)
 		p["alpha"] = (p["alpha"] as float) - delta / POPUP_FADE
@@ -163,6 +192,11 @@ func _draw() -> void:
 	_draw_foe_bar()
 	_draw_meter()
 	_draw_prompt()
+	if _banner_left > 0.0 and _model.state == DuelModel.State.FIGHTING:
+		var banner: String = TutorialPrompts.text(_banner, glyphs())
+		_text(
+			banner, Vector2(size.x / 2.0, BANNER_Y), TEXT, BANNER_SIZE, HORIZONTAL_ALIGNMENT_CENTER
+		)
 	for p: Dictionary in _popups:
 		var color: Color = p["color"]
 		color.a = p["alpha"]
@@ -240,13 +274,13 @@ func _draw_prompt() -> void:
 		return
 	var message: String = ""
 	var color: Color = DIM_TEXT
+	if not _model.kill_reached():
+		kill_long = false
 	if _model.kill_reached():
-		message = "KILL: [draw] or ride?"
+		message = TutorialPrompts.kill_text(kill_long, glyphs()[&"draw"])
 		color = GOLD
 	elif _model.ki > 0.0:
 		message = "%d%% of the kill" % int(100.0 * _model.draw_damage() / _model.target_hp())
-	elif _model.clock < HINT_SECONDS:
-		message = "Parry when the strike reaches the ring"
 	_text(message, Vector2(size.x / 2.0, METER_Y + 32.0), color, 14, HORIZONTAL_ALIGNMENT_CENTER)
 
 

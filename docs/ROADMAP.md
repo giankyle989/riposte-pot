@@ -161,7 +161,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
   - version, atomic write, `.bak` copy;
   - corrupt-file fallback;
   - tests for missing, corrupt and old files.
-- [ ] P2.24 Ronin tutorial prompts with device glyphs, seen once, stored in `Meta`; dodge is taught
+- [x] P2.24 Ronin tutorial prompts with device glyphs, seen once, stored in `Meta`; dodge is taught
   on the first red strike.
 - [ ] P2.25 `[view]` Settings menu:
   - volumes, window mode, shake and flash intensity;

@@ -78,6 +78,9 @@ var _time: DuelTime
 var _fx: DuelFx
 var _sound: DuelSound
 var _feel: DuelFeel
+## One-time tutorial prompts (P2.24); marks Meta.tutorial_seen, saved when the duel ends.
+var _tutorial: TutorialPrompts
+var _gamepad: bool = false
 var _paused: bool = false
 var _pause_pending: bool = false
 ## Heartbeat phase 0-1 while the kill line is reached, -1 when it is not.
@@ -127,6 +130,8 @@ func _process(delta: float) -> void:
 	if _model.is_over():
 		if Input.is_action_just_pressed("parry") and not _finished:
 			_finished = true
+			if _tutorial.changed:
+				Meta.save()
 			finished.emit(_model.state == DuelModel.State.WON, _model.hero_hp, _gold, _biggest_draw)
 	elif not _paused:
 		_feed_input()
@@ -134,7 +139,10 @@ func _process(delta: float) -> void:
 		for event: DuelEvent in _model.take_events():
 			_tally(event)
 			_hud.on_event(event)
+			_hud.show_prompt(_tutorial.on_event(event, _model.kill_reached(), _red_incoming()))
 			_feel.play(event, _model.streak)
+		if _tutorial.first_kill(_model.state == DuelModel.State.FIGHTING and _model.kill_reached()):
+			_hud.kill_long = true
 		if _pause_pending and _model.state != DuelModel.State.DRAWING:
 			_paused = true
 			_pause_pending = false
@@ -161,6 +169,8 @@ func _start_duel() -> void:
 	_paused = false
 	_pause_pending = false
 	_hud.show_duel(_model, foe)
+	_tutorial = TutorialPrompts.new(Meta.tutorial_seen)
+	_hud.show_prompt(_tutorial.start())
 
 
 ## Remembers what the end screen needs; reads core events, decides nothing.
@@ -179,6 +189,16 @@ func _feed_input() -> void:
 		_model.press_dodge()
 	if Input.is_action_just_pressed("draw"):
 		_model.press_draw()
+
+
+func _input(event: InputEvent) -> void:
+	_gamepad = InputGlyphs.uses_gamepad(event, _gamepad)
+	_hud.gamepad = _gamepad
+
+
+## True while an unresolved red strike is on its way (the dodge lesson).
+func _red_incoming() -> bool:
+	return _model.strikes.any(func(s: DuelStrike) -> bool: return s.red and not s.resolved)
 
 
 ## Pause waits for the draw cinematic to end.

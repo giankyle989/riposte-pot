@@ -16,6 +16,8 @@ var unlocked_charms: Array[String] = []
 var unlocked_omens: Array[String] = []
 var dishonor_unlocked: int = 0
 var dishonor_level: int = 0
+## Tutorial prompts already shown (P2.24), by id; each shows once ever.
+var tutorial_seen: Array[String] = []
 
 
 func _ready() -> void:
@@ -31,6 +33,7 @@ func save() -> bool:
 		"unlocked_omens": unlocked_omens,
 		"dishonor_unlocked": dishonor_unlocked,
 		"dishonor_level": dishonor_level,
+		"tutorial_seen": tutorial_seen,
 	}
 	var tmp: String = save_path + ".tmp"
 	var file: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
@@ -60,6 +63,7 @@ func _reset() -> void:
 	unlocked_omens.clear()
 	dishonor_unlocked = 0
 	dishonor_level = 0
+	tutorial_seen.clear()
 
 
 ## The parsed save at path, or null when it is missing or corrupt. A corrupt file is moved to
@@ -91,6 +95,7 @@ func _apply(data: Dictionary) -> void:
 	unlocked_omens.assign(_ids(data.get("unlocked_omens")))
 	dishonor_unlocked = clampi(_int(data.get("dishonor_unlocked")), 0, Tuning.DISHONOR_MAX)
 	dishonor_level = clampi(_int(data.get("dishonor_level")), 0, dishonor_unlocked)
+	tutorial_seen.assign(_ids(data.get("tutorial_seen")))
 
 
 ## The strings in a list, each once; anything else gives an empty list.

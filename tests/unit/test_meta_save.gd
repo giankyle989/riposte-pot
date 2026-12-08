@@ -46,6 +46,7 @@ func _filled() -> Node:
 	meta.unlocked_omens.assign(["coin"])
 	meta.dishonor_unlocked = 3
 	meta.dishonor_level = 2
+	meta.tutorial_seen.assign(["strike", "parry"])
 	return meta
 
 
@@ -58,6 +59,7 @@ func test_a_save_round_trips() -> void:
 	assert_eq(loaded.unlocked_omens, ["coin"] as Array[String])
 	assert_eq(loaded.dishonor_unlocked, 3)
 	assert_eq(loaded.dishonor_level, 2)
+	assert_eq(loaded.tutorial_seen, ["strike", "parry"] as Array[String])
 
 
 func test_the_file_carries_the_version() -> void:
@@ -142,6 +144,7 @@ func test_an_old_unversioned_file_loads() -> void:
 	meta.load_save()
 	assert_eq(meta.unlocked_charms, ["gilded_cut"] as Array[String])
 	assert_eq(meta.dishonor_level, 1)
+	assert_eq(meta.tutorial_seen.size(), 0, "no prompts seen in the old file")
 	assert_false(FileAccess.file_exists(_path + ".corrupt"))
 
 
