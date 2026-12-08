@@ -79,7 +79,8 @@ Before P1.3.1, write the task 3 implementation plan (core API, events, file list
   - Freezes the clock and strikes; ignored during the draw.
   - Focus loss and gamepad disconnect pause.
   - No pause menu yet (Phase 2, P2.26): a plain "Paused" overlay; pressing `pause` again resumes.
-- [ ] P1.3.16 `[owner]` Play the Ronin duel; first feel notes go into the playtest-report skill.
+- [x] P1.3.16 `[owner]` Play the Ronin duel; first feel notes go into the playtest-report skill
+  (`docs/reports/playtest-2026-12-08-owner.md`).
 
 ### Task 4 - Feel and readability
 - [x] P1.4.1 `[view]` Hit stop and slow motion in one place in the view (ADR 0002): real-second
