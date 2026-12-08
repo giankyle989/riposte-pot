@@ -138,7 +138,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
   - damage carries over.
 
 **Build**
-- [ ] P2.12 `[core]` Modifier pipeline:
+- [x] P2.12 `[core]` Modifier pipeline:
   - windows = (base + additive) x blade;
   - Ki multipliers;
   - gold multipliers on the final reward.

@@ -45,13 +45,8 @@ const RING_COLOR: Color = Color(0.95, 0.92, 0.86, 0.6)
 const RING_LOCKED: Color = Color("6b5f86")
 const DODGE_BAR: Color = Color(0.5, 0.82, 0.72, 0.8)
 const SLASH_COLOR: Color = Color(1.0, 0.98, 0.92)
-const SPARK_WHITE: Color = Color("ffffff")
-const BUST_ORANGE: Color = Color("ff8a3c")
 const TEXT_OUTLINE: Color = Color("0d0812")
 const TEXT_OUTLINE_SIZE: int = 4
-const SPARKS_GOOD: int = 10
-const SPARKS_PERFECT: int = 18
-const SPARKS_BUST: int = 30
 const HERO_CHEST: Vector2 = Vector2(0.0, -50.0)
 ## Glow radius = min(GLOW_MAX, GLOW_BASE + GLOW_PER_DECADE * log10(Ki + 1)) + GLOW_PAD (v4).
 const GLOW_BASE: float = 10.0
@@ -70,6 +65,8 @@ const WORLD_MARGIN: float = 24.0
 var start_hp: int = Tuning.HERO_START_HP
 var start_max_hp: int = Tuning.HERO_MAX_HP
 var _rng: RandomNumberGenerator = null
+## The run's build; null (scene run on its own) means the base rules.
+var _mods: DuelModifiers = null
 var _model: DuelModel
 var _gold: int = 0
 var _biggest_draw: float = 0.0
@@ -80,6 +77,7 @@ var _hud: DuelHud
 var _time: DuelTime
 var _fx: DuelFx
 var _sound: DuelSound
+var _feel: DuelFeel
 var _paused: bool = false
 var _pause_pending: bool = false
 ## Heartbeat phase 0-1 while the kill line is reached, -1 when it is not.
@@ -100,8 +98,11 @@ func _ready() -> void:
 	_start_duel()
 
 
-## Call before add_child: the duel builds its model in _ready.
-func setup(duel_foe: FoeData, hp: int, max_hp: int, rng: RandomNumberGenerator) -> void:
+## Call before add_child: the duel builds its model in _ready. mods: the run's build.
+func setup(
+	duel_foe: FoeData, hp: int, max_hp: int, rng: RandomNumberGenerator, mods: DuelModifiers
+) -> void:
+	_mods = mods
 	foe = duel_foe
 	start_hp = hp
 	start_max_hp = max_hp
@@ -133,7 +134,7 @@ func _process(delta: float) -> void:
 		for event: DuelEvent in _model.take_events():
 			_tally(event)
 			_hud.on_event(event)
-			_play_feel(event)
+			_feel.play(event, _model.streak)
 		if _pause_pending and _model.state != DuelModel.State.DRAWING:
 			_paused = true
 			_pause_pending = false
@@ -153,8 +154,9 @@ func _start_duel() -> void:
 	if _rng == null:
 		_rng = RandomNumberGenerator.new()
 		_rng.randomize()
-	_model = DuelModel.new(foe, _rng, start_hp, start_max_hp)
+	_model = DuelModel.new(foe, _rng, start_hp, start_max_hp, _mods)
 	_time = DuelTime.new()
+	_feel = DuelFeel.new(_time, _fx, _sound)
 	_heart_phase = -1.0
 	_paused = false
 	_pause_pending = false
@@ -185,48 +187,6 @@ func _request_pause() -> void:
 		_pause_pending = true
 	else:
 		_paused = true
-
-
-## Hit stop, slow motion, shake, sparks, flash and sound for one core event.
-func _play_feel(event: DuelEvent) -> void:
-	match event.type:
-		DuelEvent.Type.PARRY_GOOD:
-			_time.hit_stop(Tuning.HITSTOP_GOOD)
-			_fx.shake(Tuning.SHAKE_GOOD)
-			_fx.sparks(RING, SPARKS_GOOD, SPARK_WHITE)
-			_sound.parry(false, _model.streak)
-		DuelEvent.Type.PARRY_PERFECT:
-			_time.hit_stop(Tuning.HITSTOP_PERFECT)
-			_fx.shake(Tuning.SHAKE_PERFECT)
-			_fx.sparks(RING, SPARKS_PERFECT, GOLD)
-			_sound.parry(true, _model.streak)
-		DuelEvent.Type.SLOWMO:
-			_time.slow_motion(Tuning.PERFECT_SLOWMO_DURATION)
-		DuelEvent.Type.WHIFF:
-			_sound.whiff()
-		DuelEvent.Type.DODGE:
-			_sound.dodge()
-		DuelEvent.Type.HIT:
-			_fx.shake(Tuning.SHAKE_HIT)
-			_sound.hit()
-		DuelEvent.Type.BUST:
-			_fx.shake(Tuning.SHAKE_BUST)
-			_fx.flash(BUST_ORANGE, Tuning.FLASH_BUST)
-			_fx.sparks(Vector2(HERO_X, GROUND_Y) + HERO_CHEST, SPARKS_BUST, BUST_ORANGE)
-			_sound.bust()
-		DuelEvent.Type.DRAW_START:
-			_sound.sheathe()
-		DuelEvent.Type.DRAW_DAMAGE:
-			var decades: float = log(event.amount + 1.0) / log(10.0)
-			_fx.shake(
-				minf(
-					Tuning.SHAKE_DRAW_MAX,
-					Tuning.SHAKE_DRAW_BASE + Tuning.SHAKE_DRAW_PER_DECADE * decades
-				)
-			)
-			_fx.flash(SPARK_WHITE, Tuning.FLASH_DRAW)
-			_time.slow_motion(Tuning.DRAW_SLOWMO_DURATION)
-			_sound.slash()
 
 
 ## Heartbeat sound and dark gold vignette pulse while the kill line is reached.

@@ -20,10 +20,10 @@ func _foe(phrases: Array, red: float = 0.0, hp: float = 60.0) -> FoeData:
 	return foe
 
 
-func _model(foe: FoeData, hero_hp: int = 5) -> DuelModel:
+func _model(foe: FoeData, hero_hp: int = 5, mods: DuelModifiers = null) -> DuelModel:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 7
-	return DuelModel.new(foe, rng, hero_hp, 5)
+	return DuelModel.new(foe, rng, hero_hp, 5, mods)
 
 
 func _go_to(model: DuelModel, time: float) -> void:

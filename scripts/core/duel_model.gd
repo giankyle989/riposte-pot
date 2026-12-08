@@ -10,8 +10,6 @@ enum State { FIGHTING, DRAWING, WON, LOST }
 ## Scheduled moment kinds inside advance(); internal.
 enum Moment { NONE, PHRASE, IMPACT, LATE, DRAW_DAMAGE, DRAW_END }
 
-const FLOAT_GUARD: float = 1e-9  # not-tuning: keeps floor() from dropping exact gold values
-
 var clock: float = 0.0
 var ki: float = 0.0
 ## Total HP left over all bodies, and its starting value.
@@ -28,6 +26,7 @@ var streak: int = 0
 var state: State = State.FIGHTING
 
 var _foe: FoeData
+var _mods: DuelModifiers
 var _rng: RandomNumberGenerator
 var _events: Array[DuelEvent] = []
 var _next_phrase_at: float = 0.0
@@ -45,8 +44,12 @@ var _gold: int = 0
 var _draw_target: int = 0
 
 
-func _init(foe: FoeData, rng: RandomNumberGenerator, hp: int, max_hp: int) -> void:
+## mods: the build's modifiers; null means the base rules.
+func _init(
+	foe: FoeData, rng: RandomNumberGenerator, hp: int, max_hp: int, mods: DuelModifiers = null
+) -> void:
 	_foe = foe
+	_mods = mods if mods != null else DuelModifiers.new()
 	_rng = rng
 	foe_hp = foe.hp
 	foe_max_hp = foe.hp
@@ -89,8 +92,8 @@ func press_parry() -> void:
 		_hit(DuelEvent.Cause.RED, best.id)
 		return
 	best.parried = true
-	var perfect: bool = best_distance <= Tuning.PARRY_PERFECT_WINDOW
-	var mult: float = Tuning.PARRY_PERFECT_MULT if perfect else Tuning.PARRY_GOOD_MULT
+	var perfect: bool = best_distance <= _mods.perfect_window()
+	var mult: float = _mods.parry_mult(perfect)
 	ki = (ki + best.damage) * mult
 	streak += 1
 	var type: DuelEvent.Type = (
@@ -145,8 +148,13 @@ func take_events() -> Array[DuelEvent]:
 # --- Queries ---
 
 
+func modifiers() -> DuelModifiers:
+	return _mods
+
+
+## What a draw now would deal: the pot times the build's draw multiplier.
 func draw_damage() -> float:
-	return ki
+	return ki * _mods.draw_mult
 
 
 ## The kill line: the draw would fell the targeted body.
@@ -261,7 +269,7 @@ func _impact(strike: DuelStrike) -> void:
 ## The draw hits only the body targeted at the press; damage past its HP is wasted.
 func _land_draw() -> void:
 	_draw_damage_done = true
-	var damage: float = _draw_pot
+	var damage: float = _draw_pot * _mods.draw_mult
 	var hit: int = _draw_target
 	var excess: float = bodies.hit(hit, damage)
 	_draw_pot = 0.0
@@ -272,7 +280,7 @@ func _land_draw() -> void:
 	_emit(event)
 	if foe_hp <= 0.0:
 		_foe_killed = true
-		_gold = _overkill_gold(excess)
+		_gold = _mods.overkill_gold(_foe.rank, excess, bodies.max_hp)
 	elif not bodies.alive(hit):
 		_fell_body(hit)
 
@@ -367,16 +375,6 @@ func _cancel_draw() -> void:
 	_emit(DuelEvent.new(DuelEvent.Type.DRAW_CANCELLED))
 
 
-func _overkill_gold(excess: float) -> int:
-	var base: int = Tuning.GOLD_BASE_DUEL
-	if _foe.rank == FoeData.Rank.ELITE:
-		base = Tuning.GOLD_BASE_ELITE
-	elif _foe.rank == FoeData.Rank.BOSS:
-		base = Tuning.GOLD_BASE_BOSS
-	var bonus: float = minf(Tuning.OVERKILL_MAX_BONUS, maxf(0.0, excess) / bodies.max_hp)
-	return int(floorf(base * (1.0 + bonus) + FLOAT_GUARD))
-
-
 ## Resolving a strike also retargets to its body, except during a draw (locked at the press).
 func _resolve(strike: DuelStrike) -> void:
 	strike.resolved = true
@@ -391,7 +389,7 @@ func _reset_streak() -> void:
 
 
 func _good_window() -> float:
-	return Tuning.PARRY_GOOD_WINDOW
+	return _mods.good_window()
 
 
 func _emit(event: DuelEvent) -> void:

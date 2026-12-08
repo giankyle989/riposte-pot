@@ -128,7 +128,7 @@ When pillars conflict, 1 and 2 beat 3. A tell is never made harder to read for s
 - **Why was I hit:** a whiff shows "EARLY" when the nearest strike is still incoming. A strike that passes unparried shows "LATE". A press during the whiff lockout shows "LOCKED". A bust popup names its cause.
 
 ### Overkill pays
-- Gold is paid once, on the killing draw: excess = draw damage - foe remaining HP. Gold reward = floor(base gold x (1 + min(2, excess / foe max HP))) x each gold multiplier (charms, omens). Base gold: duel 10, elite 25, boss 60.
+- Gold is paid once, on the killing draw: excess = draw damage - foe remaining HP. Gold reward = floor(base gold x (1 + min(2, excess / foe max HP)) x each gold multiplier (charms, omens)), floored once at the end. Base gold: duel 10, elite 25, boss 60.
 - Example: Ronin at full HP (60) drawn with 100 Ki: excess 40, floor(10 x 1.667) = 16 gold.
 
 ### Duel end

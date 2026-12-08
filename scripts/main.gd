@@ -51,7 +51,8 @@ func on_stop_chosen(lane: int) -> void:
 func _start_duel(foe: FoeData) -> void:
 	_foe_name = foe.display_name
 	var duel: DuelView = DUEL_SCENE.instantiate() as DuelView
-	duel.setup(foe, RunState.hp, RunState.max_hp, RunState.duel_rng())
+	var mods: DuelModifiers = DuelModifiers.for_build(RunState.blade, RunState.charms)
+	duel.setup(foe, RunState.hp, RunState.max_hp, RunState.duel_rng(), mods)
 	duel.finished.connect(on_duel_finished)
 	_show(duel)
 

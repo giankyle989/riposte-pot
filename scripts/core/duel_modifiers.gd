@@ -1,0 +1,63 @@
+class_name DuelModifiers
+extends RefCounted
+## The build's numeric effects on one duel (PROJECT_CONTEXT "Modifier rules"): parry windows,
+## parry multipliers, draw damage and gold. Defaults are the base rules. Built once per duel
+## and not changed after; charm effects that depend on what happens in the duel (first bust,
+## every 5th parry) are not numbers and live elsewhere (charm steps, P2.14-P2.16).
+
+const FLOAT_GUARD: float = 1e-9  # not-tuning: keeps floor() from dropping exact gold values
+
+## Added to the good window only ("Good parry window +30 ms").
+var good_window_add: float = 0.0
+## Multiplies both windows after the additive (Nodachi: 0.8).
+var window_mult: float = 1.0
+## Parry multipliers after any charm override (a charm wins a conflict), before Cursed.
+var good_mult: float = Tuning.PARRY_GOOD_MULT
+var perfect_mult: float = Tuning.PARRY_PERFECT_MULT
+## Cursed Blade: each multiplier becomes 1 + (mult - 1) x this, applied last.
+var ki_growth_mult: float = 1.0
+## Multiplies draw damage (blade, omens). The pot itself stays raw Ki.
+var draw_mult: float = 1.0
+## Multiplies the final gold reward (charms, omens).
+var gold_mult: float = 1.0
+
+
+## The modifiers for a build. Pure: reads only its arguments. Charms have no numeric effect
+## fields yet; they join here as the charms are built.
+static func for_build(blade: BladeData, _charms: Array[CharmData]) -> DuelModifiers:
+	var mods: DuelModifiers = DuelModifiers.new()
+	if blade != null:
+		mods.window_mult = blade.window_mult
+		mods.draw_mult = blade.draw_mult
+		mods.ki_growth_mult = blade.ki_growth_mult
+	return mods
+
+
+func good_window() -> float:
+	return (Tuning.PARRY_GOOD_WINDOW + good_window_add) * window_mult
+
+
+func perfect_window() -> float:
+	return Tuning.PARRY_PERFECT_WINDOW * window_mult
+
+
+func parry_mult(perfect: bool) -> float:
+	var mult: float = perfect_mult if perfect else good_mult
+	return 1.0 + (mult - 1.0) * ki_growth_mult
+
+
+## Gold for a killing draw (PROJECT_CONTEXT "Overkill pays"): base gold by rank x (1 + the
+## capped overkill share of the felled body's max HP), then every gold multiplier.
+func overkill_gold(rank: FoeData.Rank, excess: float, body_max_hp: float) -> int:
+	var base: int = Tuning.GOLD_BASE_DUEL
+	if rank == FoeData.Rank.ELITE:
+		base = Tuning.GOLD_BASE_ELITE
+	elif rank == FoeData.Rank.BOSS:
+		base = Tuning.GOLD_BASE_BOSS
+	var bonus: float = minf(Tuning.OVERKILL_MAX_BONUS, maxf(0.0, excess) / body_max_hp)
+	return gold(base * (1.0 + bonus))
+
+
+## The final reward: the overkill reward times every gold multiplier, floored once.
+func gold(reward: float) -> int:
+	return int(floorf(reward * gold_mult + FLOAT_GUARD))

@@ -62,6 +62,15 @@ func test_choosing_a_stop_opens_a_duel_with_run_hp_and_its_foe() -> void:
 	assert_eq(_main.get_child_count(), 1)
 
 
+func test_the_duel_gets_the_run_build() -> void:
+	RunState.blade = RunState.blade.duplicate() as BladeData
+	RunState.blade.window_mult = 0.8
+	_main.on_stop_chosen(0)
+	await _settle()
+	var duel: DuelView = _main.current_screen as DuelView
+	assert_eq(duel._model.modifiers().window_mult, 0.8)
+
+
 func test_won_duel_updates_the_run_and_returns_to_the_map() -> void:
 	_main.on_stop_chosen(0)
 	await _settle()
