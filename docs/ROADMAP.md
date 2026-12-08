@@ -171,7 +171,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
 
 **Art and audio**
 Art is our own, made in code (ADR 0007, owner decision 2026-12-08). Packs are inspiration only.
-- [ ] P2.27 `[view]` Sprite format and palette:
+- [x] P2.27 `[view]` Sprite format and palette:
   - frames as text grids with a palette, baked to nearest-filtered textures at load;
   - an animation player driven by the duel clock (wind-ups spread over the lead);
   - the act 1 palette with the color reservation; a sprite preview scene; tests.

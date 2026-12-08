@@ -5,7 +5,7 @@ extends Control
 
 const TEXT: Color = Color("f3eadb")
 const DIM_TEXT: Color = Color("d8cde6")
-const GOLD: Color = Color("f2c14e")
+const GOLD: Color = Act1Palette.KILL_GOLD
 const HP_ON: Color = Color("e8a0b0")
 const HP_OFF: Color = Color("3a2a44")
 const FOE_BAR: Color = Color("d9643a")
@@ -14,7 +14,7 @@ const METER_BACK: Color = Color(0.08, 0.05, 0.11, 0.85)
 const BUST_COLOR: Color = Color("ff8a3c")
 const MISS_COLOR: Color = Color("b9aec9")
 const DODGE_COLOR: Color = Color("7fd1b9")
-const RED: Color = Color("ff4d5e")
+const RED: Color = Act1Palette.TELL_RED
 ## Dark outline so popups stay readable over any background.
 const TEXT_OUTLINE: Color = Color("0d0812")
 const TEXT_OUTLINE_SIZE: int = 4

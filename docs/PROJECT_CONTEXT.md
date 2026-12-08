@@ -55,6 +55,7 @@ When pillars conflict, 1 and 2 beat 3. A tell is never made harder to read for s
                  (foe.gd and strike.gd are view scripts: drawing only, no rules)
   scripts/core/  pure duel logic (RefCounted, no nodes); exact files decided in Phase 1 task 3
   scripts/data/  Resource scripts for .tres content
+  scripts/art/   code-made sprites (view): format, palette, frame clock, sprites/ data (ADR 0007)
   data/          foes/, blades/, charms/, omens/, acts/   (.tres files)
   tests/         GUT tests (tests/unit/)
   tools/         check.ps1 and other dev tooling
