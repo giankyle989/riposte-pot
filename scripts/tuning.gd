@@ -22,6 +22,8 @@ const OMEN_OFFER_SIZE: int = 2
 const OMEN_PRICE: int = 20
 const HEAL_PRICE: int = 15
 const HEAL_HP: int = 1
+## HP a rest heals (capped at max HP), the other choice being to remove a charm.
+const REST_HEAL: int = 2
 
 # --- Strikes ---
 ## Strike damage = BASE * GROWTH ^ (foe's fixed slot, FoeData.foe_index) * foe strike scale.

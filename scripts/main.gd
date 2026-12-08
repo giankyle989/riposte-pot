@@ -9,11 +9,8 @@ const DUEL_SCENE: PackedScene = preload("res://scenes/duel.tscn")
 const RUN_END_SCENE: PackedScene = preload("res://scenes/ui/run_end.tscn")
 const SHRINE_SCENE: PackedScene = preload("res://scenes/ui/shrine.tscn")
 const MERCHANT_SCENE: PackedScene = preload("res://scenes/ui/merchant.tscn")
+const REST_SCENE: PackedScene = preload("res://scenes/ui/rest.tscn")
 const KATANA: BladeData = preload("res://data/blades/katana.tres")
-
-const STOP_NAMES: Dictionary = {
-	MapStop.Type.REST: "Rest",
-}
 
 @export var act: ActMapData = preload("res://data/acts/act1.tres")
 ## The pools reward offers are drawn from.
@@ -52,10 +49,8 @@ func on_stop_chosen(lane: int, omen_index: int = -1) -> void:
 	if stop.type == MapStop.Type.MERCHANT:
 		_enter_merchant()
 		return
-	if not stop.is_fight():
-		# Rest has no screen until P2.20: the stop is passed.
-		_complete_stop()
-		_show_map("%s: not open yet" % STOP_NAMES[stop.type])
+	if stop.type == MapStop.Type.REST:
+		_show_rest()
 		return
 	_start_duel(stop.foe if stop.foe != null else act.duel_foes[0], omen_index)
 
@@ -146,6 +141,22 @@ func on_merchant_buy_heal() -> void:
 
 
 func on_merchant_left() -> void:
+	_complete_stop()
+	_show_map("")
+
+
+func _show_rest() -> void:
+	var rest: RestScreen = REST_SCENE.instantiate() as RestScreen
+	rest.finished.connect(on_rest_finished)
+	_show(rest)
+
+
+## heal true: rest heals. Otherwise remove_index >= 0 removes that charm; -1 takes nothing.
+func on_rest_finished(heal: bool, remove_index: int) -> void:
+	if heal:
+		RunState.rest_heal()
+	elif remove_index >= 0:
+		RunState.charms.remove(remove_index)
 	_complete_stop()
 	_show_map("")
 

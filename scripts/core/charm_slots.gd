@@ -22,6 +22,13 @@ func add(charm: CharmData) -> bool:
 	return true
 
 
+## Takes the charm out of slot index (a rest removes one); null for a bad index.
+func remove(index: int) -> CharmData:
+	if index < 0 or index >= items.size():
+		return null
+	return items.pop_at(index)
+
+
 ## Puts a charm in slot index and returns the charm it removed. Refused (null) for a bad index,
 ## null, or a charm held in another slot.
 func replace(index: int, charm: CharmData) -> CharmData:

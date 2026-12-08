@@ -35,6 +35,9 @@ func _advance_one() -> void:
 	if _main.current_screen is MerchantScreen:
 		_main.on_merchant_left()
 		await _settle()
+	if _main.current_screen is RestScreen:
+		_main.on_rest_finished(false, -1)
+		await _settle()
 	if stop.is_fight():
 		_main.on_duel_finished(true, 5, 10, 10.0)
 		await _settle()
@@ -103,28 +106,6 @@ func test_gold_and_biggest_draw_accumulate() -> void:
 	await _settle()
 	assert_eq(RunState.gold, 26)
 	assert_eq(RunState.biggest_draw, 30.0)
-
-
-func test_a_stop_not_built_yet_completes_with_a_notice() -> void:
-	_main.start_run(1)
-	await _settle()
-	var map: ActMap = RunState.act_map
-	# Walk until a non-fight stop is reachable, then take it.
-	for guard: int in map.columns.size():
-		var lanes: Array[int] = map.next_lanes(RunState.map_column, RunState.map_lane)
-		for lane: int in lanes:
-			var stop: MapStop = map.columns[RunState.map_column][lane]
-			if stop.type == MapStop.Type.REST:
-				var column: int = RunState.map_column
-				_main.on_stop_chosen(lane)
-				await _settle()
-				assert_true(_main.current_screen is MapScreen, "no screen for it yet")
-				assert_ne((_main.current_screen as MapScreen).notice, "")
-				assert_eq(RunState.map_column, column + 1)
-				assert_eq(RunState.map_path.back(), lane, "marked visited")
-				return
-		await _advance_one()
-	fail_test("seed 1's first-lane path offered no non-fight stop; pick another seed")
 
 
 func test_lost_duel_ends_the_run() -> void:

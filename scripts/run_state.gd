@@ -109,6 +109,14 @@ func buy_heal(stock: MerchantStock) -> bool:
 	return true
 
 
+## A rest's heal: Tuning.REST_HEAL HP, capped at max HP. False (nothing done) at full HP.
+func rest_heal() -> bool:
+	if hp >= max_hp:
+		return false
+	hp = mini(hp + Tuning.REST_HEAL, max_hp)
+	return true
+
+
 func _pay(price: int) -> bool:
 	if price < 0:
 		return false
