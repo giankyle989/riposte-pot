@@ -186,6 +186,7 @@ Each foe is a timing profile plus one twist on the pot decision. Stage values fr
 - A run is 3 acts. Each act is a branching map of 6 columns of stops, 2-3 lanes wide, followed by the act boss.
 - **Stop types:** Duel, Elite duel (elite base gold, then choose 1 of 3 charms as at a Shrine), Shrine (choose 1 of 3 charms), Merchant (buy charms, omens, healing with gold), Rest (heal 2 HP or remove a charm).
 - Each act map has at least 1 shrine, 1 merchant, 1 rest and 1 elite.
+- **Foe order:** column 0 is always a duel against the act's first regular foe (the Ronin in act 1). Duels in column c draw uniformly from the act's other regular foes whose slot within the act is at most c (act 1: Masked Duelist from column 1, Ashigaru Archer from 2, Oni Brute from 3), so harder foes come later.
 - The run ends when HP hits 0 or the act 3 boss falls. A win unlocks Champion mode for that run.
 - The end screen shows foes defeated, furthest stop, biggest draw, and blade and charms used.
 - **Gold** starts at 0 each run, carries between acts and is lost when the run ends.
@@ -298,7 +299,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
 
 Tasks, in order:
 1. Run skeleton: blade, charm, omen and act-map data; run seed, start and reset; scene flow map -> stop -> map -> run end; seeded act map generator; map and run end screens (P2.1-P2.6).
-2. Act 1 foes: Masked Duelist, Ashigaru Archer, Oni Brute, Twin Kunoichi and the Akaoni Warlord boss, each with its twist in core with tests (P2.7-P2.11).
+2. Act 1 foes: Masked Duelist, Ashigaru Archer, Oni Brute, Twin Kunoichi and the Akaoni Warlord boss, each with its twist in core with tests; foe order on the act map (P2.7-P2.11).
 3. Build: modifier pipeline, 5 charm slots, 12 charms, 4 omens (P2.12-P2.17).
 4. Stops: shrine, merchant, rest, elite reward, gold rules (P2.18-P2.22).
 5. Meta save, Ronin tutorial prompts, settings menu, full pause menu (P2.23-P2.26).
