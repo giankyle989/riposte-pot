@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CharmData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/charm_data.gd" id="1_charm"]
+
+[resource]
+script = ExtResource("1_charm")
+id = &"perfect_edge"
+display_name = "Perfect Edge"
+description = "Perfect parries multiply Ki by x2 instead of x1.6."
+price = 60
+perfect_mult = 2.0

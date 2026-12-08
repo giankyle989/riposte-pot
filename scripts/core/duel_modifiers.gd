@@ -22,14 +22,26 @@ var draw_mult: float = 1.0
 var gold_mult: float = 1.0
 
 
-## The modifiers for a build. Pure: reads only its arguments. Charms have no numeric effect
-## fields yet; they join here as the charms are built.
-static func for_build(blade: BladeData, _charms: Array[CharmData]) -> DuelModifiers:
+## The modifiers for a build. Pure: reads only its arguments. Window adds stack, gold
+## multipliers multiply, and a charm's parry multiplier replaces the base (the larger wins if two
+## charms set the same one, so slot order never matters).
+static func for_build(blade: BladeData, charms: Array[CharmData]) -> DuelModifiers:
 	var mods: DuelModifiers = DuelModifiers.new()
 	if blade != null:
 		mods.window_mult = blade.window_mult
 		mods.draw_mult = blade.draw_mult
 		mods.ki_growth_mult = blade.ki_growth_mult
+	var good: float = 0.0
+	var perfect: float = 0.0
+	for charm: CharmData in charms:
+		mods.good_window_add += charm.good_window_add
+		mods.gold_mult *= charm.gold_mult
+		good = maxf(good, charm.good_mult)
+		perfect = maxf(perfect, charm.perfect_mult)
+	if good > 0.0:
+		mods.good_mult = good
+	if perfect > 0.0:
+		mods.perfect_mult = perfect
 	return mods
 
 

@@ -230,6 +230,14 @@ Each charm changes one rule of the pot. Starting set:
 - The first bust each duel costs only 1 HP.
 - Overkill gold x2.
 
+Four more complete the Phase 2 set of 12 (owner approved, 2026-12-08):
+- Steady Hand: good parries multiply Ki by x1.4 instead of x1.25.
+- Ride the Line: a parry made while draw damage is at or past the kill line multiplies Ki by an extra x1.1, after the parry multiplier.
+- Blood Price: draws deal x1.5, but every bust costs 1 more HP, added after the other bust rules.
+- Last Stand: at exactly 1 HP, parry multipliers grow x1.5 faster (the Cursed transform; with the Cursed Blade the factors multiply to 2.25).
+
+If two charms set the same parry multiplier, the larger one applies. Window adds stack; gold multipliers multiply.
+
 Bust protection exists only as charms, never as a default rule.
 
 ### Omens (one-use gambles)

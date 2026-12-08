@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CharmData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/charm_data.gd" id="1_charm"]
+
+[resource]
+script = ExtResource("1_charm")
+id = &"steady_hand"
+display_name = "Steady Hand"
+description = "Good parries multiply Ki by x1.4 instead of x1.25."
+price = 50
+good_mult = 1.4
