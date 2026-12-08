@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="OmenData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/omen_data.gd" id="1_omen"]
+
+[resource]
+script = ExtResource("1_omen")
+id = &"double_stakes"
+display_name = "Double Stakes"
+description = "The foe has double HP and pays double gold."
+foe_hp_mult = 2.0
+gold_mult = 2.0

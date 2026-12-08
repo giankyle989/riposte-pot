@@ -43,6 +43,10 @@ var _foe_killed: bool = false
 var _gold: int = 0
 var _draw_target: int = 0
 var _busts: int = 0
+## Draws pressed and HP-costing hits taken, for the first-draw and first-hit omens.
+var _draws: int = 0
+var _hp_hits: int = 0
+var _draw_omen: float = 1.0
 
 
 ## mods: the build's modifiers; null means the base rules.
@@ -52,9 +56,9 @@ func _init(
 	_foe = foe
 	_mods = mods if mods != null else DuelModifiers.new()
 	_rng = rng
-	foe_hp = foe.hp
-	foe_max_hp = foe.hp
-	bodies = FoeBodies.new(foe.hp, foe.bodies)
+	foe_max_hp = foe.hp * _mods.foe_hp_mult
+	foe_hp = foe_max_hp
+	bodies = FoeBodies.new(foe_max_hp, foe.bodies)
 	hero_hp = hp
 	hero_max_hp = max_hp
 	_next_phrase_at = Tuning.DUEL_FIRST_PHRASE_DELAY
@@ -133,6 +137,14 @@ func press_draw() -> void:
 	state = State.DRAWING
 	_draw_started_at = clock
 	_draw_pot = ki
+	_draw_omen = _first_draw_mult()
+	if _draws == 0 and _mods.coin_win_mult > 0.0:
+		var won: bool = _rng.randf() < _mods.coin_chance
+		var coin: DuelEvent = DuelEvent.new(DuelEvent.Type.OMEN_COIN)
+		coin.amount = _mods.coin_win_mult if won else _mods.coin_lose_mult
+		_draw_omen *= coin.amount
+		_emit(coin)
+	_draws += 1
 	_draw_target = bodies.target
 	_draw_damage_done = false
 	ki = 0.0
@@ -164,7 +176,12 @@ func modifiers() -> DuelModifiers:
 
 ## What a draw now would deal: the pot times the build's draw multiplier.
 func draw_damage() -> float:
-	return ki * _mods.draw_mult
+	return ki * _mods.draw_mult * _first_draw_mult()
+
+
+## Five-Fold's multiplier while the first draw is still to come; the coin is never counted.
+func _first_draw_mult() -> float:
+	return _mods.first_draw_mult if _draws == 0 else 1.0
 
 
 ## The kill line: the draw would fell the targeted body.
@@ -291,7 +308,7 @@ func _impact(strike: DuelStrike) -> void:
 ## The draw hits only the body targeted at the press; damage past its HP is wasted.
 func _land_draw() -> void:
 	_draw_damage_done = true
-	var damage: float = _draw_pot * _mods.draw_mult
+	var damage: float = _draw_pot * _mods.draw_mult * _draw_omen
 	var hit: int = _draw_target
 	var heal: int = mini(_mods.kill_heal(damage, bodies.hp[hit]), hero_max_hp - hero_hp)
 	if heal > 0:

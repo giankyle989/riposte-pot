@@ -126,6 +126,9 @@ func on_event(event: DuelEvent) -> void:
 		DuelEvent.Type.HEAL:
 			var heal_at: Vector2 = DAMAGE_AT + Vector2(0.0, 24.0)
 			_pop("+%s HP" % NumberFormat.short(event.amount), heal_at, DODGE_COLOR, 18)
+		DuelEvent.Type.OMEN_COIN:
+			var lucky: bool = event.amount > 1.0
+			_pop("COIN x%s" % event.amount, BIG_POPUP_AT, GOLD if lucky else MISS_COLOR, 20)
 		DuelEvent.Type.HERO_HEAL:
 			_pop("+%d HP" % int(event.amount), POPUP_AT + Vector2(0.0, 24.0), DODGE_COLOR, 16)
 		DuelEvent.Type.BODY_DEFEATED:

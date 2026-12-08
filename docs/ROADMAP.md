@@ -146,7 +146,8 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
 - [x] P2.14 12 charms, part 1: Perfect x2, Good window +30 ms, Overkill gold x2, Steady Hand.
 - [x] P2.15 12 charms, part 2: Dodge red x1.2, every 5th parry automatic, kill-line heal, Ride the Line.
 - [x] P2.16 12 charms, part 3: Bust keeps 20%, first bust 1 HP, Blood Price, Last Stand.
-- [ ] P2.17 `[core]` Omens: hold at most 2; 4 omens with tests.
+- [x] P2.17 `[core]` Omens: hold at most 2; 4 omens with tests.
+- [ ] P2.17.1 Arm a held omen on the map before a duel stop (owner ruling, 2026-12-08).
 
 **Stops**
 - [ ] P2.18 Shrine: choose 1 of 3 charms (uniform draw, no duplicates).

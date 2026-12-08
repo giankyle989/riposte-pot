@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="OmenData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/omen_data.gd" id="1_omen"]
+
+[resource]
+script = ExtResource("1_omen")
+id = &"coin"
+display_name = "Coin Slip"
+description = "Your first draw deals x3 or x0.5, even odds."
+coin_chance = 0.5
+coin_win_mult = 3.0
+coin_lose_mult = 0.5

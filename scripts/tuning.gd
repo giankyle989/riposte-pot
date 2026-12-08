@@ -12,6 +12,8 @@ const DUEL_WIN_HEAL: int = 1
 # --- Build ---
 ## Charms held at once; a new charm when full replaces one or is skipped.
 const CHARM_SLOTS: int = 5
+## Omens held at once; a third needs a replace (or is skipped).
+const OMEN_SLOTS: int = 2
 
 # --- Strikes ---
 ## Strike damage = BASE * GROWTH ^ (foe's fixed slot, FoeData.foe_index) * foe strike scale.

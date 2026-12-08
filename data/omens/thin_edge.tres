@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="OmenData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/omen_data.gd" id="1_omen"]
+
+[resource]
+script = ExtResource("1_omen")
+id = &"thin_edge"
+display_name = "Thin Edge"
+description = "Parries grow Ki x2 faster, but parry windows are 25% tighter."
+ki_growth_mult = 2.0
+window_mult = 0.75

@@ -31,12 +31,21 @@ var bust_keep: float = 0.0
 var first_bust_hp: int = 0
 var bust_hp_add: int = 0
 var last_stand_growth: float = 1.0
+## The armed omen (P2.17): see OmenData.
+var coin_chance: float = 0.0
+var coin_win_mult: float = 0.0
+var coin_lose_mult: float = 0.0
+var foe_hp_mult: float = 1.0
+var first_draw_mult: float = 1.0
+var first_hit_hp: int = 0
 
 
 ## The modifiers for a build. Pure: reads only its arguments. Window adds stack, gold
 ## multipliers multiply, and a charm's parry multiplier replaces the base (the larger wins if two
-## charms set the same one, so slot order never matters).
-static func for_build(blade: BladeData, charms: Array[CharmData]) -> DuelModifiers:
+## charms set the same one, so slot order never matters). The armed omen, if any, applies last.
+static func for_build(
+	blade: BladeData, charms: Array[CharmData], omen: OmenData = null
+) -> DuelModifiers:
 	var mods: DuelModifiers = DuelModifiers.new()
 	if blade != null:
 		mods.window_mult = blade.window_mult
@@ -71,7 +80,21 @@ static func for_build(blade: BladeData, charms: Array[CharmData]) -> DuelModifie
 		mods.good_mult = good
 	if perfect > 0.0:
 		mods.perfect_mult = perfect
+	if omen != null:
+		mods._apply_omen(omen)
 	return mods
+
+
+func _apply_omen(omen: OmenData) -> void:
+	coin_chance = omen.coin_chance
+	coin_win_mult = omen.coin_win_mult
+	coin_lose_mult = omen.coin_lose_mult
+	foe_hp_mult = omen.foe_hp_mult
+	gold_mult *= omen.gold_mult
+	first_draw_mult = omen.first_draw_mult
+	first_hit_hp = omen.first_hit_hp
+	ki_growth_mult *= omen.ki_growth_mult
+	window_mult *= omen.window_mult
 
 
 func good_window() -> float:

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="OmenData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/omen_data.gd" id="1_omen"]
+
+[resource]
+script = ExtResource("1_omen")
+id = &"five_fold"
+display_name = "Five-Fold"
+description = "Your first draw deals x5, but your first hit costs 3 HP."
+first_draw_mult = 5.0
+first_hit_hp = 3

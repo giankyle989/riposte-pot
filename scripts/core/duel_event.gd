@@ -28,6 +28,8 @@ enum Type {
 	HEAL,
 	## The hero healed amount HP (a charm).
 	HERO_HEAL,
+	## The Coin omen landed: amount is its draw multiplier.
+	OMEN_COIN,
 }
 
 ## Why a whiff, hit or bust happened, so the player always knows.

@@ -244,10 +244,12 @@ If two charms set the same parry multiplier, the larger one applies. Window adds
 Bust protection exists only as charms, never as a default rule.
 
 ### Omens (one-use gambles)
-Hold at most 2 omens; getting a third requires discarding one. Examples:
-- 50%: Ki x3. 50%: Ki halves.
-- Next duel: foe has double HP and drops double gold.
-- Next draw deals x5, but the next hit costs 3 HP.
+Hold at most 2 omens (the same omen may be held twice); getting a third requires discarding one, or skipping it. Before a duel stop the player may arm one held omen on the map; it is used up when that duel starts and lasts only that duel. No duel key uses omens. The Phase 2 four (owner approved, 2026-12-08):
+- **Coin Slip:** the first draw deals x3 or x0.5, 50/50, rolled on the duel's seeded RNG at the press. The kill line ignores the coin.
+- **Double Stakes:** the foe has x2 HP (every body, phase threshold and heal follows) and pays x2 gold (a gold multiplier). Strike damage is unchanged.
+- **Five-Fold:** the first draw deals x5 (shown on the kill line until that draw), but the first hit of the duel that costs HP (bust or plain hit) costs 3 HP. Blood Price still adds to it; Paper Ward cannot lower it.
+- "First draw" means the first draw pressed: a draw a hit breaks still spends the x5 and the coin.
+- **Thin Edge:** parry growth x2 faster (like the Cursed transform; with Cursed the factors multiply) but both parry windows x0.75.
 
 ### Content targets
 | Content | Phase 2 slice | Demo | Release 1.0 |
