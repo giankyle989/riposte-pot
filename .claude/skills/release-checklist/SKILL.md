@@ -50,7 +50,7 @@ Generated: <date>
 - [ ] Version string set and matches the tag
 - [ ] All data (.tres foes, blades, charms, omens) loads in the exported build; no missing resource paths
 - [ ] Build size within budget (if one is stated)
-- [ ] Placeholder art/audio replaced where the target requires (Phase 2 onward uses real packs; check THIRD_PARTY_NOTICES.md covers them)
+- [ ] Placeholder art/audio replaced where the target requires (Phase 2 onward uses code-made art, ADR 0007; check THIRD_PARTY_NOTICES.md covers any bought audio or fonts)
 
 ### Quality gates
 - Open bugs: N S1, N S2, N S3, or NOT ASSESSED
@@ -82,7 +82,7 @@ Itch.io playtest: build size, page cover/screenshots/description, content tags, 
 
 ### Legal and launch (1.0)
 - [ ] EULA/privacy policy if any data is collected (the game is single player; state if none is)
-- [ ] Third-party licenses (Mattz Art, GUT, fonts, music, SFX)
+- [ ] Third-party licenses (GUT, fonts, music, SFX)
 - [ ] Day-one patch plan, rollback plan, patch notes drafted (`/patch-notes`, `/write-changelog`)
 
 ### Go / No-Go: READY / NOT ASSESSED / NOT READY

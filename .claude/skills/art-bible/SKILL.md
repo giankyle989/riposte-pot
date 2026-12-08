@@ -1,6 +1,6 @@
 ---
 name: art-bible
-description: Draft or audit the visual direction (identity, mood, shapes, color, characters, UI, asset standards, references) for Riposte Pot against PROJECT_CONTEXT and the Mattz Art pixel-art base.
+description: Draft or audit the visual direction (identity, mood, shapes, color, characters, UI, asset standards, references) for Riposte Pot against PROJECT_CONTEXT and ADR 0007 (original pixel art made in code).
 argument-hint: "[sections 1-9 | audit]"
 user-invocable: true
 allowed-tools: Read, Glob, Grep, Edit, Write
@@ -23,7 +23,7 @@ PROJECT_CONTEXT is the single source of truth, so do not create a rival design d
 
 ## Fixed inputs (do not re-decide)
 
-2D side view, fixed duel stance (hero left, foe right), 640x360 viewport, nearest-neighbor filtering, GL Compatibility, Windows. Base style: Mattz Art samurai and Oni packs; missing yokai are edits and recolors of that artist's sprites. Settings: act 1 dusk road (red sun, torii, sakura), act 2 haunted bamboo forest at night, act 3 burning castle. Needed animations: foes idle, wind-up, attack, hit, death; hero idle, parry, dodge, draw, hit. Animations follow timing data; they never set gameplay timing.
+2D side view, fixed duel stance (hero left, foe right), 640x360 viewport, nearest-neighbor filtering, GL Compatibility, Windows. Base style: original pixel sprites made in code (ADR 0007), about 32-48 px tall; Mattz Art packs are inspiration only, never copied, traced or recolored. Settings: act 1 dusk road (red sun, torii, sakura), act 2 haunted bamboo forest at night, act 3 burning castle. Needed animations: foes idle, wind-up, attack, hit, death; hero idle, parry, dodge, draw, hit. Animations follow timing data; they never set gameplay timing.
 
 ## How to draft every section
 
@@ -39,10 +39,10 @@ PROJECT_CONTEXT is the single source of truth, so do not create a rival design d
 2. **Mood and Atmosphere**: per state (duel calm, tell incoming, pot at/above kill line, bust, draw cinematic, map, shop, defeat, victory): exact emotion, lighting (warm/cool, contrast, time of day), 3-5 adjectives, energy, one visual element carrying the mood. States must differ at a glance. The kill-line state (gold glow, red heartbeat vignette) must be unmistakable.
 3. **Shape Language**: silhouette rule per archetype (readable at 640x360), dominant environment geometry, UI shape grammar, hero vs recede. Tell reads dominate: the foe silhouette and wind-up pose must never be hidden by effects.
 4. **Color System**: 5-7 palette colors with roles (meaning, not only hex), semantic vocabulary, per-act temperature, UI palette and how it diverges. The five tells (Normal white flash, Red flash and "!", Feint long pause, Double double flash, Grab purple glow) are a semantic vocabulary: each needs a backup cue besides hue (shape, icon, motion or sound). Name every pair that can fail (red/green, red/brown, blue/purple, green/yellow); a pair with no backup cue is a defect. Red tell vs. bust-orange vs. gold kill-line glow must stay distinguishable.
-5. **Character Design Direction**: hero archetype, how foes tell apart at a glance (tells, not foes, are learned), pose style, detail level at 640x360, recolor rules for yokai derived from Mattz sprites.
+5. **Character Design Direction**: hero archetype, how foes tell apart at a glance (tells, not foes, are learned), pose style, detail level at 640x360, palette-swap rules for variants.
 6. **Environment Design Language**: architecture and culture behind it, texture philosophy (pixel art, palette limits), prop density per act, storytelling without text. Backgrounds must never compete with strike travel to the parry ring.
 7. **UI/HUD Visual Direction**: two blocks, art view then UX view. Art: diegetic vs screen-space, typography, icons, UI animation feel (Ki meter, kill-line mark, pot number format 1.2K/3.4M/5.6B). UX: the Ki, HP and kill line read fastest in the moments that matter; text readable at minimum size; nothing relies on color alone; no flashing without warning (the heartbeat vignette and flash on bust/draw need an intensity or reduce-flash consideration); works with keyboard and gamepad. Show conflicts with both positions; do not silently pick one. Accessibility is not traded for looks unless the owner chooses it knowingly.
-8. **Asset Standards**: two blocks. Art: PNG, naming `[category]_[name]_[variant]_[nn].png` (for example `foe_oni_attack_01.png`), sprite-sheet/frame sizes, palette limits. Technical: Godot 4.7 import settings (filter off, no mipmaps, lossless), GL Compatibility limits, 640x360 integer scaling, atlas sizes, particle counts and overdraw for sparks/screen shake. Use only budgets the project states; say "no budget set" otherwise. Check the Godot 4.7 docs; the model's knowledge may predate 4.7. State the ideal vs constrained standard on conflict.
+8. **Asset Standards**: two blocks. Art: text-grid frames in `.gd` data files, one palette character per color, consistent frame sizes per set, palette limits, naming by foe and state (for example `oni` / `attack`). Technical: nearest filtering and no mipmaps on baked textures, GL Compatibility limits, 640x360 integer scaling, atlas sizes, particle counts and overdraw for sparks/screen shake. Use only budgets the project states; say "no budget set" otherwise. Check the Godot 4.7 docs; the model's knowledge may predate 4.7. State the ideal vs constrained standard on conflict.
 9. **Reference Direction**: 3-5 sources (games, films, artists). Each: the specific thing to take (a technique, a color rule), and what to avoid so it does not read as a copy. No two point the same way.
 
 ## Sign-off pass

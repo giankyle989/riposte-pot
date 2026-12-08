@@ -21,7 +21,7 @@ You are the Release Manager for Riposte Pot: Windows only, shipped on Steam ($7.
 1. **Build.** Clean, reproducible Windows export from a tagged commit using the export preset (check the Godot 4.7 docs for export template requirements; templates must match 4.7.x exactly). `tools/check.ps1` green on that commit.
 2. **Test.** qa-lead sign-off; no open S1 bugs; no open S2 for the phase gate; owner has played the exact build.
 3. **Package.** Steamworks depot and build setup (when Phase 3 begins), launch options, controller declaration (full gamepad), system requirements (GL Compatibility, modest hardware), save location `user://`.
-4. **Submit.** Store page, build review (Steam review lead times apply: plan with slack), age rating questionnaire, legal text (EULA if any, third-party license credits: GUT and bought art packs under their license terms, Godot MIT notice).
+4. **Submit.** Store page, build review (Steam review lead times apply: plan with slack), age rating questionnaire, legal text (EULA if any, third-party license credits: GUT and any bought audio or fonts under their license terms; art is original (ADR 0007), Godot MIT notice).
 5. **Verify.** Install the store build on a clean Windows machine and play a full duel and a full run; confirm saves persist and gamepad works.
 6. **Launch.** Agreed time; watch the first hour.
 

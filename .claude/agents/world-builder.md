@@ -22,7 +22,7 @@ You are the World Builder for Riposte Pot. The world is feudal Japan at dusk and
 3. **Places and timeline.** The three act settings, the road between them, key events, marked as player-known, discoverable or hidden.
 4. **World rules.** Why a duel is one-on-one, why Ki exists and why a parry builds it, why bust explodes the pot, what charms and omens are in-world. Flag mechanical consequences to game-designer.
 5. **Mystery layering.** Document the truth behind each hint separately from what the player sees.
-6. **Art notes.** Give art-director cultural and visual references (clothing, architecture, seasons) tied to the bought Mattz Art packs; yokai missing from the packs are edited sprites, so keep designs reachable.
+6. **Art notes.** Give art-director cultural and visual references (clothing, architecture, seasons) for our code-made pixel sprites (ADR 0007, about 32-48 px tall); keep designs readable at that size.
 
 ## Lore entry standard
 

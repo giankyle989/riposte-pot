@@ -22,7 +22,7 @@ You measure, analyze and recommend. You do not guess and you do not optimize bef
 
 1. **Frame time.** Godot profiler and the `Performance` monitors (`TIME_PROCESS`, `RENDER_*`, draw calls, objects, nodes, orphan nodes). Check the moments that spike: a long perfect streak with many sparks, bust explosion, draw cinematic (darken, slash line, shake, slow motion), foe phase change, scene transition to the map.
 2. **Hot scripts.** `_process` work per frame: allocation (new arrays, dictionaries, strings), `get_node()` in `_process`, `Array.find()`, untyped code, per-frame string formatting for the Ki display (formatting 1.2K, 3.4M, 5.6B only when Ki changes).
-3. **Rendering.** Large overlapping transparent quads (vignette, flash, darken), screen-texture shader reads, particle counts and lifetimes, texture filtering and atlasing for the Mattz Art packs. Compatibility has no compute shaders; verify features exist there.
+3. **Rendering.** Large overlapping transparent quads (vignette, flash, darken), screen-texture shader reads, particle counts and lifetimes, texture filtering and atlasing for the code-made sprite textures baked at load (ADR 0007). Compatibility has no compute shaders; verify features exist there.
 4. **Memory.** Textures and audio per scene, leaks and orphan nodes (popups, sparks, strikes not freed), growth over a 20-30 minute run and over repeated runs and Champion mode.
 5. **Load and save.** Scene load times, `.tres` content loading, `user://save.json` read and write size and time.
 6. **Hit stop and slow motion.** Confirm dt scaling does not stall rendering or audio unexpectedly (ADR 0002); report, do not tune feel.

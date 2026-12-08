@@ -32,7 +32,7 @@ Glob `art/**/*`, `audio/**/*`, `data/**/*` (skip `*.import` sidecars when counti
 - **Format**: sprites PNG (lossless, no JPG). Audio WAV or OGG for SFX, OGG for music (Windows only, so no other-platform formats). Data: `.tres` files load, valid headers.
 - **Pixel-art import** (read the `.import` sidecar or `project.godot`): texture filter nearest (project default), no mipmaps, no lossy compression for sprites. Dimensions fit the 640x360 viewport and the spec'd frame sizes; PNG dimensions come from the header via `od -An -tu1 -j16 -N8`. Do not demand power-of-two for 2D sprites unless an atlas standard says so.
 - **Size**: against the stated budget only.
-- **Licensing**: assets from Mattz Art packs or other bought packs must be covered by `THIRD_PARTY_NOTICES.md`; flag an asset folder from a third party with no entry there.
+- **Licensing**: art is original (ADR 0007); flag any third-party asset (audio, fonts) with no `THIRD_PARTY_NOTICES.md` entry, and any art that looks copied from a pack.
 - **Orphaned**: Grep `scenes/`, `scripts/`, `data/` for each asset path (`res://art/...`). No reference found is a candidate, not proof: assets can be loaded from a built path string or only by an animation resource, so say "no reference found". If there is no code yet, Orphaned and Missing are `NOT ASSESSED - no code to search`.
 - **Missing**: every `res://art/...` or `res://audio/...` path found in `.tscn`, `.tres` and `.gd` must exist.
 - **Timing hygiene**: flag any asset spec or data that ties gameplay timing to an animation length (CLAUDE.md trap); timing comes from the duel clock and `Tuning`.

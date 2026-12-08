@@ -9,7 +9,7 @@ model: sonnet
 
 # Vertical Slice
 
-The slice answers: can this loop be built at near-final quality, and does the fun survive the full design? In PROJECT_CONTEXT this is **Phase 2**: act 1 map, 6 act 1 foes, Katana, 12 charms, 4 omens, merchant and rest, art packs in. Its gate is an itch.io playtest where strangers replay without being asked. It is the highest-risk moment for scope creep: cut content, never quality, and never add anything not on the Phase 2 list.
+The slice answers: can this loop be built at near-final quality, and does the fun survive the full design? In PROJECT_CONTEXT this is **Phase 2**: act 1 map, 6 act 1 foes, Katana, 12 charms, 4 omens, merchant and rest, original code-made art in (ADR 0007). Its gate is an itch.io playtest where strangers replay without being asked. It is the highest-risk moment for scope creep: cut content, never quality, and never add anything not on the Phase 2 list.
 
 Only valid when Phase 1 (the duel) has passed its gate. If the current phase in PROJECT_CONTEXT is not 2, say so and stop; do not pull Phase 2 work into Phase 1. The slice is built in this repo under the normal layout (`scripts/core/` for rules, views for drawing), task by task per `CLAUDE.md`, not in a throwaway folder. Code that is not production quality does not enter `scripts/core/`.
 
@@ -25,7 +25,7 @@ Write one falsifiable question with both halves:
 
 Pillars to test: "a parry is a bet", "readable tells make it fair", "the run makes you absurd". Define measurable success criteria, for example: the tester reaches the first cash-out unprompted, can name what a red strike means, reaches act 1's boss, and chooses to start a second run.
 
-Scope discipline: all systems needed for one complete loop (start run, duels, shrine, merchant, rest, act boss, end screen) and nothing else. Anything on the "Out of scope" list is refused. If scope feels bigger than weeks, the slice is trying to prove too much; cut content (fewer foes or charms), not quality. Placeholder art is acceptable until art packs are in; representative art preferred. Set a hard time limit; passing it means the scope was wrong, so stop and reassess.
+Scope discipline: all systems needed for one complete loop (start run, duels, shrine, merchant, rest, act boss, end screen) and nothing else. Anything on the "Out of scope" list is refused. If scope feels bigger than weeks, the slice is trying to prove too much; cut content (fewer foes or charms), not quality. Placeholder art is acceptable until the code-made art steps land; representative art preferred. Set a hard time limit; passing it means the scope was wrong, so stop and reassess.
 
 Get the owner's confirmation before building. Log progress day by day (what was built and how long), because the velocity log is the most honest production-rate data available.
 

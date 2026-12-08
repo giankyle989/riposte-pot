@@ -10,7 +10,7 @@ model: sonnet
 
 # Asset Spec
 
-Turns a need ("Kitsune", "bust explosion", "Ki meter") into specs an artist (or the owner editing Mattz Art sprites) can build without guessing. Follow `CLAUDE.md`; edit only files the task needs. Refuse specs for anything on PROJECT_CONTEXT's "Out of scope" list (walkable levels, knight or western theme, non-Windows) and say why.
+Turns a need ("Kitsune", "bust explosion", "Ki meter") into specs an artist (or Claude writing code-made sprite grids, ADR 0007) can build without guessing. Follow `CLAUDE.md`; edit only files the task needs. Refuse specs for anything on PROJECT_CONTEXT's "Out of scope" list (walkable levels, knight or western theme, non-Windows) and say why.
 
 ## Inputs (read before asking anything)
 
@@ -22,7 +22,7 @@ If no argument is given, list the entities PROJECT_CONTEXT implies for the curre
 
 ## Fixed constraints
 
-640x360 viewport, nearest filtering, side view, hero left and foe right, no walking. Animations follow timing data: specs list animation states and frame counts for art, never gameplay durations. A wind-up animation is cosmetic; the tell timing comes from foe data and `Tuning`. Required states: foes idle, wind-up, attack, hit, death; hero idle, parry, dodge, draw, hit. Each foe needs one clear tell type (Normal, Red, Feint, Double, Grab); the spec says which tell visuals it must carry. Foes from Mattz packs: name the source sprite and the recolor/edit needed.
+640x360 viewport, nearest filtering, side view, hero left and foe right, no walking. Animations follow timing data: specs list animation states and frame counts for art, never gameplay durations. A wind-up animation is cosmetic; the tell timing comes from foe data and `Tuning`. Required states: foes idle, wind-up, attack, hit, death; hero idle, parry, dodge, draw, hit. Each foe needs one clear tell type (Normal, Red, Feint, Double, Grab); the spec says which tell visuals it must carry. Name any pack used as inspiration (silhouette, pose only); never specify copying, tracing or recoloring pack pixels.
 
 ## Per-asset format
 
@@ -32,8 +32,8 @@ If no argument is given, list the entities PROJECT_CONTEXT implies for the curre
 | Category | Sprite / VFX / Environment / UI / Audio |
 | Dimensions | e.g. 64x64 per frame, 6-frame strip |
 | Format | PNG (lossless), WAV/OGG for audio |
-| Naming | <category>_<name>_<variant>_<nn>.png |
-| Source | Mattz Art pack + edit, or new |
+| Naming | grid set `<category>_<name>`, state `<state>` (for example `foe_oni` / `attack`) |
+| Source | Original code-made grid (inspiration noted) |
 Visual description: 2-3 sentences, specific enough that two artists agree.
 Art bible anchors: the shape, color and tell rules applied (cite section).
 Godot notes: import filter off, no mipmaps, atlas or separate; check the Godot 4.7 docs, the model's knowledge may predate 4.7.
