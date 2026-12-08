@@ -64,6 +64,17 @@ func start_run(seed_value: int, start_blade: BladeData) -> void:
 	run_active = true
 
 
+## Moves the run to another act (P2.22): a fresh map position, while gold, HP, charms, omens and
+## stats carry. stop_index keeps counting so duel seeds never repeat. The caller generates the
+## new act's map. Phase 2 has one act, so nothing calls this until acts 2-3 (Phase 4).
+func begin_act(act_number: int) -> void:
+	act = act_number
+	act_map = null
+	map_column = 0
+	map_lane = -1
+	map_path.clear()
+
+
 func duel_seed() -> int:
 	return run_seed + stop_index
 
