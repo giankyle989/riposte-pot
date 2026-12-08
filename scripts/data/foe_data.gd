@@ -17,3 +17,5 @@ enum Rank { REGULAR, ELITE, BOSS }
 @export var phrases: Array[PackedFloat64Array] = []
 @export_range(0.0, 1.0) var red_chance: float = 0.0
 @export var strike_scale: float = 1.0
+## Twist (Masked Duelist): the pot is multiplied by this on a whiff. 1.0 means no twist.
+@export_range(0.0, 1.0) var whiff_pot_mult: float = 1.0

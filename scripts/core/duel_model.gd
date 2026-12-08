@@ -276,7 +276,11 @@ func _whiff() -> void:
 	for s: DuelStrike in strikes:
 		if not s.resolved and s.impact_time > clock:
 			cause = DuelEvent.Cause.EARLY
-	_emit(DuelEvent.new(DuelEvent.Type.WHIFF, cause))
+	var event: DuelEvent = DuelEvent.new(DuelEvent.Type.WHIFF, cause)
+	var kept: float = ki * _foe.whiff_pot_mult
+	event.amount = ki - kept
+	ki = kept
+	_emit(event)
 
 
 func _hit(cause: DuelEvent.Cause, strike_id: int) -> void:

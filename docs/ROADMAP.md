@@ -125,7 +125,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
 - [x] P2.6 `[view]` Run end screen: foes defeated, furthest stop, biggest draw, blade and charms.
 
 **Foes (one step each: data, twist in core with tests, then view)**
-- [ ] P2.7 Masked Duelist: a whiff halves the pot.
+- [x] P2.7 Masked Duelist: a whiff halves the pot.
 - [ ] P2.8 Ashigaru Archer: red arrows at 25%.
 - [ ] P2.9 Oni Brute: a bust costs 3 HP.
 - [ ] P2.10 Twin Kunoichi: two HP bars of 20,000; strikes alternate; a draw hits the twin that

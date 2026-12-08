@@ -77,12 +77,11 @@ func on_event(event: DuelEvent) -> void:
 		DuelEvent.Type.PARRY_GOOD:
 			_pop("good x%s" % Tuning.PARRY_GOOD_MULT, POPUP_AT, TEXT, 17)
 		DuelEvent.Type.WHIFF:
-			_pop(
-				"EARLY" if event.cause == DuelEvent.Cause.EARLY else "WHIFF",
-				POPUP_AT,
-				MISS_COLOR,
-				18
-			)
+			var miss: String = "EARLY" if event.cause == DuelEvent.Cause.EARLY else "WHIFF"
+			if event.amount > 0.0:
+				# Masked Duelist: the whiff cost part of the pot.
+				miss += " -%s Ki" % NumberFormat.short(event.amount)
+			_pop(miss, POPUP_AT, MISS_COLOR, 18)
 		DuelEvent.Type.LOCKED:
 			_pop("LOCKED", POPUP_AT, MISS_COLOR, 14)
 		DuelEvent.Type.DODGED:
