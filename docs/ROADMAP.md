@@ -119,7 +119,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
   the stop index.
 - [x] P2.3 `[view]` Scene flow from main to map to stop to map, then run end, with no hard-coded
   cross-scene paths.
-- [ ] P2.4 `[core]` Act map generator: 6 columns, 2-3 lanes, then the boss. At least 1 shrine,
+- [x] P2.4 `[core]` Act map generator: 6 columns, 2-3 lanes, then the boss. At least 1 shrine,
   merchant, rest and elite. Seeded and tested.
 - [ ] P2.5 `[view]` Map screen: lanes, stop icons, path choice, keyboard and gamepad.
 - [ ] P2.6 `[view]` Run end screen: foes defeated, furthest stop, biggest draw, blade and charms.

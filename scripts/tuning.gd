@@ -42,6 +42,19 @@ const DRAW_CINEMATIC_DURATION: float = 0.95
 ## Minimum time after the draw before the foe's next phrase starts.
 const DRAW_NEXT_PHRASE_DELAY: float = 0.7
 
+# --- Act map (P2.4) ---
+## Stop type weights for columns after the first (the first column is all duels). Sum to 1.
+## Fights per path ~ 1 + 5 x (duel + elite) = 4.25, matching "about 4 fights plus the boss".
+const MAP_WEIGHT_DUEL: float = 0.53
+const MAP_WEIGHT_ELITE: float = 0.12
+const MAP_WEIGHT_SHRINE: float = 0.12
+const MAP_WEIGHT_MERCHANT: float = 0.12
+const MAP_WEIGHT_REST: float = 0.11
+## Chance a stop gets one extra link to the next lane down, when that cannot cross another link.
+const MAP_EXTRA_LINK_CHANCE: float = 0.5
+## Elites never appear before this column (0-based) or in the last column before the boss.
+const MAP_ELITE_MIN_COLUMN: int = 2
+
 # --- Overkill gold ---
 ## Gold = floor(base * (1 + min(OVERKILL_MAX_BONUS, excess Ki / foe max HP))); gold multipliers
 ## from charms apply to that final reward (P2.12).
