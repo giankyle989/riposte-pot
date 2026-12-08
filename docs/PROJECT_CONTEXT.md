@@ -274,30 +274,36 @@ A phase is done only when its gate passes.
 
 | Phase | Contents | Gate | Effort (working sessions) |
 |---|---|---|---|
-| 1. The duel | Project setup; one foe with strikes, parry, dodge, Ki meter with kill line, bust and draw, using placeholder art; hit stop, shake and sound | The Godot duel feels as good as the v4 browser prototype (checklist below) | 15-25 |
-| 2. Vertical slice | Act 1 map, 6 act 1 foes, Katana, 12 charms, 4 omens, shrine, merchant and rest; settings and pause menus; art packs in | itch.io playtest: 8+ strangers play; 5+ start a second run unprompted; 3+ finish act 1 | 60-100 |
-| 3. Steam page and demo | Store page and trailer early; polish act 1 into the public demo | 2,000+ wishlists before Next Fest | 30-50 |
-| 4. Full content | Acts 2-3, 4 blades, about 40 charms, Dishonor, Champion mode, leaderboard, meta unlocks; Steam Next Fest | Top Next Fest complaints fixed | 150-250 |
-| 5. Launch | Release, then patches and new charms | Launched | 20-30 |
+| 1. The duel | Project setup; one foe with strikes, parry, dodge, Ki meter with kill line, bust and draw, using placeholder art; hit stop, shake and sound | The Godot duel feels as good as the v4 browser prototype (checklist below) | 15-25 guessed; about 2 actual (passed 2026-12-08) |
+| 2. Vertical slice | Act 1 map, 6 act 1 foes, Katana, 12 charms, 4 omens, shrine, merchant and rest; settings and pause menus; art packs in | itch.io playtest: 8+ strangers play; 5+ start a second run unprompted; 3+ finish act 1 | 10-20 (was 60-100) |
+| 3. Steam page and demo | Store page and trailer early; polish act 1 into the public demo | 2,000+ wishlists before Next Fest | 10-20 (was 30-50) |
+| 4. Full content | Acts 2-3, 4 blades, about 40 charms, Dishonor, Champion mode, leaderboard, meta unlocks; Steam Next Fest | Top Next Fest complaints fixed | 30-60 (was 150-250) |
+| 5. Launch | Release, then patches and new charms | Launched | 5-10 (was 20-30) |
 
 - **Phase 1 gate checklist:** the owner compares the Godot duel side by side with v4 and checks that these match: parry windows (0.14 / 0.06 s), whiff lockout, hit stop, shake, draw timing (0.55 / 0.95 s) and the kill-line effects. The owner then records the sign-off in this file.
   - **Signed off 2026-12-08 by the owner:** the Godot duel matches v4, latency feels the same, and every intended difference stays (hit stop, late strikes during the draw, flash rate limit, gold vignette, heartbeat, prompt wording). Checklist: `docs/reports/v4-side-by-side-checklist.md`.
-- **Effort** figures are starting guesses, replaced by real estimates after Phase 1. If a phase passes 1.5x its upper figure, the owner reviews scope (see the `cut` skill) before continuing.
+- **Effort** figures for Phases 2-5 were re-estimated at the Phase 1 close (2026-12-08) from Phase 1's real effort: about 2 sessions against a 15-25 guess. Code is no longer the bottleneck; owner steps are (art buy, outside playtesters, store art, the Next Fest date). If a phase passes 1.5x its upper figure, the owner reviews scope (see the `cut` skill) before continuing.
 - **Next Fest registration date:** not yet chosen. Steam needs the page live and approved weeks ahead, so plan Phase 3 back from it.
-- The next phase's task list is written at the end of the current phase and approved by the owner. `docs/ROADMAP.md` splits every phase into commit-sized steps (Phase 1 binding, later phases drafts).
+- The next phase's task list is written at the end of the current phase and approved by the owner. `docs/ROADMAP.md` splits every phase into commit-sized steps (the current phase binding, later phases drafts).
 
 Steam Direct fee: $100. Art budget: $50-100.
 
 The store page and trailer show the cash-out decision in the first 5 seconds.
 
-## Current phase: 1 (The duel)
+## Current phase: 2 (Vertical slice)
+
+Phase 1 (The duel) closed on 2026-12-08 when its gate passed. Phase 2 steps were approved by the owner the same day; `docs/ROADMAP.md` P2.1-P2.36 is the binding step list.
+
+Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ finish act 1.
 
 Tasks, in order:
-1. Create the Godot 4.7 project with the folder layout, autoloads and input map above.
-2. Create `tuning.gd` with every number from "The duel".
-3. Build one duel against the Ronin: phrases, strikes travelling to the parry ring, good and perfect windows, whiff lockout, dodge, Ki meter with kill line, bust, and the draw cinematic, following "Duel clock and input". Add `MAX_FRAME_DT` and `SLOWMO_SCALE` to `Tuning`, and derive the late-hit time from the good window instead of a separate `STRIKE_LATE_HIT`.
-4. Add hit stop, screen shake and a sound on every parry, and the kill-line readability effects.
-5. Compare side by side with the v4 browser prototype and tune until it matches.
+1. Run skeleton: blade, charm, omen and act-map data; run seed, start and reset; scene flow map -> stop -> map -> run end; seeded act map generator; map and run end screens (P2.1-P2.6).
+2. Act 1 foes: Masked Duelist, Ashigaru Archer, Oni Brute, Twin Kunoichi and the Akaoni Warlord boss, each with its twist in core with tests (P2.7-P2.11).
+3. Build: modifier pipeline, 5 charm slots, 12 charms, 4 omens (P2.12-P2.17).
+4. Stops: shrine, merchant, rest, elite reward, gold rules (P2.18-P2.22).
+5. Meta save, Ronin tutorial prompts, settings menu, full pause menu (P2.23-P2.26).
+6. Art and audio: coverage check and buy (owner), import the packs, tells, icons, audio pass (P2.27-P2.32).
+7. Ship the slice: Windows export and itch.io build, store page and trailer start, owner playtest, fix top issues, write the Phase 3 steps (P2.33-P2.36).
 
 ## Out of scope (do not build)
 

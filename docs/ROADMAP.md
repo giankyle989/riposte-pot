@@ -5,8 +5,9 @@ disagree. This file splits each phase into steps of about one commit each: one f
 still runs, and `tools/check.ps1` is green. Work top to bottom. Tick a box in the same commit that
 finishes the step.
 
-- **Phase 1** is the binding plan. Its steps break down tasks 1-5 of "Current phase".
-- **Phases 2-5 are drafts.** Each is reviewed and approved by the owner when the previous phase
+- **Phase 1** is done (gate passed 2026-12-08).
+- **Phase 2** is the binding plan. Its steps break down tasks 1-7 of "Current phase".
+- **Phases 3-5 are drafts.** Each is reviewed and approved by the owner when the previous phase
   closes. A draft step is not permission to build early.
 - **Tags:**
   - `[core]`: test first, in `scripts/core/`.
@@ -102,13 +103,13 @@ Before P1.3.1, write the task 3 implementation plan (core API, events, file list
 - [x] P1.5.3 Tune `Tuning` values until the checklist matches. Each change has its reason in the
   commit message.
 - [x] P1.5.4 `[owner]` Gate sign-off, recorded in PROJECT_CONTEXT (2026-12-08).
-- [ ] P1.5.5 Close the phase:
+- [x] P1.5.5 Close the phase (2026-12-08):
   - real effort figure for Phase 1;
   - re-estimate Phases 2-5;
   - owner approves the Phase 2 steps below and moves them into PROJECT_CONTEXT as the current
     phase.
 
-## Phase 2 - Vertical slice (draft)
+## Phase 2 - Vertical slice (current, approved 2026-12-08)
 
 Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ finish act 1.
 
