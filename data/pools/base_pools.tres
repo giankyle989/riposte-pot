@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RewardPools" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/charm_data.gd" id="1_0mrpk"]
+[ext_resource type="Resource" path="res://data/charms/blood_price.tres" id="2_l8mqn"]
+[ext_resource type="Resource" path="res://data/charms/bust_keep.tres" id="3_bqywj"]
+[ext_resource type="Resource" path="res://data/charms/fifth_parry.tres" id="4_k1326"]
+[ext_resource type="Resource" path="res://data/charms/first_bust.tres" id="5_xbmja"]
+[ext_resource type="Resource" path="res://data/charms/gilded_cut.tres" id="6_02x6l"]
+[ext_resource type="Resource" path="res://data/charms/last_stand.tres" id="7_hljw4"]
+[ext_resource type="Resource" path="res://data/charms/line_heal.tres" id="8_tbd7y"]
+[ext_resource type="Resource" path="res://data/charms/perfect_edge.tres" id="9_bgfxf"]
+[ext_resource type="Resource" path="res://data/charms/red_dodge.tres" id="10_a4rkh"]
+[ext_resource type="Resource" path="res://data/charms/ride_the_line.tres" id="11_pex1p"]
+[ext_resource type="Resource" path="res://data/charms/steady_hand.tres" id="12_wobr3"]
+[ext_resource type="Resource" path="res://data/charms/wide_guard.tres" id="13_68dd5"]
+[ext_resource type="Script" path="res://scripts/data/reward_pools.gd" id="14_wxo0d"]
+
+[resource]
+script = ExtResource("14_wxo0d")
+charms = Array[ExtResource("1_0mrpk")]([ExtResource("2_l8mqn"), ExtResource("3_bqywj"), ExtResource("4_k1326"), ExtResource("5_xbmja"), ExtResource("6_02x6l"), ExtResource("7_hljw4"), ExtResource("8_tbd7y"), ExtResource("9_bgfxf"), ExtResource("10_a4rkh"), ExtResource("11_pex1p"), ExtResource("12_wobr3"), ExtResource("13_68dd5")])

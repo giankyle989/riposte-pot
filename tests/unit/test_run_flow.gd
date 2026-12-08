@@ -29,6 +29,9 @@ func _advance_one() -> void:
 	var stop: MapStop = RunState.act_map.columns[RunState.map_column][lane]
 	_main.on_stop_chosen(lane)
 	await _settle()
+	if _main.current_screen is ShrineScreen:
+		_main.on_shrine_finished(null, -1)
+		await _settle()
 	if stop.is_fight():
 		_main.on_duel_finished(true, 5, 10, 10.0)
 		await _settle()
@@ -108,7 +111,7 @@ func test_a_stop_not_built_yet_completes_with_a_notice() -> void:
 		var lanes: Array[int] = map.next_lanes(RunState.map_column, RunState.map_lane)
 		for lane: int in lanes:
 			var stop: MapStop = map.columns[RunState.map_column][lane]
-			if not stop.is_fight():
+			if not stop.is_fight() and stop.type != MapStop.Type.SHRINE:
 				var column: int = RunState.map_column
 				_main.on_stop_chosen(lane)
 				await _settle()

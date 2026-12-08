@@ -7,19 +7,23 @@ extends Node
 const MAP_SCENE: PackedScene = preload("res://scenes/map.tscn")
 const DUEL_SCENE: PackedScene = preload("res://scenes/duel.tscn")
 const RUN_END_SCENE: PackedScene = preload("res://scenes/ui/run_end.tscn")
+const SHRINE_SCENE: PackedScene = preload("res://scenes/ui/shrine.tscn")
 const KATANA: BladeData = preload("res://data/blades/katana.tres")
 
 const STOP_NAMES: Dictionary = {
-	MapStop.Type.SHRINE: "Shrine",
 	MapStop.Type.MERCHANT: "Merchant",
 	MapStop.Type.REST: "Rest",
 }
 
 @export var act: ActMapData = preload("res://data/acts/act1.tres")
+## The pools reward offers are drawn from.
+@export var pools: RewardPools = preload("res://data/pools/base_pools.tres")
 
 var current_screen: Node = null
 ## The foe of the duel in progress, named on the run end screen if it wins.
 var _foe_name: String = ""
+## The shrine's offer, drawn once on entering the stop.
+var _offer: Array[CharmData] = []
 
 
 func _ready() -> void:
@@ -42,8 +46,11 @@ func on_stop_chosen(lane: int, omen_index: int = -1) -> void:
 	var stop: MapStop = RunState.act_map.columns[RunState.map_column][lane]
 	RunState.map_lane = lane
 	RunState.map_path.append(lane)
+	if stop.type == MapStop.Type.SHRINE:
+		_enter_shrine()
+		return
 	if not stop.is_fight():
-		# Shrine, merchant and rest have no screen until P2.18-P2.20: the stop is passed.
+		# Merchant and rest have no screen until P2.19-P2.20: the stop is passed.
 		_complete_stop()
 		_show_map("%s: not open yet" % STOP_NAMES[stop.type])
 		return
@@ -61,6 +68,43 @@ func _start_duel(foe: FoeData, omen_index: int = -1) -> void:
 	duel.setup(foe, RunState.hp, RunState.max_hp, RunState.duel_rng(), mods)
 	duel.finished.connect(on_duel_finished)
 	_show(duel)
+
+
+## Draws the shrine's offer once, on entering the stop; an empty pool passes the stop.
+func _enter_shrine() -> void:
+	var pool: Array[CharmData] = pools.charms if pools != null else ([] as Array[CharmData])
+	_offer = OfferDraw.charms(
+		pool, RunState.charms, Tuning.CHARM_OFFER_SIZE, RunState.stop_rng("shrine")
+	)
+	if _offer.is_empty():
+		_complete_stop()
+		_show_map("Shrine: nothing left to offer")
+		return
+	_show_shrine()
+
+
+func _show_shrine() -> void:
+	var shrine: ShrineScreen = SHRINE_SCENE.instantiate() as ShrineScreen
+	shrine.setup(_offer, RunState.charms)
+	shrine.finished.connect(on_shrine_finished)
+	_show(shrine)
+
+
+## charm null: skipped. replace_index -1: added to a free slot; otherwise it replaces that slot.
+## A choice the slots refuse reopens the shrine rather than spending the stop.
+func on_shrine_finished(charm: CharmData, replace_index: int) -> void:
+	if charm != null:
+		var taken: bool = (
+			RunState.charms.add(charm)
+			if replace_index < 0
+			else RunState.charms.replace(replace_index, charm) != null
+		)
+		if not taken:
+			push_warning("Shrine choice refused: %s at %d" % [charm.id, replace_index])
+			_show_shrine()
+			return
+	_complete_stop()
+	_show_map("")
 
 
 func on_duel_finished(won: bool, hero_hp: int, gold: int, biggest_draw: float) -> void:

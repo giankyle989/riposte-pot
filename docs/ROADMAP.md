@@ -150,7 +150,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
 - [x] P2.17.1 Arm a held omen on the map before a duel stop (owner ruling, 2026-12-08).
 
 **Stops**
-- [ ] P2.18 Shrine: choose 1 of 3 charms (uniform draw, no duplicates).
+- [x] P2.18 Shrine: choose 1 of 3 charms (uniform draw, no duplicates).
 - [ ] P2.19 Merchant: 3 charms, 2 omens, heals; prices; no restock.
 - [ ] P2.20 Rest: heal 2 HP or remove a charm.
 - [ ] P2.21 Elite reward: elite gold, then a choice of 1 of 3 charms.

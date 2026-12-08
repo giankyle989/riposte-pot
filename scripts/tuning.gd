@@ -14,6 +14,8 @@ const DUEL_WIN_HEAL: int = 1
 const CHARM_SLOTS: int = 5
 ## Omens held at once; a third needs a replace (or is skipped).
 const OMEN_SLOTS: int = 2
+## Charms offered at a shrine or elite reward, and stocked by a merchant.
+const CHARM_OFFER_SIZE: int = 3
 
 # --- Strikes ---
 ## Strike damage = BASE * GROWTH ^ (foe's fixed slot, FoeData.foe_index) * foe strike scale.

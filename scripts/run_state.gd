@@ -83,6 +83,14 @@ func map_rng() -> RandomNumberGenerator:
 	return rng
 
 
+## A new RNG for the reward offer at the current stop (shrine, merchant, elite). Hashing a tag
+## keeps it apart from the duel and map streams; the same seed and stop give the same offer.
+func stop_rng(tag: String) -> RandomNumberGenerator:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash([run_seed, tag, act, stop_index])
+	return rng
+
+
 ## Arms the held omen in slot index for the next duel; one at a time.
 func arm_omen(index: int) -> bool:
 	if armed_omen != null:
