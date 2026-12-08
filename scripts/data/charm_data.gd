@@ -16,3 +16,12 @@ extends Resource
 @export var perfect_mult: float = 0.0
 ## Multiplies the final gold reward (Gilded Cut: 2).
 @export var gold_mult: float = 1.0
+## Multiplies Ki for each red strike dodged (Red Dodge: 1.2).
+@export var red_dodge_mult: float = 1.0
+## Every nth parry in a row is automatic; 0 is off (Fifth Parry: 5).
+@export var auto_parry_every: int = 0
+## A draw dealing kill line to kill line x (1 + band) heals kill_heal_hp (Line Heal: 0.1, 1).
+@export var kill_heal_band: float = 0.0
+@export var kill_heal_hp: int = 0
+## Extra Ki multiplier on a parry made at the kill line (Ride the Line: 1.1).
+@export var ride_line_mult: float = 1.0

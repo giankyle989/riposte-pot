@@ -216,6 +216,9 @@ Each foe is a timing profile plus one twist on the pot decision. Stage values fr
 - **"A bust keeps 20% of the pot"** keeps 20% of the Ki lost (of the draw pot, if the bust breaks a draw); the HP cost is unchanged.
 - **"The first bust each duel costs only 1 HP"** overrides any foe's bust cost for that bust (Oni Brute included); later busts cost the foe's amount.
 - These five rulings are owner decisions (2026-12-08).
+- **"Every 5th parry in a row is automatic":** the 5th, 10th, 15th strike of a streak parries itself at the end of its good window (where it would hit), so a press inside the window still wins and can be perfect. It is graded good, never takes a red strike, never triggers slow motion, and never fires during a draw. Owner decision (2026-12-08).
+- **"Dodging a red strike multiplies Ki by x1.2"** applies per red strike dodged and leaves the streak alone. **Ride the Line** checks the kill line at the press, before the strike's damage and before a twin retargets. Neither x1.2 nor x1.1 is a parry multiplier, so the Cursed transform never applies to them.
+- **"Drawing with Ki within 10% above the kill line heals 1 HP":** draw damage (after draw multipliers) between the target's HP and 1.1 x that HP, both inclusive, checked when the damage lands (a busted draw heals nothing). The heal is capped at max HP and comes before the win heal.
 
 ### Charms (up to 5 slots)
 With 5 charms, a new charm offer may replace one or be skipped.

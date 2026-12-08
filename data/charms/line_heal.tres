@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CharmData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/charm_data.gd" id="1_charm"]
+
+[resource]
+script = ExtResource("1_charm")
+id = &"line_heal"
+display_name = "Edge Mend"
+description = "Drawing with Ki within 10% above the kill line heals 1 HP."
+price = 50
+kill_heal_band = 0.1
+kill_heal_hp = 1

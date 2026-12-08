@@ -77,7 +77,8 @@ func on_event(event: DuelEvent) -> void:
 		DuelEvent.Type.PARRY_PERFECT:
 			_pop("PERFECT x%s" % _model.modifiers().parry_mult(true), POPUP_AT, GOLD, 22)
 		DuelEvent.Type.PARRY_GOOD:
-			_pop("good x%s" % _model.modifiers().parry_mult(false), POPUP_AT, TEXT, 17)
+			var auto: String = "AUTO " if event.cause == DuelEvent.Cause.AUTO else ""
+			_pop("%sgood x%s" % [auto, _model.modifiers().parry_mult(false)], POPUP_AT, TEXT, 17)
 		DuelEvent.Type.WHIFF:
 			var miss: String = "EARLY" if event.cause == DuelEvent.Cause.EARLY else "WHIFF"
 			if event.amount > 0.0:
@@ -115,6 +116,8 @@ func on_event(event: DuelEvent) -> void:
 		DuelEvent.Type.HEAL:
 			var heal_at: Vector2 = DAMAGE_AT + Vector2(0.0, 24.0)
 			_pop("+%s HP" % NumberFormat.short(event.amount), heal_at, DODGE_COLOR, 18)
+		DuelEvent.Type.HERO_HEAL:
+			_pop("+%d HP" % int(event.amount), POPUP_AT + Vector2(0.0, 24.0), DODGE_COLOR, 16)
 		DuelEvent.Type.BODY_DEFEATED:
 			_pop("ONE TWIN DOWN", BIG_POPUP_AT, TEXT, 20)
 		DuelEvent.Type.FOE_DEFEATED:

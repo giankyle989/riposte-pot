@@ -85,21 +85,30 @@ func press_parry() -> void:
 			best = s
 			best_distance = distance
 	if best == null:
-		_whiff()
+		DuelOutcomes.whiff(self)
 		return
+	# The kill line the player saw at the press, before a twin retargets.
+	var at_line: bool = kill_reached()
 	_resolve(best)
 	if best.red:
-		_hit(DuelEvent.Cause.RED, best.id)
+		DuelOutcomes.hit(self, DuelEvent.Cause.RED, best.id)
 		return
-	best.parried = true
-	var perfect: bool = best_distance <= _mods.perfect_window()
-	var mult: float = _mods.parry_mult(perfect)
-	ki = (ki + best.damage) * mult
+	_parry(best, best_distance <= _mods.perfect_window(), at_line)
+
+
+## A parry lands: a pressed one, or an automatic one (cause AUTO, always good).
+func _parry(
+	strike: DuelStrike, perfect: bool, at_line: bool, cause: DuelEvent.Cause = DuelEvent.Cause.NONE
+) -> void:
+	strike.parried = true
+	ki = (ki + strike.damage) * _mods.parry_mult(perfect)
+	if at_line:
+		ki *= _mods.ride_line_mult
 	streak += 1
 	var type: DuelEvent.Type = (
 		DuelEvent.Type.PARRY_PERFECT if perfect else DuelEvent.Type.PARRY_GOOD
 	)
-	var event: DuelEvent = DuelEvent.new(type, DuelEvent.Cause.NONE, best.id)
+	var event: DuelEvent = DuelEvent.new(type, cause, strike.id)
 	event.amount = ki
 	_emit(event)
 	if perfect:
@@ -228,13 +237,23 @@ func _step(target: float) -> bool:
 		Moment.IMPACT:
 			_impact(strike)
 		Moment.LATE:
-			_resolve(strike)
-			_hit(DuelEvent.Cause.RED if strike.red else DuelEvent.Cause.LATE, strike.id)
+			_late(strike)
 		Moment.DRAW_DAMAGE:
 			_land_draw()
 		Moment.DRAW_END:
 			_end_draw()
 	return true
+
+
+## A strike past its window: a charm may parry it by itself (never a red), else it hits.
+func _late(strike: DuelStrike) -> void:
+	var at_line: bool = kill_reached()
+	_resolve(strike)
+	if state == State.FIGHTING and not strike.red and _mods.auto_parries(streak):
+		_parry(strike, false, at_line, DuelEvent.Cause.AUTO)
+		return
+	var cause: DuelEvent.Cause = DuelEvent.Cause.RED if strike.red else DuelEvent.Cause.LATE
+	DuelOutcomes.hit(self, cause, strike.id)
 
 
 func _start_phrase() -> void:
@@ -263,6 +282,8 @@ func _impact(strike: DuelStrike) -> void:
 	strike.impact_checked = true
 	if is_evasive():
 		_resolve(strike)
+		if strike.red:
+			ki *= _mods.red_dodge_mult
 		_emit(DuelEvent.new(DuelEvent.Type.DODGED, DuelEvent.Cause.NONE, strike.id))
 
 
@@ -271,6 +292,12 @@ func _land_draw() -> void:
 	_draw_damage_done = true
 	var damage: float = _draw_pot * _mods.draw_mult
 	var hit: int = _draw_target
+	var heal: int = mini(_mods.kill_heal(damage, bodies.hp[hit]), hero_max_hp - hero_hp)
+	if heal > 0:
+		hero_hp += heal
+		var healed: DuelEvent = DuelEvent.new(DuelEvent.Type.HERO_HEAL)
+		healed.amount = heal
+		_emit(healed)
 	var excess: float = bodies.hit(hit, damage)
 	_draw_pot = 0.0
 	foe_hp = bodies.total()
@@ -324,55 +351,6 @@ func _change_phases() -> void:
 		heal.amount = bodies.heal(bodies.target, foe_max_hp * _foe.phase_heal)
 		foe_hp = bodies.total()
 		_emit(heal)
-
-
-# --- Outcomes ---
-
-
-func _whiff() -> void:
-	_lockout_until = clock + Tuning.WHIFF_LOCKOUT
-	_reset_streak()
-	var cause: DuelEvent.Cause = DuelEvent.Cause.NONE
-	for s: DuelStrike in strikes:
-		if not s.resolved and s.impact_time > clock:
-			cause = DuelEvent.Cause.EARLY
-	var event: DuelEvent = DuelEvent.new(DuelEvent.Type.WHIFF, cause)
-	var kept: float = ki * _foe.whiff_pot_mult
-	event.amount = ki - kept
-	ki = kept
-	_emit(event)
-
-
-func _hit(cause: DuelEvent.Cause, strike_id: int) -> void:
-	_reset_streak()
-	var pot: float = ki
-	if state == State.DRAWING and not _draw_damage_done:
-		pot = _draw_pot
-	var event: DuelEvent
-	if pot > 0.0:
-		event = DuelEvent.new(DuelEvent.Type.BUST, cause, strike_id)
-		event.amount = pot
-		event.hp_lost = _foe.bust_hp_loss
-		ki = 0.0
-	else:
-		event = DuelEvent.new(DuelEvent.Type.HIT, cause, strike_id)
-		event.amount = Tuning.HIT_HP_LOSS
-		event.hp_lost = Tuning.HIT_HP_LOSS
-	hero_hp -= event.hp_lost
-	_emit(event)
-	if state == State.DRAWING and not _draw_damage_done:
-		_cancel_draw()
-	if hero_hp <= 0:
-		hero_hp = 0
-		state = State.LOST
-		_emit(DuelEvent.new(DuelEvent.Type.HERO_DEFEATED))
-
-
-func _cancel_draw() -> void:
-	_draw_pot = 0.0
-	state = State.FIGHTING
-	_next_phrase_at = maxf(_next_phrase_at, clock + Tuning.DRAW_NEXT_PHRASE_DELAY)
-	_emit(DuelEvent.new(DuelEvent.Type.DRAW_CANCELLED))
 
 
 ## Resolving a strike also retargets to its body, except during a draw (locked at the press).

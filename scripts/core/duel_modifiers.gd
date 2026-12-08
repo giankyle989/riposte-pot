@@ -20,6 +20,12 @@ var ki_growth_mult: float = 1.0
 var draw_mult: float = 1.0
 ## Multiplies the final gold reward (charms, omens).
 var gold_mult: float = 1.0
+## Duel charms (P2.15): see CharmData. Not parry multipliers, so Cursed never touches them.
+var red_dodge_mult: float = 1.0
+var auto_parry_every: int = 0
+var kill_heal_band: float = 0.0
+var kill_heal_hp: int = 0
+var ride_line_mult: float = 1.0
 
 
 ## The modifiers for a build. Pure: reads only its arguments. Window adds stack, gold
@@ -36,6 +42,15 @@ static func for_build(blade: BladeData, charms: Array[CharmData]) -> DuelModifie
 	for charm: CharmData in charms:
 		mods.good_window_add += charm.good_window_add
 		mods.gold_mult *= charm.gold_mult
+		mods.red_dodge_mult *= charm.red_dodge_mult
+		mods.ride_line_mult *= charm.ride_line_mult
+		mods.kill_heal_band = maxf(mods.kill_heal_band, charm.kill_heal_band)
+		mods.kill_heal_hp = maxi(mods.kill_heal_hp, charm.kill_heal_hp)
+		if charm.auto_parry_every > 0:
+			var every: int = mods.auto_parry_every
+			mods.auto_parry_every = (
+				charm.auto_parry_every if every == 0 else mini(every, charm.auto_parry_every)
+			)
 		good = maxf(good, charm.good_mult)
 		perfect = maxf(perfect, charm.perfect_mult)
 	if good > 0.0:
@@ -51,6 +66,18 @@ func good_window() -> float:
 
 func perfect_window() -> float:
 	return Tuning.PARRY_PERFECT_WINDOW * window_mult
+
+
+## Whether the next parry, after streak parries in a row, is automatic.
+func auto_parries(streak: int) -> bool:
+	return auto_parry_every > 0 and streak % auto_parry_every == auto_parry_every - 1
+
+
+## HP healed by a draw of damage on a body with target_hp left: the band is inclusive.
+func kill_heal(damage: float, target_hp: float) -> int:
+	if target_hp <= damage and damage <= target_hp * (1.0 + kill_heal_band):
+		return kill_heal_hp
+	return 0
 
 
 func parry_mult(perfect: bool) -> float:

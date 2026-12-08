@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CharmData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/charm_data.gd" id="1_charm"]
+
+[resource]
+script = ExtResource("1_charm")
+id = &"fifth_parry"
+display_name = "Fifth Breath"
+description = "Every 5th parry in a row is automatic."
+price = 60
+auto_parry_every = 5

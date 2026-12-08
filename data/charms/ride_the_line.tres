@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CharmData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/charm_data.gd" id="1_charm"]
+
+[resource]
+script = ExtResource("1_charm")
+id = &"ride_the_line"
+display_name = "Ride the Line"
+description = "A parry made at the kill line multiplies Ki by an extra x1.1."
+price = 50
+ride_line_mult = 1.1

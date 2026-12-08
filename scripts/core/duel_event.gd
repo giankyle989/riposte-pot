@@ -26,10 +26,13 @@ enum Type {
 	PHASE_CHANGE,
 	## The boss healed amount HP at a phase change.
 	HEAL,
+	## The hero healed amount HP (a charm).
+	HERO_HEAL,
 }
 
 ## Why a whiff, hit or bust happened, so the player always knows.
-enum Cause { NONE, EARLY, LATE, RED }
+## AUTO marks a parry a charm made by itself.
+enum Cause { NONE, EARLY, LATE, RED, AUTO }
 
 var type: Type
 var cause: Cause = Cause.NONE
