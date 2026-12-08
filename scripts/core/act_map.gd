@@ -18,3 +18,16 @@ func stops_after(column: int, lane: int) -> Array[MapStop]:
 	for next_lane: int in stop.next:
 		out.append(columns[column + 1][next_lane])
 	return out
+
+
+## Lanes the player may pick in `column`, having last visited `from_lane` in the column before.
+## In the first column (from_lane -1) every lane is open.
+func next_lanes(column: int, from_lane: int) -> Array[int]:
+	var out: Array[int] = []
+	if column == 0:
+		for lane: int in columns[0].size():
+			out.append(lane)
+		return out
+	var stop: MapStop = columns[column - 1][from_lane]
+	out.assign(stop.next)
+	return out

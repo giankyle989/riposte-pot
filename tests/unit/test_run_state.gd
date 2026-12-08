@@ -59,3 +59,22 @@ func test_each_call_returns_a_fresh_rng() -> void:
 	var b: RandomNumberGenerator = RunState.duel_rng()
 	assert_ne(a, b)
 	assert_eq(b.state, RunState.duel_rng().state, "a new rng starts from the seed")
+
+
+func test_map_rng_is_seeded_and_separate_from_duels() -> void:
+	RunState.start_run(42, _katana)
+	var a: RandomNumberGenerator = RunState.map_rng()
+	var b: RandomNumberGenerator = RunState.map_rng()
+	assert_eq(a.seed, b.seed, "same run and act, same map")
+	assert_ne(a.seed, RunState.duel_rng().seed, "the map never shares the stop 0 duel stream")
+	RunState.act = 2
+	assert_ne(RunState.map_rng().seed, a.seed, "each act gets its own map")
+
+
+func test_reset_clears_the_act_map_and_lane() -> void:
+	RunState.start_run(42, _katana)
+	RunState.act_map = ActMap.new()
+	RunState.map_lane = 2
+	RunState.reset()
+	assert_null(RunState.act_map)
+	assert_eq(RunState.map_lane, -1, "no stop visited yet")

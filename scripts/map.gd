@@ -1,65 +1,231 @@
 class_name MapScreen
 extends Control
-## Placeholder map until the map generator (P2.4) and map screen (P2.5): shows where the run is
-## and starts the next stop on a parry press.
+## Act map screen (P2.5): draws the generated act map left to right, highlights the reachable
+## stops, and lets the player pick one with up/down and confirm (keyboard or gamepad).
+## Placeholder shapes and letters until the icon art (P2.31). Decides nothing about the run:
+## which lanes are reachable comes from ActMap.next_lanes.
 
-signal stop_chosen
+signal stop_chosen(lane: int)
 
 const BACK: Color = Color("1d1530")
 const TEXT: Color = Color("f3eadb")
-const DIM_TEXT: Color = Color("d8cde6")
-const TITLE_SIZE: int = 24
-const BODY_SIZE: int = 14
+const DIM_TEXT: Color = Color("b9aec9")
+const LINK: Color = Color(0.85, 0.82, 0.9, 0.25)
+const PATH: Color = Color("f3eadb")
+const CURSOR: Color = Color("ffffff")
+const OUTLINE: Color = Color("0d0812")
+## Colours avoid red, purple and gold (PROJECT_CONTEXT colour reservation); shape and letter
+## carry the type too.
+const STOP_COLORS: Dictionary = {
+	MapStop.Type.DUEL: Color("c9d1e0"),
+	MapStop.Type.ELITE: Color("e8873c"),
+	MapStop.Type.SHRINE: Color("7fd1b9"),
+	MapStop.Type.MERCHANT: Color("8fb8e8"),
+	MapStop.Type.REST: Color("a8d672"),
+}
+const STOP_LETTERS: Dictionary = {
+	MapStop.Type.DUEL: "D",
+	MapStop.Type.ELITE: "E",
+	MapStop.Type.SHRINE: "S",
+	MapStop.Type.MERCHANT: "M",
+	MapStop.Type.REST: "R",
+}
+const BOSS_COLOR: Color = Color("e8e2d0")
+const LEFT: float = 48.0
+const RIGHT: float = 592.0
+const MID_Y: float = 190.0
+const LANE_GAP: float = 64.0
+const ICON_RADIUS: float = 11.0
+const BOSS_RADIUS: float = 16.0
+const RING_PAD: float = 5.0
+const DIM_ALPHA: float = 0.35
+const LINK_WIDTH: float = 1.0
+const PATH_WIDTH: float = 3.0
+const RING_WIDTH: float = 2.0
+const TITLE_SIZE: int = 18
+const BODY_SIZE: int = 12
+const LETTER_SIZE: int = 12
+const OUTLINE_SIZE: int = 4
+const HEADER_Y: float = 36.0
+const HINT_Y: float = 316.0
+const LEGEND_Y: float = 344.0
+const CURSOR_GAP: float = 8.0
 
-var _act: int = 1
-var _columns: int = 1
+## Lanes the player may pick now, top to bottom.
+var selectable: Array[int] = []
+## One-line message, for example "Shrine: not open yet".
+var notice: String = ""
+
+var _map: ActMap = null
+var _column: int = 0
+var _path: Array[int] = []
+var _cursor: int = 0
+var _chosen: bool = false
 ## False on the first frame, so the press that opened this screen does not also choose a stop.
 var _input_ready: bool = false
 
 
-func setup(act: int, columns: int) -> void:
-	_act = act
-	_columns = columns
+## Call before add_child. `column` is the column to pick from; `last_lane` the lane visited in
+## the column before (-1 at the start); `path` the lanes visited so far.
+func setup(map: ActMap, column: int, last_lane: int, path: Array[int], message: String) -> void:
+	_map = map
+	_column = column
+	_path = path.duplicate()
+	notice = message
+	selectable = map.next_lanes(column, last_lane)
+	_cursor = 0
+	if last_lane >= 0:
+		for i: int in selectable.size():
+			if absi(selectable[i] - last_lane) < absi(selectable[_cursor] - last_lane):
+				_cursor = i
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var back: ColorRect = ColorRect.new()
-	back.color = BACK
-	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(back)
-	var box: VBoxContainer = VBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	add_child(box)
-	box.add_child(
-		_label(
-			"Act %d - stop %d of %d" % [_act, RunState.map_column + 1, _columns], TEXT, TITLE_SIZE
-		)
-	)
-	box.add_child(
-		_label(
-			"HP %d / %d    Gold %d" % [RunState.hp, RunState.max_hp, RunState.gold],
-			DIM_TEXT,
-			BODY_SIZE
-		)
-	)
-	box.add_child(_label("Press parry to fight", DIM_TEXT, BODY_SIZE))
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func cursor_lane() -> int:
+	return selectable[_cursor]
+
+
+func move_selection(step: int) -> void:
+	_cursor = clampi(_cursor + step, 0, selectable.size() - 1)
+	queue_redraw()
+
+
+func confirm() -> void:
+	if _chosen:
+		return
+	_chosen = true
+	set_process(false)
+	stop_chosen.emit(cursor_lane())
 
 
 func _process(_delta: float) -> void:
 	if not _input_ready:
 		_input_ready = true
 		return
-	if Input.is_action_just_pressed("parry"):
-		set_process(false)
-		stop_chosen.emit()
+	if Input.is_action_just_pressed("ui_up"):
+		move_selection(-1)
+	elif Input.is_action_just_pressed("ui_down"):
+		move_selection(1)
+	elif Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("parry"):
+		confirm()
 
 
-func _label(text: String, color: Color, size: int) -> Label:
-	var label: Label = Label.new()
-	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_font_size_override("font_size", size)
-	return label
+# --- Drawing ---
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), BACK)
+	if _map == null:
+		return
+	_draw_links()
+	for c: int in _map.columns.size():
+		for stop: MapStop in _map.columns[c]:
+			_draw_stop(stop)
+	_draw_boss()
+	var header: String = (
+		"Act 1    HP %d / %d    Gold %d" % [RunState.hp, RunState.max_hp, RunState.gold]
+	)
+	_text(header, Vector2(size.x / 2.0, HEADER_Y), TEXT, TITLE_SIZE)
+	var hint: String = notice
+	if hint == "" and _column == 0:
+		hint = "Up / Down to choose, Accept to go"
+	_text(hint, Vector2(size.x / 2.0, HINT_Y), TEXT, BODY_SIZE)
+	var legend: String = "D duel   E elite   S shrine   M merchant   R rest   B boss"
+	_text(legend, Vector2(size.x / 2.0, LEGEND_Y), DIM_TEXT, BODY_SIZE)
+
+
+func _column_x(column: int) -> float:
+	# The boss sits one step after the last column.
+	return lerpf(LEFT, RIGHT, float(column) / _map.columns.size())
+
+
+func _stop_pos(column: int, lane: int) -> Vector2:
+	var lanes: int = _map.columns[column].size()
+	return Vector2(_column_x(column), MID_Y + (lane - (lanes - 1) / 2.0) * LANE_GAP)
+
+
+func _boss_pos() -> Vector2:
+	return Vector2(_column_x(_map.columns.size()), MID_Y)
+
+
+func _visited(stop: MapStop) -> bool:
+	return stop.column < _path.size() and _path[stop.column] == stop.lane
+
+
+func _draw_links() -> void:
+	var last: int = _map.columns.size() - 1
+	for c: int in _map.columns.size():
+		for stop: MapStop in _map.columns[c]:
+			var from: Vector2 = _stop_pos(c, stop.lane)
+			for lane: int in stop.next:
+				var to: Vector2 = _boss_pos() if c == last else _stop_pos(c + 1, lane)
+				var on_path: bool = (
+					_visited(stop) and (c == last or c + 1 < _path.size() and _path[c + 1] == lane)
+				)
+				draw_line(
+					from, to, PATH if on_path else LINK, PATH_WIDTH if on_path else LINK_WIDTH
+				)
+
+
+func _draw_stop(stop: MapStop) -> void:
+	var pos: Vector2 = _stop_pos(stop.column, stop.lane)
+	var color: Color = STOP_COLORS[stop.type]
+	var reachable: bool = stop.column == _column and selectable.has(stop.lane)
+	var past_or_future: bool = not reachable and not _visited(stop)
+	if past_or_future:
+		color.a = DIM_ALPHA
+	match stop.type:
+		MapStop.Type.ELITE:
+			_draw_diamond(pos, ICON_RADIUS, color)
+		MapStop.Type.SHRINE:
+			_draw_triangle(pos, ICON_RADIUS, color)
+		MapStop.Type.MERCHANT:
+			draw_rect(
+				Rect2(pos - Vector2.ONE * ICON_RADIUS, Vector2.ONE * ICON_RADIUS * 2.0), color
+			)
+		MapStop.Type.REST:
+			draw_arc(pos, ICON_RADIUS - RING_WIDTH, 0.0, TAU, 24, color, RING_WIDTH * 2.0)
+		_:
+			draw_circle(pos, ICON_RADIUS, color)
+	var letter: Color = TEXT if not past_or_future else Color(TEXT, DIM_ALPHA)
+	_text(STOP_LETTERS[stop.type], pos + Vector2(0.0, LETTER_SIZE / 3.0), letter, LETTER_SIZE)
+	if reachable:
+		draw_arc(pos, ICON_RADIUS + RING_PAD, 0.0, TAU, 24, CURSOR, RING_WIDTH)
+		if stop.lane == cursor_lane():
+			var at: Vector2 = pos - Vector2(ICON_RADIUS + RING_PAD + CURSOR_GAP, -LETTER_SIZE / 3.0)
+			_text(">", at, CURSOR, TITLE_SIZE)
+			draw_arc(pos, ICON_RADIUS + RING_PAD * 2.0, 0.0, TAU, 24, CURSOR, RING_WIDTH)
+
+
+func _draw_boss() -> void:
+	var pos: Vector2 = _boss_pos()
+	draw_circle(pos, BOSS_RADIUS, Color(BOSS_COLOR, DIM_ALPHA))
+	_text("B", pos + Vector2(0.0, LETTER_SIZE / 3.0), TEXT, LETTER_SIZE)
+
+
+func _draw_diamond(pos: Vector2, r: float, color: Color) -> void:
+	var points: PackedVector2Array = [
+		pos + Vector2(0.0, -r), pos + Vector2(r, 0.0), pos + Vector2(0.0, r), pos + Vector2(-r, 0.0)
+	]
+	draw_colored_polygon(points, color)
+
+
+func _draw_triangle(pos: Vector2, r: float, color: Color) -> void:
+	var points: PackedVector2Array = [
+		pos + Vector2(0.0, -r), pos + Vector2(r, r), pos + Vector2(-r, r)
+	]
+	draw_colored_polygon(points, color)
+
+
+func _text(text: String, pos: Vector2, color: Color, font_size: int) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+	var at: Vector2 = Vector2(pos.x - width / 2.0, pos.y)
+	draw_string_outline(
+		font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, OUTLINE_SIZE, OUTLINE
+	)
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, color)

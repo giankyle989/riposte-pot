@@ -14,8 +14,14 @@ var blade: BladeData = null
 var charms: Array[CharmData] = []
 var omens: Array[OmenData] = []
 var act: int = 1
+## The current act's generated map, built at run start (and at each new act).
+var act_map: ActMap = null
+## The next column to pick from; 0 before the first stop.
 var map_column: int = 0
-var map_lane: int = 0
+## Lane of the last visited stop; -1 before the first stop.
+var map_lane: int = -1
+## Lanes visited so far, one per column.
+var map_path: Array[int] = []
 
 # Run stats for the end screen.
 var foes_defeated: int = 0
@@ -38,8 +44,10 @@ func reset() -> void:
 	charms.clear()
 	omens.clear()
 	act = 1
+	act_map = null
 	map_column = 0
-	map_lane = 0
+	map_lane = -1
+	map_path.clear()
 	foes_defeated = 0
 	duels_fought = 0
 	biggest_draw = 0.0
@@ -61,4 +69,12 @@ func duel_seed() -> int:
 func duel_rng() -> RandomNumberGenerator:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = duel_seed()
+	return rng
+
+
+## A new RNG for generating the current act's map. Its own stream: hashing the run seed with a
+## tag and the act keeps it apart from the duel seeds (run_seed + stop_index).
+func map_rng() -> RandomNumberGenerator:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = hash([run_seed, "map", act])
 	return rng

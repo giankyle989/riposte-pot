@@ -268,3 +268,17 @@ func test_forcing_a_type_takes_only_a_spare_stop() -> void:
 			assert_gt(counts.get(type, 0), 0, "seed %d type %d" % [s, type])
 		for stop: MapStop in map.columns[1] + map.columns[5]:
 			assert_ne(stop.type, MapStop.Type.ELITE, "elite lands in an allowed column")
+
+
+func test_next_lanes_from_the_start_are_every_first_column_lane() -> void:
+	var map: ActMap = _map(9)
+	var all: Array[int] = []
+	for lane: int in map.columns[0].size():
+		all.append(lane)
+	assert_eq(map.next_lanes(0, -1), all)
+
+
+func test_next_lanes_follow_the_last_stop_links() -> void:
+	var map: ActMap = _map(9)
+	for lane: int in map.columns[2].size():
+		assert_eq(map.next_lanes(3, lane), map.columns[2][lane].next)

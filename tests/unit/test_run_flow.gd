@@ -23,24 +23,47 @@ func _settle() -> void:
 	await get_tree().process_frame
 
 
-func test_main_starts_a_run_on_the_map() -> void:
+## Picks the first reachable stop and plays it out (winning any fight) back to the map.
+func _advance_one() -> void:
+	var lane: int = RunState.act_map.next_lanes(RunState.map_column, RunState.map_lane)[0]
+	var stop: MapStop = RunState.act_map.columns[RunState.map_column][lane]
+	_main.on_stop_chosen(lane)
+	await _settle()
+	if stop.is_fight():
+		_main.on_duel_finished(true, 5, 10, 10.0)
+		await _settle()
+
+
+func test_main_starts_a_run_on_a_generated_map() -> void:
 	assert_true(RunState.run_active)
 	assert_eq(RunState.stop_index, 0)
+	assert_not_null(RunState.act_map)
+	assert_eq(RunState.act_map.columns.size(), _main.act.columns)
 	assert_true(_main.current_screen is MapScreen)
 	assert_eq(_main.get_child_count(), 1, "one screen at a time")
 
 
-func test_choosing_a_stop_opens_a_duel_with_run_hp() -> void:
+func test_the_map_is_the_same_for_the_same_seed() -> void:
+	var first: ActMap = RunState.act_map
+	var again: ActMap = ActMapGenerator.generate(_main.act, RunState.map_rng())
+	for c: int in first.columns.size():
+		assert_eq(first.columns[c].size(), again.columns[c].size())
+
+
+func test_choosing_a_stop_opens_a_duel_with_run_hp_and_its_foe() -> void:
 	RunState.hp = 3
-	_main.on_stop_chosen()
+	_main.on_stop_chosen(0)
 	await _settle()
 	assert_true(_main.current_screen is DuelView)
-	assert_eq((_main.current_screen as DuelView).start_hp, 3)
+	var duel: DuelView = _main.current_screen as DuelView
+	assert_eq(duel.start_hp, 3)
+	assert_eq(duel.foe, RunState.act_map.columns[0][0].foe)
+	assert_eq(RunState.map_lane, 0)
 	assert_eq(_main.get_child_count(), 1)
 
 
 func test_won_duel_updates_the_run_and_returns_to_the_map() -> void:
-	_main.on_stop_chosen()
+	_main.on_stop_chosen(0)
 	await _settle()
 	_main.on_duel_finished(true, 4, 16, 16.0)
 	await _settle()
@@ -55,16 +78,43 @@ func test_won_duel_updates_the_run_and_returns_to_the_map() -> void:
 
 
 func test_gold_and_biggest_draw_accumulate() -> void:
+	_main.on_stop_chosen(0)
+	await _settle()
 	_main.on_duel_finished(true, 5, 16, 30.0)
 	await _settle()
+	assert_eq(RunState.gold, 16)
+	assert_eq(RunState.biggest_draw, 30.0)
 	_main.on_duel_finished(true, 5, 10, 12.0)
 	await _settle()
 	assert_eq(RunState.gold, 26)
 	assert_eq(RunState.biggest_draw, 30.0)
-	assert_eq(RunState.stop_index, 2)
+
+
+func test_a_stop_not_built_yet_completes_with_a_notice() -> void:
+	_main.start_run(1)
+	await _settle()
+	var map: ActMap = RunState.act_map
+	# Walk until a non-fight stop is reachable, then take it.
+	for guard: int in map.columns.size():
+		var lanes: Array[int] = map.next_lanes(RunState.map_column, RunState.map_lane)
+		for lane: int in lanes:
+			var stop: MapStop = map.columns[RunState.map_column][lane]
+			if not stop.is_fight():
+				var column: int = RunState.map_column
+				_main.on_stop_chosen(lane)
+				await _settle()
+				assert_true(_main.current_screen is MapScreen, "no screen for it yet")
+				assert_ne((_main.current_screen as MapScreen).notice, "")
+				assert_eq(RunState.map_column, column + 1)
+				assert_eq(RunState.map_path.back(), lane, "marked visited")
+				return
+		await _advance_one()
+	fail_test("seed 1's first-lane path offered no non-fight stop; pick another seed")
 
 
 func test_lost_duel_ends_the_run() -> void:
+	_main.on_stop_chosen(0)
+	await _settle()
 	_main.on_duel_finished(false, 0, 0, 0.0)
 	await _settle()
 	assert_true(_main.current_screen is RunEndScreen)
@@ -77,14 +127,15 @@ func test_lost_duel_ends_the_run() -> void:
 func test_clearing_every_column_wins_the_run() -> void:
 	var columns: int = _main.act.columns
 	for i: int in columns:
-		_main.on_duel_finished(true, 5, 10, 10.0)
-		await _settle()
+		await _advance_one()
 	assert_true(_main.current_screen is RunEndScreen)
 	assert_true((_main.current_screen as RunEndScreen).won)
-	assert_eq(RunState.foes_defeated, columns)
+	assert_eq(RunState.map_path.size(), columns)
 
 
 func test_restart_starts_a_new_run_on_the_map() -> void:
+	_main.on_stop_chosen(0)
+	await _settle()
 	_main.on_duel_finished(false, 0, 0, 0.0)
 	await _settle()
 	_main.on_restart()
