@@ -8,10 +8,10 @@ const MAP_SCENE: PackedScene = preload("res://scenes/map.tscn")
 const DUEL_SCENE: PackedScene = preload("res://scenes/duel.tscn")
 const RUN_END_SCENE: PackedScene = preload("res://scenes/ui/run_end.tscn")
 const SHRINE_SCENE: PackedScene = preload("res://scenes/ui/shrine.tscn")
+const MERCHANT_SCENE: PackedScene = preload("res://scenes/ui/merchant.tscn")
 const KATANA: BladeData = preload("res://data/blades/katana.tres")
 
 const STOP_NAMES: Dictionary = {
-	MapStop.Type.MERCHANT: "Merchant",
 	MapStop.Type.REST: "Rest",
 }
 
@@ -49,8 +49,11 @@ func on_stop_chosen(lane: int, omen_index: int = -1) -> void:
 	if stop.type == MapStop.Type.SHRINE:
 		_enter_shrine()
 		return
+	if stop.type == MapStop.Type.MERCHANT:
+		_enter_merchant()
+		return
 	if not stop.is_fight():
-		# Merchant and rest have no screen until P2.19-P2.20: the stop is passed.
+		# Rest has no screen until P2.20: the stop is passed.
 		_complete_stop()
 		_show_map("%s: not open yet" % STOP_NAMES[stop.type])
 		return
@@ -103,6 +106,46 @@ func on_shrine_finished(charm: CharmData, replace_index: int) -> void:
 			push_warning("Shrine choice refused: %s at %d" % [charm.id, replace_index])
 			_show_shrine()
 			return
+	_complete_stop()
+	_show_map("")
+
+
+## Stocks the merchant once, on entering the stop: charms and omens on their own seeded streams,
+## so a change to one count never shifts the other draw.
+func _enter_merchant() -> void:
+	var charm_pool: Array[CharmData] = pools.charms if pools != null else ([] as Array[CharmData])
+	var omen_pool: Array[OmenData] = pools.omens if pools != null else ([] as Array[OmenData])
+	var stock: MerchantStock = MerchantStock.new(
+		OfferDraw.charms(
+			charm_pool, RunState.charms, Tuning.CHARM_OFFER_SIZE, RunState.stop_rng("merchant")
+		),
+		OfferDraw.omens(omen_pool, Tuning.OMEN_OFFER_SIZE, RunState.stop_rng("merchant_omens"))
+	)
+	var merchant: MerchantScreen = MERCHANT_SCENE.instantiate() as MerchantScreen
+	merchant.setup(stock)
+	merchant.buy_charm.connect(on_merchant_buy_charm)
+	merchant.buy_omen.connect(on_merchant_buy_omen)
+	merchant.buy_heal.connect(on_merchant_buy_heal)
+	merchant.left.connect(on_merchant_left)
+	_show(merchant)
+
+
+func on_merchant_buy_charm(index: int, replace_index: int) -> void:
+	var merchant: MerchantScreen = current_screen as MerchantScreen
+	merchant.refresh(RunState.buy_charm(merchant.stock, index, replace_index))
+
+
+func on_merchant_buy_omen(index: int, replace_index: int) -> void:
+	var merchant: MerchantScreen = current_screen as MerchantScreen
+	merchant.refresh(RunState.buy_omen(merchant.stock, index, replace_index))
+
+
+func on_merchant_buy_heal() -> void:
+	var merchant: MerchantScreen = current_screen as MerchantScreen
+	merchant.refresh(RunState.buy_heal(merchant.stock))
+
+
+func on_merchant_left() -> void:
 	_complete_stop()
 	_show_map("")
 

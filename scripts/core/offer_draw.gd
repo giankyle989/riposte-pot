@@ -25,3 +25,22 @@ static func charms(
 		left[i] = left[j]
 		left[j] = swap
 	return left.slice(0, taken)
+
+
+## Up to count omens from pool, in draw order: no id twice in one offer, but held omens may be
+## offered (omens may be held twice). Null entries and repeated ids are dropped first.
+static func omens(pool: Array[OmenData], count: int, rng: RandomNumberGenerator) -> Array[OmenData]:
+	var left: Array[OmenData] = []
+	var seen: Dictionary = {}
+	for omen: OmenData in pool:
+		if omen == null or seen.has(omen.id):
+			continue
+		seen[omen.id] = true
+		left.append(omen)
+	var taken: int = mini(count, left.size())
+	for i: int in taken:
+		var j: int = rng.randi_range(i, left.size() - 1)
+		var swap: OmenData = left[i]
+		left[i] = left[j]
+		left[j] = swap
+	return left.slice(0, taken)

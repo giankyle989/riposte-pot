@@ -16,6 +16,12 @@ const CHARM_SLOTS: int = 5
 const OMEN_SLOTS: int = 2
 ## Charms offered at a shrine or elite reward, and stocked by a merchant.
 const CHARM_OFFER_SIZE: int = 3
+## Omens a merchant stocks.
+const OMEN_OFFER_SIZE: int = 2
+## Merchant prices in gold (charms carry their own price in CharmData). A heal buys HEAL_HP.
+const OMEN_PRICE: int = 20
+const HEAL_PRICE: int = 15
+const HEAL_HP: int = 1
 
 # --- Strikes ---
 ## Strike damage = BASE * GROWTH ^ (foe's fixed slot, FoeData.foe_index) * foe strike scale.

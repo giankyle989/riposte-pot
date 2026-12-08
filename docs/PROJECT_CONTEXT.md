@@ -190,7 +190,7 @@ Each foe is a timing profile plus one twist on the pot decision. Stage values fr
 - The run ends when HP hits 0 or the act 3 boss falls. A win unlocks Champion mode for that run.
 - The end screen shows foes defeated, furthest stop, biggest draw, and blade and charms used.
 - **Gold** starts at 0 each run, carries between acts and is lost when the run ends.
-- **Merchant stock:** 3 charms and 2 omens drawn uniformly from the unlocked pools, with no duplicates and no charms already owned, plus unlimited heals. No restock. Shrine and elite offers use the same draw rule.
+- **Merchant stock:** 3 charms and 2 omens drawn uniformly from the unlocked pools, with no duplicates and no charms already owned, plus unlimited heals. No restock. Shrine and elite offers use the same draw rule. Held omens may be stocked (omens may be held twice), but one stock never lists the same omen twice. Heals stop at max HP. Buying with full slots replaces a held charm or omen.
 - **Merchant prices (starting values):** charm 40-60 gold, omen 20 gold, heal 1 HP 15 gold.
 - **Pacing:** a path holds about 4 fights plus the boss per act (about 15 per run). Time targets: regular duel 45-75 s, elite 90 s, boss 120-180 s, map and shop about 20 s per stop, about 22-28 minutes per run. These are estimates; check them against the v4 prototype's Ronin and Akaoni fights.
 

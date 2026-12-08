@@ -91,6 +91,31 @@ func stop_rng(tag: String) -> RandomNumberGenerator:
 	return rng
 
 
+## Merchant buys (P2.19): MerchantStock checks every rule and changes the slots; this only pays.
+## False (and nothing spent) when refused.
+func buy_charm(stock: MerchantStock, index: int, replace_index: int) -> bool:
+	return _pay(stock.buy_charm(index, charms, replace_index, gold))
+
+
+func buy_omen(stock: MerchantStock, index: int, replace_index: int) -> bool:
+	return _pay(stock.buy_omen(index, omens, replace_index, gold))
+
+
+## Heals Tuning.HEAL_HP, capped at max HP.
+func buy_heal(stock: MerchantStock) -> bool:
+	if not _pay(stock.buy_heal(gold, hp, max_hp)):
+		return false
+	hp = mini(hp + Tuning.HEAL_HP, max_hp)
+	return true
+
+
+func _pay(price: int) -> bool:
+	if price < 0:
+		return false
+	gold -= price
+	return true
+
+
 ## Arms the held omen in slot index for the next duel; one at a time.
 func arm_omen(index: int) -> bool:
 	if armed_omen != null:
