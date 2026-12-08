@@ -114,7 +114,7 @@ Before P1.3.1, write the task 3 implementation plan (core API, events, file list
 Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ finish act 1.
 
 **Run skeleton**
-- [ ] P2.1 `[data]` Resource scripts for blades, charms, omens and act maps; the Katana `.tres`.
+- [x] P2.1 `[data]` Resource scripts for blades, charms, omens and act maps; the Katana `.tres`.
 - [ ] P2.2 `RunState.run_seed`, run start and reset; the duel RNG is seeded from the seed plus
   the stop index.
 - [ ] P2.3 `[view]` Scene flow from main to map to stop to map, then run end, with no hard-coded

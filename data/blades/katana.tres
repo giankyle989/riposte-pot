@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BladeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/blade_data.gd" id="1_blade"]
+
+[resource]
+script = ExtResource("1_blade")
+id = &"katana"
+display_name = "Katana"
+description = "One strike for the whole pot."
+draw_splits = 1
+draw_mult = 1.0
+window_mult = 1.0
+ki_growth_mult = 1.0
+ki_decay_rate = 0.0
