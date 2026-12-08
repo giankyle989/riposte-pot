@@ -10,7 +10,7 @@ const HERO_MAX_HP: int = 5
 const DUEL_WIN_HEAL: int = 1
 
 # --- Strikes ---
-## Strike damage = BASE * GROWTH ^ (foe index in run) * foe strike scale.
+## Strike damage = BASE * GROWTH ^ (foe's fixed slot, FoeData.foe_index) * foe strike scale.
 const STRIKE_BASE_DAMAGE: float = 10.0
 const STRIKE_DAMAGE_GROWTH: float = 1.6
 ## The first phrase of a duel starts this long after the duel begins (v4).
@@ -43,7 +43,8 @@ const DRAW_CINEMATIC_DURATION: float = 0.95
 const DRAW_NEXT_PHRASE_DELAY: float = 0.7
 
 # --- Overkill gold ---
-## Gold = base * (1 + min(OVERKILL_MAX_BONUS, excess Ki / foe max HP)).
+## Gold = floor(base * (1 + min(OVERKILL_MAX_BONUS, excess Ki / foe max HP))); gold multipliers
+## from charms apply to that final reward (P2.12).
 const OVERKILL_MAX_BONUS: float = 2.0
 const GOLD_BASE_DUEL: int = 10
 const GOLD_BASE_ELITE: int = 25

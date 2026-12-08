@@ -15,6 +15,9 @@ const BUST_COLOR: Color = Color("ff8a3c")
 const MISS_COLOR: Color = Color("b9aec9")
 const DODGE_COLOR: Color = Color("7fd1b9")
 const RED: Color = Color("ff4d5e")
+## Dark outline so popups stay readable over any background.
+const TEXT_OUTLINE: Color = Color("0d0812")
+const TEXT_OUTLINE_SIZE: int = 4
 const OVERLAY: Color = Color(0.04, 0.02, 0.08, 0.7)
 
 const MARGIN: float = 16.0
@@ -232,4 +235,8 @@ func _text(
 		x -= width / 2.0
 	elif align == HORIZONTAL_ALIGNMENT_RIGHT:
 		x -= width
-	draw_string(font, Vector2(x, pos.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, color)
+	var at: Vector2 = Vector2(x, pos.y)
+	draw_string_outline(
+		font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, TEXT_OUTLINE_SIZE, TEXT_OUTLINE
+	)
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, color)

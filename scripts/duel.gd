@@ -24,7 +24,9 @@ const SLASH_SHOW: float = 0.2
 const SLASH_GROW: float = 0.1
 
 const SKY: Color = Color("2a1b47")
-const HORIZON: Color = Color("9b3a4a")
+## Placeholder dusk band. Not red: red is reserved for the unparryable tell, and the red tell
+## needs at least 3:1 contrast against what it flies over.
+const HORIZON: Color = Color("3f3560")
 const GROUND: Color = Color("24152a")
 const HERO_COLOR: Color = Color("3d5a80")
 const FOE_COLOR: Color = Color("a0522d")
@@ -38,6 +40,8 @@ const DODGE_BAR: Color = Color(0.5, 0.82, 0.72, 0.8)
 const SLASH_COLOR: Color = Color(1.0, 0.98, 0.92)
 const SPARK_WHITE: Color = Color("ffffff")
 const BUST_ORANGE: Color = Color("ff8a3c")
+const TEXT_OUTLINE: Color = Color("0d0812")
+const TEXT_OUTLINE_SIZE: int = 4
 const SPARKS_GOOD: int = 10
 const SPARKS_PERFECT: int = 18
 const SPARKS_BUST: int = 30
@@ -330,4 +334,7 @@ func _draw_cinematic(view: Vector2) -> void:
 
 func _draw_mark(pos: Vector2, text: String, color: Color, size: int) -> void:
 	var font: Font = ThemeDB.fallback_font
+	draw_string_outline(
+		font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, -1.0, size, TEXT_OUTLINE_SIZE, TEXT_OUTLINE
+	)
 	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, -1.0, size, color)
