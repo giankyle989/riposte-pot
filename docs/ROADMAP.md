@@ -115,7 +115,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
 
 **Run skeleton**
 - [x] P2.1 `[data]` Resource scripts for blades, charms, omens and act maps; the Katana `.tres`.
-- [ ] P2.2 `RunState.run_seed`, run start and reset; the duel RNG is seeded from the seed plus
+- [x] P2.2 `RunState.run_seed`, run start and reset; the duel RNG is seeded from the seed plus
   the stop index.
 - [ ] P2.3 `[view]` Scene flow from main to map to stop to map, then run end, with no hard-coded
   cross-scene paths.

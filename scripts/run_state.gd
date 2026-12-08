@@ -1,12 +1,18 @@
 extends Node
 ## State of the current run. Reset at the start of every run.
+## Determinism (PROJECT_CONTEXT): run_seed is set at run start, and each duel's RNG is seeded
+## from run_seed plus stop_index.
 
+var run_active: bool = false
+var run_seed: int = 0
+## 0-based index of the current stop in the run; the scene flow advances it (P2.3).
+var stop_index: int = 0
 var hp: int = 0
 var max_hp: int = 0
 var gold: int = 0
-var blade: Resource = null
-var charms: Array[Resource] = []
-var omens: Array[Resource] = []
+var blade: BladeData = null
+var charms: Array[CharmData] = []
+var omens: Array[OmenData] = []
 var act: int = 1
 var map_column: int = 0
 var map_lane: int = 0
@@ -22,6 +28,9 @@ func _ready() -> void:
 
 
 func reset() -> void:
+	run_active = false
+	run_seed = 0
+	stop_index = 0
 	max_hp = Tuning.HERO_MAX_HP
 	hp = Tuning.HERO_START_HP
 	gold = 0
@@ -34,3 +43,22 @@ func reset() -> void:
 	foes_defeated = 0
 	duels_fought = 0
 	biggest_draw = 0.0
+
+
+## Starts a fresh run from a seed with the chosen blade.
+func start_run(seed_value: int, start_blade: BladeData) -> void:
+	reset()
+	run_seed = seed_value
+	blade = start_blade
+	run_active = true
+
+
+func duel_seed() -> int:
+	return run_seed + stop_index
+
+
+## A new RNG for the duel at the current stop; the same seed and stop give the same rolls.
+func duel_rng() -> RandomNumberGenerator:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = duel_seed()
+	return rng

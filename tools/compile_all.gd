@@ -4,7 +4,9 @@ extends SceneTree
 const ROOTS: Array[String] = ["res://scripts", "res://tests"]
 
 
-func _init() -> void:
+## Runs in _initialize, not _init: autoloads (RunState, Meta) exist only after start-up, and in
+## _init a script that reads an autoload variable or method fails with "Identifier not found".
+func _initialize() -> void:
 	var paths: Array[String] = []
 	for root: String in ROOTS:
 		_collect(root, paths)

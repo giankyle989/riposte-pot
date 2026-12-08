@@ -3,6 +3,7 @@ extends Node2D
 ## state, and hands core events to the HUD. Holds no gameplay rules (docs/ARCHITECTURE.md).
 ## Placeholder shapes until the Phase 2 art; layout follows the browser demo.
 
+const KATANA: BladeData = preload("res://data/blades/katana.tres")
 const HERO_X: float = 170.0
 const FOE_X: float = 470.0
 const GROUND_Y: float = 270.0
@@ -110,10 +111,9 @@ func _process(delta: float) -> void:
 
 
 func _start_duel() -> void:
-	# Each Phase 1 duel is a fresh fight; run HP via RunState comes with the Phase 2 run flow.
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.randomize()
-	_model = DuelModel.new(foe, rng, Tuning.HERO_START_HP, Tuning.HERO_MAX_HP)
+	# Until the scene flow starts runs (P2.3), every duel here is a fresh run with a random seed.
+	RunState.start_run(randi(), KATANA)
+	_model = DuelModel.new(foe, RunState.duel_rng(), Tuning.HERO_START_HP, Tuning.HERO_MAX_HP)
 	_time = DuelTime.new()
 	_heart_phase = -1.0
 	_paused = false
