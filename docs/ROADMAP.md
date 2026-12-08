@@ -176,7 +176,7 @@ Art is our own, made in code (ADR 0007, owner decision 2026-12-08). Packs are in
   - an animation player driven by the duel clock (wind-ups spread over the lead);
   - the act 1 palette with the color reservation; a sprite preview scene; tests.
 - [x] P2.28 `[view]` Hero sprite: idle, parry, dodge, draw, hit.
-- [ ] P2.29 `[view]` Act 1 foes, part 1: Ronin, Masked Duelist, Ashigaru Archer (idle, wind-up,
+- [x] P2.29 `[view]` Act 1 foes, part 1: Ronin, Masked Duelist, Ashigaru Archer (idle, wind-up,
   attack, hit, death).
 - [ ] P2.30 `[view]` Act 1 foes, part 2: Oni Brute (not red), Twin Kunoichi (palette swap),
   Akaoni Warlord (with a phase-change pose).

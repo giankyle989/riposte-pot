@@ -79,6 +79,7 @@ var _fx: DuelFx
 var _sound: DuelSound
 var _feel: DuelFeel
 var _hero: HeroArt = HeroArt.new()
+var _foe_art: FoeArt
 ## One-time tutorial prompts (P2.24); marks Meta.tutorial_seen, saved when the duel ends.
 var _tutorial: TutorialPrompts
 var _gamepad: bool = false
@@ -134,10 +135,12 @@ func _process(delta: float) -> void:
 			finished.emit(_model.state == DuelModel.State.WON, _model.hero_hp, _gold, _biggest_draw)
 	elif not _paused:
 		_feed_input()
+		_foe_art.watch(_model.strikes)
 		_model.advance(_time.step(delta))
 		for event: DuelEvent in _model.take_events():
 			_tally(event)
 			_hero.on_event(event.type, _model.clock)
+			_foe_art.on_event(event, _model.clock)
 			_hud.on_event(event)
 			_hud.show_prompt(_tutorial.on_event(event, _model.kill_reached(), _red_incoming()))
 			_feel.play(event, _model.streak)
@@ -165,6 +168,7 @@ func _start_duel() -> void:
 		_rng.randomize()
 	_model = DuelModel.new(foe, _rng, start_hp, start_max_hp, _mods)
 	_hero = HeroArt.new()
+	_foe_art = FoeArt.new(foe.art_id, foe.bodies)
 	_time = DuelTime.new()
 	_feel = DuelFeel.new(_time, _fx, _sound)
 	# Comfort settings (P2.25), read once per duel.
@@ -272,24 +276,27 @@ func _draw() -> void:
 		_draw_cinematic(view)
 
 
-## One body of the foe: its own tells, a fallen bar once down, and (twins only) a neutral
-## marker over the body a draw would hit.
+## One body of the foe: its sprite (P2.29) or placeholder, its own tells, its fall, and
+## (twins only) a neutral marker over the body a draw would hit.
 func _draw_body(body: int, count: int) -> void:
 	var x: float = _foe_x(body)
-	if not _model.bodies.alive(body):
-		draw_line(
-			Vector2(x - 20.0, GROUND_Y - 4.0), Vector2(x + 20.0, GROUND_Y - 4.0), FOE_COLOR, 6.0
-		)
-		return
-	var color: Color = FOE_COLOR
-	var red_tell: bool = false
+	var alive: bool = _model.bodies.alive(body)
+	var flash: Color = Color(TELL_WHITE, 0.0)
 	for s: DuelStrike in _model.strikes:
 		var shown: float = s.progress(_model.clock) * s.lead
 		if s.body == body and not s.resolved and shown >= 0.0 and shown < TELL_FLASH_SECONDS:
-			color = TELL_RED if s.red else TELL_WHITE
-			red_tell = red_tell or s.red
-	_draw_fighter(x, color)
-	if red_tell:
+			flash = TELL_RED if s.red else TELL_WHITE
+	if _foe_art.has_art():
+		_foe_art.draw(self, _model, body, Vector2(x, GROUND_Y), flash)
+	elif alive:
+		_draw_fighter(x, flash if flash.a > 0.0 else FOE_COLOR)
+	else:
+		draw_line(
+			Vector2(x - 20.0, GROUND_Y - 4.0), Vector2(x + 20.0, GROUND_Y - 4.0), FOE_COLOR, 6.0
+		)
+	if not alive:
+		return
+	if flash == TELL_RED:
 		_draw_mark(Vector2(x, GROUND_Y - 110.0), "!", TELL_RED, 32)
 	if count > 1 and body == _model.bodies.target:
 		var tip: Vector2 = Vector2(x, GROUND_Y - 96.0)

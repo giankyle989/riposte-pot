@@ -39,5 +39,15 @@ static func bake(frame: Array, palette: Dictionary) -> Image:
 	return img
 
 
+## The frame as opaque white wherever it is not transparent.
+static func silhouette(frame: Array) -> ImageTexture:
+	var white: Dictionary = {}
+	for row: String in frame:
+		for key: String in row:
+			if key != TRANSPARENT:
+				white[key] = Color.WHITE
+	return texture(frame, white)
+
+
 static func texture(frame: Array, palette: Dictionary) -> ImageTexture:
 	return ImageTexture.create_from_image(bake(frame, palette))

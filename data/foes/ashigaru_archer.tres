@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_foe")
+art_id = &"ashigaru_archer"
 display_name = "Ashigaru Archer"
 foe_index = 2
 rank = 0

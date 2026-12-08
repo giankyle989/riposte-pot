@@ -8,6 +8,7 @@ extends RefCounted
 
 var _states: Dictionary = {}
 var _textures: Dictionary = {}
+var _silhouettes: Dictionary = {}
 var _errors: PackedStringArray = []
 var _size: Vector2i = Vector2i.ZERO
 
@@ -16,6 +17,7 @@ func _init(states: Dictionary, palette: Dictionary) -> void:
 	_states = states
 	for state: String in states:
 		var baked: Array[ImageTexture] = []
+		var flat: Array[ImageTexture] = []
 		var frames: Array = states[state]
 		for i: int in frames.size():
 			var frame: Array = frames[i]
@@ -24,6 +26,7 @@ func _init(states: Dictionary, palette: Dictionary) -> void:
 				_errors.append("%s[%d]: %s" % [state, i, problem])
 			if not problems.is_empty():
 				baked.append(null)
+				flat.append(null)
 				continue
 			var frame_size: Vector2i = Vector2i(String(frame[0]).length(), frame.size())
 			if _size == Vector2i.ZERO:
@@ -31,7 +34,9 @@ func _init(states: Dictionary, palette: Dictionary) -> void:
 			elif frame_size != _size:
 				_errors.append("%s[%d]: size %s, not %s" % [state, i, frame_size, _size])
 			baked.append(PixelGrid.texture(frame, palette))
+			flat.append(PixelGrid.silhouette(frame))
 		_textures[StringName(state)] = baked
+		_silhouettes[StringName(state)] = flat
 	if _size.x > 0 and _size.x % 2 == 0:
 		_errors.append("width %d is even; the feet column needs an odd width" % _size.x)
 
@@ -54,6 +59,13 @@ func texture(state: StringName, index: int) -> ImageTexture:
 	if index < 0 or index >= frame_count(state):
 		return null
 	return _textures[state][index]
+
+
+## The frame as opaque white where the sprite has pixels, for tinted tell flashes.
+func silhouette(state: StringName, index: int) -> ImageTexture:
+	if index < 0 or index >= frame_count(state):
+		return null
+	return _silhouettes[state][index]
 
 
 func frame_size() -> Vector2i:

@@ -5,6 +5,8 @@ extends Resource
 enum Rank { REGULAR, ELITE, BOSS }
 
 @export var display_name: String = ""
+## Which code-made sprite set draws this foe (SpriteLibrary); empty keeps the placeholder.
+@export var art_id: StringName = &""
 ## Fixed slot: act 1 is 0-5, act 2 is 6-11, act 3 is 12-17, Champion k is 18 + k.
 @export var foe_index: int = 0
 @export var rank: Rank = Rank.REGULAR

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_foe")
+art_id = &"masked_duelist"
 display_name = "Masked Duelist"
 foe_index = 1
 rank = 0
