@@ -10,6 +10,9 @@ signal finished(won: bool, hero_hp: int, gold: int, biggest_draw: float)
 
 const HERO_X: float = 170.0
 const FOE_X: float = 470.0
+## Twin Kunoichi: the twins stand this far apart, centred on FOE_X.
+const TWIN_SPACING: float = 64.0
+const TARGET_MARK: Color = Color("f3eadb")
 const GROUND_Y: float = 270.0
 const RING: Vector2 = Vector2(215.0, 225.0)
 const RING_RADIUS: float = 16.0
@@ -259,7 +262,8 @@ func _draw() -> void:
 	draw_rect(Rect2(-m, -m, view.x + 2.0 * m, GROUND_Y * 0.55 + m), SKY)
 	draw_rect(Rect2(-m, GROUND_Y * 0.55, view.x + 2.0 * m, GROUND_Y * 0.45), HORIZON)
 	draw_rect(Rect2(-m, GROUND_Y, view.x + 2.0 * m, view.y - GROUND_Y + m), GROUND)
-	_draw_foe()
+	for body: int in _model.bodies.hp.size():
+		_draw_body(body, _model.bodies.hp.size())
 	_draw_hero_glow()
 	_draw_hero()
 	if _model.state != DuelModel.State.DRAWING:
@@ -271,24 +275,36 @@ func _draw() -> void:
 		_draw_cinematic(view)
 
 
-func _draw_foe() -> void:
+## One body of the foe: its own tells, a fallen bar once down, and (twins only) a neutral
+## marker over the body a draw would hit.
+func _draw_body(body: int, count: int) -> void:
+	var x: float = _foe_x(body)
+	if not _model.bodies.alive(body):
+		draw_line(
+			Vector2(x - 20.0, GROUND_Y - 4.0), Vector2(x + 20.0, GROUND_Y - 4.0), FOE_COLOR, 6.0
+		)
+		return
 	var color: Color = FOE_COLOR
 	var red_tell: bool = false
 	for s: DuelStrike in _model.strikes:
 		var shown: float = s.progress(_model.clock) * s.lead
-		if not s.resolved and shown >= 0.0 and shown < TELL_FLASH_SECONDS:
+		if s.body == body and not s.resolved and shown >= 0.0 and shown < TELL_FLASH_SECONDS:
 			color = TELL_RED if s.red else TELL_WHITE
 			red_tell = red_tell or s.red
-	_draw_fighter(FOE_X, color)
+	_draw_fighter(x, color)
 	if red_tell:
-		_draw_mark(Vector2(FOE_X, GROUND_Y - 110.0), "!", TELL_RED, 32)
-	if _model.is_over() and _model.state == DuelModel.State.WON:
-		draw_line(
-			Vector2(FOE_X - 20.0, GROUND_Y - 4.0),
-			Vector2(FOE_X + 20.0, GROUND_Y - 4.0),
-			FOE_COLOR,
-			6.0
+		_draw_mark(Vector2(x, GROUND_Y - 110.0), "!", TELL_RED, 32)
+	if count > 1 and body == _model.bodies.target:
+		var tip: Vector2 = Vector2(x, GROUND_Y - 96.0)
+		draw_colored_polygon(
+			PackedVector2Array([tip, tip + Vector2(-6.0, -9.0), tip + Vector2(6.0, -9.0)]),
+			TARGET_MARK
 		)
+
+
+func _foe_x(body: int) -> float:
+	var count: int = _model.bodies.hp.size()
+	return FOE_X + (body - (count - 1) / 2.0) * TWIN_SPACING
 
 
 func _draw_hero() -> void:
@@ -346,7 +362,8 @@ func _draw_strikes() -> void:
 		var p: float = s.progress(_model.clock)
 		if p < 0.0 or p > STRIKE_DRAW_MAX_PROGRESS:
 			continue
-		var pos: Vector2 = STRIKE_START.lerp(RING, p)
+		var start: Vector2 = STRIKE_START + Vector2(_foe_x(s.body) - FOE_X, 0.0)
+		var pos: Vector2 = start.lerp(RING, p)
 		var color: Color = TELL_RED if s.red else STRIKE_COLOR
 		var shape: PackedVector2Array = PackedVector2Array(
 			[pos + Vector2(-10.0, 0.0), pos + Vector2(12.0, -5.0), pos + Vector2(12.0, 5.0)]

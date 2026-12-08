@@ -140,7 +140,9 @@ func test_act1_later_fights_follow_the_slots() -> void:
 		var map: ActMap = _map(s, act)
 		for c: int in range(1, map.columns.size()):
 			for stop: MapStop in map.columns[c]:
-				if stop.is_fight():
+				if stop.type == MapStop.Type.ELITE:
+					assert_eq(stop.foe.display_name, "Twin Kunoichi")
+				elif stop.type == MapStop.Type.DUEL:
 					assert_ne(stop.foe.display_name, "Ronin")
 					assert_between(_slot(act, stop.foe), 1, c)
 

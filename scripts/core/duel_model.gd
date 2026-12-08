@@ -14,8 +14,11 @@ const FLOAT_GUARD: float = 1e-9  # not-tuning: keeps floor() from dropping exact
 
 var clock: float = 0.0
 var ki: float = 0.0
+## Total HP left over all bodies, and its starting value.
 var foe_hp: float = 0.0
 var foe_max_hp: float = 0.0
+## HP per body and the draw target (Twin Kunoichi has 2 bodies).
+var bodies: FoeBodies
 var hero_hp: int = 0
 var hero_max_hp: int = 0
 var strikes: Array[DuelStrike] = []
@@ -37,6 +40,7 @@ var _draw_pot: float = 0.0
 var _draw_damage_done: bool = false
 var _foe_killed: bool = false
 var _gold: int = 0
+var _draw_target: int = 0
 
 
 func _init(foe: FoeData, rng: RandomNumberGenerator, hp: int, max_hp: int) -> void:
@@ -44,6 +48,7 @@ func _init(foe: FoeData, rng: RandomNumberGenerator, hp: int, max_hp: int) -> vo
 	_rng = rng
 	foe_hp = foe.hp
 	foe_max_hp = foe.hp
+	bodies = FoeBodies.new(foe.hp, foe.bodies)
 	hero_hp = hp
 	hero_max_hp = max_hp
 	_next_phrase_at = Tuning.DUEL_FIRST_PHRASE_DELAY
@@ -113,6 +118,7 @@ func press_draw() -> void:
 	state = State.DRAWING
 	_draw_started_at = clock
 	_draw_pot = ki
+	_draw_target = bodies.target
 	_draw_damage_done = false
 	ki = 0.0
 	_reset_streak()
@@ -141,8 +147,13 @@ func draw_damage() -> float:
 	return ki
 
 
+## The kill line: the draw would fell the targeted body.
 func kill_reached() -> bool:
-	return ki > 0.0 and draw_damage() >= foe_hp
+	return ki > 0.0 and draw_damage() >= target_hp()
+
+
+func target_hp() -> float:
+	return bodies.hp[bodies.target]
 
 
 func is_evasive() -> bool:
@@ -224,7 +235,9 @@ func _start_phrase() -> void:
 	for offset: float in offsets:
 		var red: bool = _rng.randf() < _foe.red_chance
 		var impact: float = clock + _foe.lead + offset
-		strikes.append(DuelStrike.new(_next_strike_id, impact, _foe.lead, red, damage))
+		var strike: DuelStrike = DuelStrike.new(_next_strike_id, impact, _foe.lead, red, damage)
+		strike.body = bodies.take_turn()
+		strikes.append(strike)
 		_next_strike_id += 1
 		last_impact = maxf(last_impact, impact)
 	_next_phrase_at = last_impact + gap
@@ -238,19 +251,33 @@ func _impact(strike: DuelStrike) -> void:
 		_emit(DuelEvent.new(DuelEvent.Type.DODGED, DuelEvent.Cause.NONE, strike.id))
 
 
+## The draw hits only the body targeted at the press; damage past its HP is wasted.
 func _land_draw() -> void:
 	_draw_damage_done = true
 	var damage: float = _draw_pot
-	var excess: float = damage - foe_hp
+	var hit: int = _draw_target
+	var excess: float = bodies.hit(hit, damage)
 	_draw_pot = 0.0
-	foe_hp -= damage
+	foe_hp = bodies.total()
 	var event: DuelEvent = DuelEvent.new(DuelEvent.Type.DRAW_DAMAGE)
 	event.amount = damage
+	event.body = hit
 	_emit(event)
 	if foe_hp <= 0.0:
-		foe_hp = 0.0
 		_foe_killed = true
 		_gold = _overkill_gold(excess)
+	elif not bodies.alive(hit):
+		_fell_body(hit)
+
+
+## One body of several fell: its pending strikes go (the survivor is already the target).
+func _fell_body(body: int) -> void:
+	for s: DuelStrike in strikes:
+		if s.body == body and not s.resolved:
+			_resolve(s)
+	var event: DuelEvent = DuelEvent.new(DuelEvent.Type.BODY_DEFEATED)
+	event.body = body
+	_emit(event)
 
 
 func _end_draw() -> void:
@@ -321,13 +348,16 @@ func _overkill_gold(excess: float) -> int:
 		base = Tuning.GOLD_BASE_ELITE
 	elif _foe.rank == FoeData.Rank.BOSS:
 		base = Tuning.GOLD_BASE_BOSS
-	var bonus: float = minf(Tuning.OVERKILL_MAX_BONUS, maxf(0.0, excess) / foe_max_hp)
+	var bonus: float = minf(Tuning.OVERKILL_MAX_BONUS, maxf(0.0, excess) / bodies.max_hp)
 	return int(floorf(base * (1.0 + bonus) + FLOAT_GUARD))
 
 
+## Resolving a strike also retargets to its body, except during a draw (locked at the press).
 func _resolve(strike: DuelStrike) -> void:
 	strike.resolved = true
 	strike.resolved_at = clock
+	if state != State.DRAWING:
+		bodies.note_resolved(strike.body, strike.id, clock)
 
 
 func _reset_streak() -> void:

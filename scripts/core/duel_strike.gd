@@ -13,6 +13,8 @@ var impact_checked: bool = false
 ## Duel clock when the strike was resolved (parried, dodged or landed).
 var resolved_at: float = 0.0
 var parried: bool = false
+## Which of the foe's bodies made the strike (Twin Kunoichi); 0 for a single foe.
+var body: int = 0
 
 
 func _init(strike_id: int, impact: float, travel: float, is_red: bool, dmg: float) -> void:

@@ -130,7 +130,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
   duels draw from foes whose act slot is at most the column. Seeded and tested.
 - [x] P2.8 Ashigaru Archer: red arrows at 25%.
 - [x] P2.9 Oni Brute: a bust costs 3 HP.
-- [ ] P2.10 Twin Kunoichi: two HP bars of 20,000; strikes alternate; a draw hits the twin that
+- [x] P2.10 Twin Kunoichi: two HP bars of 20,000; strikes alternate; a draw hits the twin that
   struck last.
 - [ ] P2.11 Akaoni Warlord:
   - phases at 2/3 and 1/3;

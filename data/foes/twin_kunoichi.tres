@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FoeData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/foe_data.gd" id="1_foe"]
+
+[resource]
+script = ExtResource("1_foe")
+display_name = "Twin Kunoichi"
+foe_index = 4
+rank = 1
+hp = 40000.0
+gap_min = 0.55
+gap_max = 0.9
+lead = 0.8
+phrases = Array[PackedFloat64Array]([PackedFloat64Array(0, 0.2), PackedFloat64Array(0, 0.2, 0.4), PackedFloat64Array(0, 0.16, 0.32, 0.62)])
+red_chance = 0.15
+strike_scale = 1.0
+bodies = 2

@@ -25,6 +25,8 @@ const PIP_RADIUS: float = 6.0
 const PIP_STEP: float = 18.0
 const BAR_WIDTH: float = 220.0
 const BAR_HEIGHT: float = 9.0
+## Gap between the twins' bars when the foe has two bodies.
+const BAR_GAP: float = 8.0
 const METER_X: float = 60.0
 const METER_Y: float = 318.0
 const METER_WIDTH: float = 520.0
@@ -108,6 +110,8 @@ func on_event(event: DuelEvent) -> void:
 		DuelEvent.Type.DRAW_DAMAGE:
 			var size: int = int(16.0 + 8.0 * log(event.amount + 1.0) / log(10.0))
 			_pop(NumberFormat.short(event.amount), DAMAGE_AT, GOLD, mini(size, 64))
+		DuelEvent.Type.BODY_DEFEATED:
+			_pop("ONE TWIN DOWN", BIG_POPUP_AT, TEXT, 20)
 		DuelEvent.Type.FOE_DEFEATED:
 			_gold = event.gold
 			_pop("%s DEFEATED" % _foe.display_name.to_upper(), BIG_POPUP_AT, GOLD, 24)
@@ -166,13 +170,18 @@ func _draw_foe_bar() -> void:
 	var right: float = size.x - MARGIN
 	var x: float = right - BAR_WIDTH
 	_text(_foe.display_name, Vector2(right, 22.0), TEXT, 15, HORIZONTAL_ALIGNMENT_RIGHT)
-	draw_rect(Rect2(x, 30.0, BAR_WIDTH, BAR_HEIGHT), BAR_BACK)
-	var fill: float = BAR_WIDTH * clampf(_model.foe_hp / _model.foe_max_hp, 0.0, 1.0)
-	var bar_color: Color = FOE_BAR
-	if _model.kill_reached():
-		bar_color = GOLD.lerp(TEXT, 0.5 + 0.5 * sin(_time * PULSE_SPEED))
-		draw_rect(Rect2(x - 2.0, 28.0, BAR_WIDTH + 4.0, BAR_HEIGHT + 4.0), GOLD, false, 2.0)
-	draw_rect(Rect2(x, 30.0, fill, BAR_HEIGHT), bar_color)
+	# One bar per body, left to right; only the targeted body's bar glows at the kill line.
+	var count: int = _model.bodies.hp.size()
+	var width: float = (BAR_WIDTH - BAR_GAP * (count - 1)) / count
+	for body: int in count:
+		var bx: float = x + body * (width + BAR_GAP)
+		draw_rect(Rect2(bx, 30.0, width, BAR_HEIGHT), BAR_BACK)
+		var share: float = _model.bodies.hp[body] / _model.bodies.max_hp
+		var bar_color: Color = FOE_BAR
+		if _model.kill_reached() and body == _model.bodies.target:
+			bar_color = GOLD.lerp(TEXT, 0.5 + 0.5 * sin(_time * PULSE_SPEED))
+			draw_rect(Rect2(bx - 2.0, 28.0, width + 4.0, BAR_HEIGHT + 4.0), GOLD, false, 2.0)
+		draw_rect(Rect2(bx, 30.0, width * clampf(share, 0.0, 1.0), BAR_HEIGHT), bar_color)
 	var hp_text: String = (
 		"%s / %s HP"
 		% [NumberFormat.short(_model.foe_hp, true), NumberFormat.short(_model.foe_max_hp, true)]
@@ -182,12 +191,14 @@ func _draw_foe_bar() -> void:
 
 func _draw_meter() -> void:
 	var damage: float = _model.draw_damage()
-	var top: float = maxf(maxf(_model.foe_hp * METER_HEADROOM_HP, damage * METER_HEADROOM_KI), 1.0)
+	# The kill line is the targeted body's HP (the whole foe unless it has twins).
+	var kill_hp: float = _model.target_hp()
+	var top: float = maxf(maxf(kill_hp * METER_HEADROOM_HP, damage * METER_HEADROOM_KI), 1.0)
 	draw_rect(Rect2(METER_X - 4.0, METER_Y - 4.0, METER_WIDTH + 8.0, 18.0), METER_BACK)
 	var fill: float = METER_WIDTH * minf(1.0, damage / top)
 	draw_rect(Rect2(METER_X, METER_Y, fill, METER_HEIGHT), GOLD)
-	if _model.foe_hp > 0.0:
-		var kill_x: float = METER_X + METER_WIDTH * minf(1.0, _model.foe_hp / top)
+	if kill_hp > 0.0:
+		var kill_x: float = METER_X + METER_WIDTH * minf(1.0, kill_hp / top)
 		draw_rect(Rect2(kill_x - 1.5, METER_Y - 8.0, 3.0, 26.0), GOLD)
 		_text("kill", Vector2(kill_x, METER_Y - 11.0), GOLD, 12, HORIZONTAL_ALIGNMENT_CENTER)
 	_text(
@@ -208,7 +219,7 @@ func _draw_prompt() -> void:
 		message = "KILL: [draw] or ride?"
 		color = GOLD
 	elif _model.ki > 0.0:
-		message = "%d%% of the kill" % int(100.0 * _model.draw_damage() / _model.foe_hp)
+		message = "%d%% of the kill" % int(100.0 * _model.draw_damage() / _model.target_hp())
 	elif _model.clock < HINT_SECONDS:
 		message = "Parry when the strike reaches the ring"
 	_text(message, Vector2(size.x / 2.0, METER_Y + 32.0), color, 14, HORIZONTAL_ALIGNMENT_CENTER)

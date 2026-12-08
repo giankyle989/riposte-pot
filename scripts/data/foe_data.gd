@@ -17,6 +17,8 @@ enum Rank { REGULAR, ELITE, BOSS }
 @export var phrases: Array[PackedFloat64Array] = []
 @export_range(0.0, 1.0) var red_chance: float = 0.0
 @export var strike_scale: float = 1.0
+## Twin Kunoichi: 2 bodies share hp evenly; strikes alternate and a draw hits one body.
+@export_range(1, 2) var bodies: int = 1
 ## HP a bust costs against this foe; the default equals Tuning.BUST_HP_LOSS. Oni Brute: 3.
 @export var bust_hp_loss: int = 2
 ## Twist (Masked Duelist): the pot is multiplied by this on a whiff. 1.0 means no twist.
