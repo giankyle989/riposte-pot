@@ -202,9 +202,10 @@ func _draw() -> void:
 		var color: Color = p["color"]
 		color.a = p["alpha"]
 		_text(p["text"], p["pos"], color, p["size"], HORIZONTAL_ALIGNMENT_CENTER)
+	# While paused the pause menu (P2.26) draws over the HUD.
 	if paused:
-		_draw_overlay("Paused", "Press pause (Esc / Start) to resume")
-	elif _model.state == DuelModel.State.WON:
+		return
+	if _model.state == DuelModel.State.WON:
 		_draw_overlay(
 			"%s defeated" % _foe.display_name, "+%d gold. Press parry to continue" % _gold
 		)

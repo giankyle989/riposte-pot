@@ -166,7 +166,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
 - [x] P2.25 `[view]` Settings menu:
   - volumes, window mode, shake and flash intensity;
   - reduce flashes, slow motion on or off, prompt style.
-- [ ] P2.26 `[view]` Full pause menu (Resume, Settings, Quit run); every menu works with keyboard
+- [x] P2.26 `[view]` Full pause menu (Resume, Settings, Quit run); every menu works with keyboard
   only and with gamepad only.
 
 **Art and audio**

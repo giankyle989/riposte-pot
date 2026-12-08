@@ -4,7 +4,6 @@ extends GutTest
 ## scratch Meta, never the real save.
 
 const SETTINGS_SCENE: PackedScene = preload("res://scenes/ui/settings.tscn")
-const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const META_SCRIPT: GDScript = preload("res://scripts/meta.gd")
 const DIR: String = "user://test_settings_screen"
 
@@ -115,21 +114,3 @@ func test_back_and_cancel_close_once() -> void:
 	screen.confirm()
 	screen.back()
 	assert_signal_emit_count(screen, "closed", 1)
-
-
-func test_the_map_opens_settings_and_returns() -> void:
-	var main: MainFlow = MAIN_SCENE.instantiate() as MainFlow
-	add_child_autofree(main)
-	main.start_run(1)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	(main.current_screen as MapScreen).settings_requested.emit()
-	await get_tree().process_frame
-	await get_tree().process_frame
-	assert_true(main.current_screen is SettingsScreen)
-	main.on_settings_closed()
-	await get_tree().process_frame
-	await get_tree().process_frame
-	assert_true(main.current_screen is MapScreen)
-	assert_eq(RunState.map_column, 0, "nothing on the map changed")
-	RunState.reset()

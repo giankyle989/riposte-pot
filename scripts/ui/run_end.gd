@@ -21,6 +21,7 @@ const ACTIONS: Array[StringName] = [&"parry", &"ui_accept"]
 
 var won: bool = false
 var slain_by: String = ""
+var abandoned: bool = false
 
 var _elapsed: float = 0.0
 var _released: bool = false
@@ -29,13 +30,17 @@ var _last_ticks: int = 0
 var _prompt: Label = null
 
 
-func setup(run_won: bool, foe_name: String) -> void:
+## abandoned: the player quit the run from the pause menu (P2.26).
+func setup(run_won: bool, foe_name: String, run_abandoned: bool = false) -> void:
 	won = run_won
 	slain_by = foe_name
+	abandoned = run_abandoned
 
 
 func title() -> String:
-	return "Act %d cleared" % RunState.act if won else "Defeated"
+	if won:
+		return "Act %d cleared" % RunState.act
+	return "Run abandoned" if abandoned else "Defeated"
 
 
 func subtitle() -> String:

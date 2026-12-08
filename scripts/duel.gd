@@ -7,7 +7,10 @@ extends Node2D
 ## Emitted once, when the player confirms the result overlay. hero_hp already includes the win
 ## heal; biggest_draw is the largest draw damage this duel, tallied for the end screen.
 signal finished(won: bool, hero_hp: int, gold: int, biggest_draw: float)
+## The player chose Quit run in the pause menu (P2.26).
+signal quit_run
 
+const PAUSE_SCENE: PackedScene = preload("res://scenes/ui/pause_menu.tscn")
 const HERO_X: float = 170.0
 const FOE_X: float = 470.0
 ## Twin Kunoichi: the twins stand this far apart, centred on FOE_X.
@@ -81,8 +84,8 @@ var _tutorial: TutorialPrompts
 var _gamepad: bool = false
 var _paused: bool = false
 var _pause_pending: bool = false
-## Heartbeat phase 0-1 while the kill line is reached, -1 when it is not.
-var _heart_phase: float = -1.0
+var _pause_menu: PauseMenu = null
+var _layer: CanvasLayer
 var _glow: GradientTexture2D = DuelFx.radial_texture(GLOW_INNER, Color(GLOW_INNER, 0.0), 0.0)
 
 
@@ -91,10 +94,10 @@ func _ready() -> void:
 	add_child(_fx)
 	_sound = DuelSound.new()
 	add_child(_sound)
-	var layer: CanvasLayer = CanvasLayer.new()
-	add_child(layer)
+	_layer = CanvasLayer.new()
+	add_child(_layer)
 	_hud = DuelHud.new()
-	layer.add_child(_hud)
+	_layer.add_child(_hud)
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 	_start_duel()
 
@@ -120,11 +123,9 @@ func _process(delta: float) -> void:
 		_input_ready = true
 		_draw_frame(delta)
 		return
-	if Input.is_action_just_pressed("pause"):
-		if _paused:
-			_paused = false
-		elif not _model.is_over():
-			_request_pause()
+	# While paused the pause menu has the input, including resume.
+	if Input.is_action_just_pressed("pause") and not _paused and not _model.is_over():
+		_request_pause()
 	if _model.is_over():
 		if Input.is_action_just_pressed("parry") and not _finished:
 			_finished = true
@@ -142,13 +143,14 @@ func _process(delta: float) -> void:
 		if _tutorial.first_kill(_model.state == DuelModel.State.FIGHTING and _model.kill_reached()):
 			_hud.kill_long = true
 		if _pause_pending and _model.state != DuelModel.State.DRAWING:
-			_paused = true
 			_pause_pending = false
+			_open_pause()
 	_draw_frame(delta)
 
 
 func _draw_frame(delta: float) -> void:
-	_update_heartbeat(delta)
+	var kill: bool = _model.state == DuelModel.State.FIGHTING and _model.kill_reached()
+	_feel.heartbeat(kill, _paused, delta)
 	_fx.tick(delta)
 	position = _fx.shake_offset()
 	_hud.paused = _paused
@@ -167,7 +169,6 @@ func _start_duel() -> void:
 	_fx.intensity = float(Meta.effects_intensity) / Meta.SETTING_MAX
 	_fx.reduce_flashes = Meta.reduce_flashes
 	_time.slow_motion_enabled = Meta.slow_motion
-	_heart_phase = -1.0
 	_paused = false
 	_pause_pending = false
 	_hud.show_duel(_model, foe)
@@ -203,31 +204,43 @@ func _red_incoming() -> bool:
 	return _model.strikes.any(func(s: DuelStrike) -> bool: return s.red and not s.resolved)
 
 
+## Pauses the duel and opens the pause menu (also on focus loss or a gamepad unplugged).
+func pause() -> void:
+	if not _model.is_over():
+		_request_pause()
+
+
+func is_paused() -> bool:
+	return _paused
+
+
+func pause_menu() -> PauseMenu:
+	return _pause_menu
+
+
 ## Pause waits for the draw cinematic to end.
 func _request_pause() -> void:
 	if _model.state == DuelModel.State.DRAWING:
 		_pause_pending = true
 	else:
-		_paused = true
+		_open_pause()
 
 
-## Heartbeat sound and dark gold vignette pulse while the kill line is reached.
-func _update_heartbeat(real_dt: float) -> void:
-	var kill: bool = _model.state == DuelModel.State.FIGHTING and _model.kill_reached()
-	if not kill or _paused:
-		if not kill:
-			_heart_phase = -1.0
-		_fx.vignette_alpha = 0.0 if not kill else _fx.vignette_alpha
+func _open_pause() -> void:
+	if _paused:
 		return
-	if _heart_phase < 0.0:
-		_heart_phase = 0.0
-		_sound.heartbeat()
-	else:
-		_heart_phase += real_dt / Tuning.HEARTBEAT_PERIOD
-		if _heart_phase >= 1.0:
-			_heart_phase -= 1.0
-			_sound.heartbeat()
-	_fx.vignette_alpha = DuelFx.vignette(_heart_phase, _fx.intensity, _fx.reduce_flashes)
+	_paused = true
+	_pause_menu = PAUSE_SCENE.instantiate() as PauseMenu
+	_pause_menu.resumed.connect(_on_resumed)
+	_pause_menu.quit_confirmed.connect(func() -> void: quit_run.emit())
+	_layer.add_child(_pause_menu)
+
+
+func _on_resumed() -> void:
+	_paused = false
+	if _pause_menu != null:
+		_pause_menu.queue_free()
+		_pause_menu = null
 
 
 func _on_joy_connection_changed(_device: int, connected: bool) -> void:

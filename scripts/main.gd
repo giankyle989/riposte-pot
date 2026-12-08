@@ -10,7 +10,7 @@ const RUN_END_SCENE: PackedScene = preload("res://scenes/ui/run_end.tscn")
 const SHRINE_SCENE: PackedScene = preload("res://scenes/ui/shrine.tscn")
 const MERCHANT_SCENE: PackedScene = preload("res://scenes/ui/merchant.tscn")
 const REST_SCENE: PackedScene = preload("res://scenes/ui/rest.tscn")
-const SETTINGS_SCENE: PackedScene = preload("res://scenes/ui/settings.tscn")
+const PAUSE_SCENE: PackedScene = preload("res://scenes/ui/pause_menu.tscn")
 const KATANA: BladeData = preload("res://data/blades/katana.tres")
 
 @export var act: ActMapData = preload("res://data/acts/act1.tres")
@@ -71,6 +71,7 @@ func _start_duel(foe: FoeData, omen_index: int = -1) -> void:
 	)
 	duel.setup(foe, RunState.hp, RunState.max_hp, RunState.duel_rng(), mods)
 	duel.finished.connect(on_duel_finished)
+	duel.quit_run.connect(on_quit_run)
 	_show(duel)
 
 
@@ -214,24 +215,27 @@ func _show_map(notice: String) -> void:
 		RunState.omens.items
 	)
 	map.stop_chosen.connect(on_stop_chosen)
-	map.settings_requested.connect(_show_settings)
+	map.pause_requested.connect(_show_pause)
 	_show(map)
 
 
-func _show_settings() -> void:
-	var settings: SettingsScreen = SETTINGS_SCENE.instantiate() as SettingsScreen
-	settings.closed.connect(on_settings_closed)
-	_show(settings)
+## The map's pause menu: Resume returns to the map as it was (RunState holds the position).
+func _show_pause() -> void:
+	var menu: PauseMenu = PAUSE_SCENE.instantiate() as PauseMenu
+	menu.opaque = true
+	menu.resumed.connect(_show_map.bind(""))
+	menu.quit_confirmed.connect(on_quit_run)
+	_show(menu)
 
 
-## Back to the map as it was: RunState holds the map position.
-func on_settings_closed() -> void:
-	_show_map("")
+## Quit run (pause menu, map or duel): the run ends as abandoned, its gold lost.
+func on_quit_run() -> void:
+	_show_run_end(false, true)
 
 
-func _show_run_end(won: bool) -> void:
+func _show_run_end(won: bool, abandoned: bool = false) -> void:
 	var run_end: RunEndScreen = RUN_END_SCENE.instantiate() as RunEndScreen
-	run_end.setup(won, _foe_name)
+	run_end.setup(won, "" if abandoned else _foe_name, abandoned)
 	run_end.restart.connect(on_restart)
 	_show(run_end)
 

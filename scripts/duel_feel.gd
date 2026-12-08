@@ -12,6 +12,8 @@ const SPARKS_BUST: int = 30
 var _time: DuelTime
 var _fx: DuelFx
 var _sound: DuelSound
+## Heartbeat phase 0-1 while the kill line is reached, -1 when it is not.
+var _heart_phase: float = -1.0
 
 
 func _init(time: DuelTime, fx: DuelFx, sound: DuelSound) -> void:
@@ -61,3 +63,23 @@ func play(event: DuelEvent, streak: int) -> void:
 			_fx.flash(SPARK_WHITE, Tuning.FLASH_DRAW)
 			_time.slow_motion(Tuning.DRAW_SLOWMO_DURATION)
 			_sound.slash()
+
+
+## Heartbeat sound and dark gold vignette pulse while the kill line is reached (real time).
+## Paused: the vignette holds and no beat plays.
+func heartbeat(kill: bool, paused: bool, real_dt: float) -> void:
+	if not kill:
+		_heart_phase = -1.0
+		_fx.vignette_alpha = 0.0
+		return
+	if paused:
+		return
+	if _heart_phase < 0.0:
+		_heart_phase = 0.0
+		_sound.heartbeat()
+	else:
+		_heart_phase += real_dt / Tuning.HEARTBEAT_PERIOD
+		if _heart_phase >= 1.0:
+			_heart_phase -= 1.0
+			_sound.heartbeat()
+	_fx.vignette_alpha = DuelFx.vignette(_heart_phase, _fx.intensity, _fx.reduce_flashes)
