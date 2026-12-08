@@ -134,14 +134,15 @@ func test_opener_fills_columns_before_any_other_foe_unlocks() -> void:
 				assert_eq(stop.foe, expected, "column %d" % c)
 
 
-func test_act1_later_fights_are_the_masked_duelist() -> void:
+func test_act1_later_fights_follow_the_slots() -> void:
 	var act: ActMapData = ACT1
 	for s: int in 50:
 		var map: ActMap = _map(s, act)
 		for c: int in range(1, map.columns.size()):
 			for stop: MapStop in map.columns[c]:
 				if stop.is_fight():
-					assert_eq(stop.foe.display_name, "Masked Duelist")
+					assert_ne(stop.foe.display_name, "Ronin")
+					assert_between(_slot(act, stop.foe), 1, c)
 
 
 func test_act1_pool_is_in_slot_order() -> void:

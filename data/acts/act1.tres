@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="ActMapData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="ActMapData" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/act_map_data.gd" id="1_act"]
 [ext_resource type="Resource" path="res://data/foes/ronin.tres" id="2_ronin"]
 [ext_resource type="Resource" path="res://data/foes/masked_duelist.tres" id="3_masked"]
+[ext_resource type="Resource" path="res://data/foes/ashigaru_archer.tres" id="4_archer"]
 
 [resource]
 script = ExtResource("1_act")
@@ -10,5 +11,5 @@ act = 1
 columns = 6
 lanes_min = 2
 lanes_max = 3
-duel_foes = Array[Resource]([ExtResource("2_ronin"), ExtResource("3_masked")])
+duel_foes = Array[Resource]([ExtResource("2_ronin"), ExtResource("3_masked"), ExtResource("4_archer")])
 elite_foes = Array[Resource]([])

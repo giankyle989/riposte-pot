@@ -161,4 +161,4 @@ func test_act1_pool_has_ronin_and_masked() -> void:
 	var names: Array[String] = []
 	for foe: FoeData in act.duel_foes:
 		names.append(foe.display_name)
-	assert_eq(names, ["Ronin", "Masked Duelist"] as Array[String])
+	assert_eq(names.slice(0, 2), ["Ronin", "Masked Duelist"] as Array[String])
