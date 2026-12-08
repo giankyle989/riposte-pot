@@ -4,6 +4,8 @@ extends Node2D
 ## Run: Godot --path . res://scenes/sprite_preview.tscn. It keeps its own clock: preview only.
 
 const SCALE: int = 2
+## Sets this tall or taller are already full size and draw at 1x.
+const FULL_SIZE: int = 60
 const FPS: float = 4.0
 const FLIP_SECONDS: float = 2.0
 const FIRST_GROUND_Y: float = 170.0
@@ -49,19 +51,20 @@ func _draw() -> void:
 		var sprite_set: SpriteSet = _sets[name]
 		draw_line(Vector2(0.0, ground_y), Vector2(view.x, ground_y), LINE)
 		var x: float = MARGIN
-		var step: float = sprite_set.frame_size().x * SCALE + GAP
+		var k: int = 1 if sprite_set.frame_size().y >= FULL_SIZE else SCALE
+		var step: float = sprite_set.frame_size().x * k + GAP
 		for state: StringName in sprite_set.states():
-			var ground: Vector2 = Vector2(x + sprite_set.anchor().x * SCALE, ground_y)
+			var ground: Vector2 = Vector2(x + sprite_set.anchor().x * k, ground_y)
 			var frame: int = SpriteClock.loop_frame(sprite_set.frame_count(state), FPS, _t)
 			var tex: ImageTexture = sprite_set.texture(state, frame)
 			if tex != null:
-				draw_texture_rect(tex, sprite_set.draw_rect(ground, SCALE, mirrored), false)
+				draw_texture_rect(tex, sprite_set.draw_rect(ground, k, mirrored), false)
 			var label: Vector2 = Vector2(x, ground_y + LABEL_DY)
 			draw_string(font, label, String(state), 0, -1.0, LABEL_SIZE, TEXT)
 			x += step
 		var title: Vector2 = Vector2(x, ground_y - LABEL_DY)
 		draw_string(font, title, String(name), 0, -1.0, LABEL_SIZE, TEXT)
-		ground_y += sprite_set.frame_size().y * SCALE + ROW_GAP
+		ground_y += sprite_set.frame_size().y * k + ROW_GAP
 	_draw_swatches(font)
 
 

@@ -12,7 +12,7 @@ The plan was to buy Mattz Art (xzany.itch.io) samurai and Oni packs and recolor 
 - Frames are baked into `ImageTexture`s once at load and drawn with nearest filtering. No image files are imported for characters.
 - Animation frames are chosen from the duel clock (ADR 0002), never from `AnimationPlayer` lengths. Wind-up frames are spread over the strike lead.
 - Variants are palette swaps of one grid set.
-- Conventions (P2.27): every frame of a set shares one canvas with an odd width; the feet pixel is the bottom row's centre column and sits on the ground line; art faces right and foes are drawn mirrored (a negative-width draw rect), so asymmetric details flip with them. Sprites draw only at integer scale.
+- Conventions (P2.27): every frame of a set shares one canvas with an odd width; the feet pixel is the bottom row's centre column and sits on the ground line; art faces right and foes are drawn mirrored (a negative-width draw rect), so asymmetric details flip with them. Sprites draw only at integer scale; characters are authored at 1x (owner asked for more detail, 2026-12-08), so a 96 px hero is a 96-row grid.
 - One shared act 1 palette keeps the color reservation: the tell red and grab purple appear only on tells.
 - Pack pages are reference for silhouette, size, pose and action lists. No pack pixels are copied, traced or recolored. No art is bought.
 

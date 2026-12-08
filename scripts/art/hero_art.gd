@@ -3,7 +3,7 @@ extends RefCounted
 ## Draws the hero sprite in the duel (P2.28): the pose follows core events and the duel clock
 ## (HeroPose); feet on the ground point, facing right, faded while evasive. Decides nothing.
 
-const SCALE: int = 2
+const SCALE: int = 1
 const EVASIVE_ALPHA: float = 0.7
 
 var _art: SpriteSet = SpriteSet.new(HeroSprite.STATES, Act1Palette.COLORS)

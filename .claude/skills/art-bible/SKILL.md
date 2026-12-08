@@ -23,7 +23,7 @@ PROJECT_CONTEXT is the single source of truth, so do not create a rival design d
 
 ## Fixed inputs (do not re-decide)
 
-2D side view, fixed duel stance (hero left, foe right), 640x360 viewport, nearest-neighbor filtering, GL Compatibility, Windows. Base style: original pixel sprites made in code (ADR 0007), about 32-48 px tall; Mattz Art packs are inspiration only, never copied, traced or recolored. Settings: act 1 dusk road (red sun, torii, sakura), act 2 haunted bamboo forest at night, act 3 burning castle. Needed animations: foes idle, wind-up, attack, hit, death; hero idle, parry, dodge, draw, hit. Animations follow timing data; they never set gameplay timing.
+2D side view, fixed duel stance (hero left, foe right), 640x360 viewport, nearest-neighbor filtering, GL Compatibility, Windows. Base style: original pixel sprites made in code (ADR 0007), about 64-112 px tall, drawn at 1x; Mattz Art packs are inspiration only, never copied, traced or recolored. Settings: act 1 dusk road (red sun, torii, sakura), act 2 haunted bamboo forest at night, act 3 burning castle. Needed animations: foes idle, wind-up, attack, hit, death; hero idle, parry, dodge, draw, hit. Animations follow timing data; they never set gameplay timing.
 
 ## How to draft every section
 

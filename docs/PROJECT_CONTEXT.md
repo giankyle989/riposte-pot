@@ -281,7 +281,7 @@ Demo = Phase 2 slice + 2 omens + polish. No new foes or charms.
 
 ## Art and audio
 
-- **Art (owner decision 2026-12-08, ADR 0007):** every sprite is our own, made in code. A sprite frame is a grid of characters, one per palette color, in a `.gd` data file; frames are baked into textures at load and drawn with nearest filtering. Characters are about 32-48 px tall. Every foe needs idle, wind-up, attack, hit and death animations; the hero needs idle, parry, dodge, draw and hit. Variants (the Twin Kunoichi) are palette swaps.
+- **Art (owner decision 2026-12-08, ADR 0007):** every sprite is our own, made in code. A sprite frame is a grid of characters, one per palette color, in a `.gd` data file; frames are baked into textures at load and drawn with nearest filtering. Characters are about 64-112 px tall, drawn at 1x so faces and blades have room for detail (the hero is 96 px). Every foe needs idle, wind-up, attack, hit and death animations; the hero needs idle, parry, dodge, draw and hit. Variants (the Twin Kunoichi) are palette swaps.
 - **Inspiration, not copies:** the Mattz Art (xzany.itch.io) samurai and Oni packs are reference for silhouette, size and pose only (`docs/reports/art-coverage-2026-12-08.md`). No pack pixels are copied, traced or recolored. No art is bought, so there is no art budget.
 - **Palette:** one shared act 1 palette keeps the color reservation: no foe, background or effect uses the tell red or the grab purple (the Oni Brute is not red-skinned).
 - **Animation timing:** wind-up frames are spread over the strike lead, never the reverse.
