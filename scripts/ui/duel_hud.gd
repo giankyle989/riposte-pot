@@ -101,8 +101,10 @@ func on_event(event: DuelEvent) -> void:
 				BUST_COLOR,
 				20
 			)
+			# The HP cost differs by foe (Oni Brute: 3), so it is always shown.
+			_pop("-%d HP" % event.hp_lost, BIG_POPUP_AT + Vector2(0.0, 24.0), BUST_COLOR, 14)
 		DuelEvent.Type.DRAW_CANCELLED:
-			_pop("draw broken", BIG_POPUP_AT + Vector2(0.0, 24.0), BUST_COLOR, 14)
+			_pop("draw broken", BIG_POPUP_AT + Vector2(0.0, 44.0), BUST_COLOR, 14)
 		DuelEvent.Type.DRAW_DAMAGE:
 			var size: int = int(16.0 + 8.0 * log(event.amount + 1.0) / log(10.0))
 			_pop(NumberFormat.short(event.amount), DAMAGE_AT, GOLD, mini(size, 64))

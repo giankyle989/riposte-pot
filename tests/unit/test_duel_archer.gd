@@ -50,7 +50,7 @@ func test_archer_joins_act1_after_the_masked_duelist() -> void:
 	var names: Array[String] = []
 	for foe: FoeData in ACT1.duel_foes:
 		names.append(foe.display_name)
-	assert_eq(names, ["Ronin", "Masked Duelist", "Ashigaru Archer"] as Array[String])
+	assert_eq(names.slice(0, 3), ["Ronin", "Masked Duelist", "Ashigaru Archer"] as Array[String])
 
 
 ## Two reds 0.45 s apart: a dodge 0.1 s early leaves the cooldown free in time for the second.

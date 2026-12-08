@@ -292,12 +292,13 @@ func _hit(cause: DuelEvent.Cause, strike_id: int) -> void:
 	if pot > 0.0:
 		event = DuelEvent.new(DuelEvent.Type.BUST, cause, strike_id)
 		event.amount = pot
-		hero_hp -= Tuning.BUST_HP_LOSS
+		event.hp_lost = _foe.bust_hp_loss
 		ki = 0.0
 	else:
 		event = DuelEvent.new(DuelEvent.Type.HIT, cause, strike_id)
 		event.amount = Tuning.HIT_HP_LOSS
-		hero_hp -= Tuning.HIT_HP_LOSS
+		event.hp_lost = Tuning.HIT_HP_LOSS
+	hero_hp -= event.hp_lost
 	_emit(event)
 	if state == State.DRAWING and not _draw_damage_done:
 		_cancel_draw()
