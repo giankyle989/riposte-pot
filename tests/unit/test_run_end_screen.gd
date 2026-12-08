@@ -82,10 +82,13 @@ func test_blade_and_charms() -> void:
 	assert_eq(_value(screen, "Blade"), KATANA.display_name)
 	assert_eq(_value(screen, "Charms"), "none")
 	var first: CharmData = CharmData.new()
+	first.id = &"koi_scale"
 	first.display_name = "Koi Scale"
 	var second: CharmData = CharmData.new()
+	second.id = &"iron_bell"
 	second.display_name = "Iron Bell"
-	RunState.charms.append_array([first, second])
+	RunState.charms.add(first)
+	RunState.charms.add(second)
 	assert_eq(_value(_screen(false, "Ronin"), "Charms"), "Koi Scale, Iron Bell")
 
 

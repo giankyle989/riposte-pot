@@ -142,7 +142,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
   - windows = (base + additive) x blade;
   - Ki multipliers;
   - gold multipliers on the final reward.
-- [ ] P2.13 `[core]` Charm slots (5); replace or skip a charm when full.
+- [x] P2.13 `[core]` Charm slots (5); replace or skip a charm when full.
 - [ ] P2.14-P2.16 12 charms, 4 per step, each with tests: the 8 in the starting set plus 4 more
   (the owner approves the list).
 - [ ] P2.17 `[core]` Omens: hold at most 2; 4 omens with tests.

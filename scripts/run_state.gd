@@ -11,7 +11,7 @@ var hp: int = 0
 var max_hp: int = 0
 var gold: int = 0
 var blade: BladeData = null
-var charms: Array[CharmData] = []
+var charms: CharmSlots = CharmSlots.new()
 var omens: Array[OmenData] = []
 var act: int = 1
 ## The current act's generated map, built at run start (and at each new act).
@@ -41,7 +41,7 @@ func reset() -> void:
 	hp = Tuning.HERO_START_HP
 	gold = 0
 	blade = null
-	charms.clear()
+	charms = CharmSlots.new()
 	omens.clear()
 	act = 1
 	act_map = null

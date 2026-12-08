@@ -53,7 +53,7 @@ func rows() -> Array[PackedStringArray]:
 		NumberFormat.short(RunState.biggest_draw) if RunState.biggest_draw > 0.0 else "none"
 	)
 	var names: PackedStringArray = []
-	for charm: CharmData in RunState.charms:
+	for charm: CharmData in RunState.charms.items:
 		names.append(charm.display_name)
 	var result: Array[PackedStringArray] = [
 		PackedStringArray(["Foes defeated", str(RunState.foes_defeated)]),

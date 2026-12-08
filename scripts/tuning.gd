@@ -9,6 +9,10 @@ const HERO_START_HP: int = 5
 const HERO_MAX_HP: int = 5
 const DUEL_WIN_HEAL: int = 1
 
+# --- Build ---
+## Charms held at once; a new charm when full replaces one or is skipped.
+const CHARM_SLOTS: int = 5
+
 # --- Strikes ---
 ## Strike damage = BASE * GROWTH ^ (foe's fixed slot, FoeData.foe_index) * foe strike scale.
 const STRIKE_BASE_DAMAGE: float = 10.0
