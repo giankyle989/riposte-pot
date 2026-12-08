@@ -41,6 +41,10 @@ func _advance_one() -> void:
 	if stop.is_fight():
 		_main.on_duel_finished(true, 5, 10, 10.0)
 		await _settle()
+		if _main.current_screen is ShrineScreen:
+			# An elite's charm reward.
+			_main.on_shrine_finished(null, -1)
+			await _settle()
 
 
 func test_main_starts_a_run_on_a_generated_map() -> void:

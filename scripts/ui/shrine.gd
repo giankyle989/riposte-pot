@@ -27,6 +27,8 @@ const CURSOR_GAP: float = 16.0
 
 ## The charms on offer, in draw order.
 var offer: Array[CharmData] = []
+## The heading over the offer ("Shrine: choose a charm", "Elite reward: choose a charm").
+var title: String = ""
 ## True while choosing which held charm the picked one replaces.
 var replacing: bool = false
 
@@ -39,9 +41,12 @@ var _input_ready: bool = false
 
 
 ## Call before add_child. `held` is read only, to show the slots and know when they are full.
-func setup(offered: Array[CharmData], held: CharmSlots) -> void:
+func setup(
+	offered: Array[CharmData], held: CharmSlots, screen_title: String = "Shrine: choose a charm"
+) -> void:
 	offer = offered.duplicate()
 	_held = held
+	title = screen_title
 
 
 func _ready() -> void:
@@ -135,10 +140,10 @@ func _draw() -> void:
 	var mid: float = size.x / 2.0
 	var count: String = "Charms %d / %d" % [_held.items.size(), Tuning.CHARM_SLOTS]
 	if replacing:
-		var title: String = "Slots full: %s replaces which?" % offer[_picked].display_name
-		_text(title, Vector2(mid, TITLE_Y), ACCENT, TITLE_SIZE)
+		var ask: String = "Slots full: %s replaces which?" % offer[_picked].display_name
+		_text(ask, Vector2(mid, TITLE_Y), ACCENT, TITLE_SIZE)
 	else:
-		_text("Shrine: choose a charm", Vector2(mid, TITLE_Y), ACCENT, TITLE_SIZE)
+		_text(title, Vector2(mid, TITLE_Y), ACCENT, TITLE_SIZE)
 	_text(count, Vector2(mid, SUBTITLE_Y), DIM_TEXT, BODY_SIZE)
 	var labels: PackedStringArray = rows()
 	for i: int in labels.size():

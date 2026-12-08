@@ -19,8 +19,11 @@ const KATANA: BladeData = preload("res://data/blades/katana.tres")
 var current_screen: Node = null
 ## The foe of the duel in progress, named on the run end screen if it wins.
 var _foe_name: String = ""
-## The shrine's offer, drawn once on entering the stop.
+## The charm offer (shrine or elite reward), drawn once; and the screen's title.
 var _offer: Array[CharmData] = []
+var _offer_title: String = ""
+## True while the stop being played is an elite stop: winning it earns the charm reward.
+var _elite_stop: bool = false
 
 
 func _ready() -> void:
@@ -37,14 +40,16 @@ func start_run(seed_value: int) -> void:
 ## omen_index: the held omen to arm for this stop's duel, or -1. It is armed only for a fight,
 ## so an omen is never spent outside a duel.
 func on_stop_chosen(lane: int, omen_index: int = -1) -> void:
+	_elite_stop = false
 	if RunState.map_column >= RunState.act_map.columns.size():
 		_start_duel(RunState.act_map.boss, omen_index)
 		return
 	var stop: MapStop = RunState.act_map.columns[RunState.map_column][lane]
 	RunState.map_lane = lane
 	RunState.map_path.append(lane)
+	_elite_stop = stop.type == MapStop.Type.ELITE
 	if stop.type == MapStop.Type.SHRINE:
-		_enter_shrine()
+		_offer_charms("shrine", "Shrine")
 		return
 	if stop.type == MapStop.Type.MERCHANT:
 		_enter_merchant()
@@ -68,22 +73,24 @@ func _start_duel(foe: FoeData, omen_index: int = -1) -> void:
 	_show(duel)
 
 
-## Draws the shrine's offer once, on entering the stop; an empty pool passes the stop.
-func _enter_shrine() -> void:
+## Draws a charm offer once (a shrine, or an elite's reward after the win) on its own seeded
+## stream, and shows it; an empty pool passes the stop with a notice.
+func _offer_charms(tag: String, label: String) -> void:
 	var pool: Array[CharmData] = pools.charms if pools != null else ([] as Array[CharmData])
 	_offer = OfferDraw.charms(
-		pool, RunState.charms, Tuning.CHARM_OFFER_SIZE, RunState.stop_rng("shrine")
+		pool, RunState.charms, Tuning.CHARM_OFFER_SIZE, RunState.stop_rng(tag)
 	)
+	_offer_title = "%s: choose a charm" % label
 	if _offer.is_empty():
 		_complete_stop()
-		_show_map("Shrine: nothing left to offer")
+		_show_map("%s: nothing left to offer" % label)
 		return
 	_show_shrine()
 
 
 func _show_shrine() -> void:
 	var shrine: ShrineScreen = SHRINE_SCENE.instantiate() as ShrineScreen
-	shrine.setup(_offer, RunState.charms)
+	shrine.setup(_offer, RunState.charms, _offer_title)
 	shrine.finished.connect(on_shrine_finished)
 	_show(shrine)
 
@@ -170,6 +177,11 @@ func on_duel_finished(won: bool, hero_hp: int, gold: int, biggest_draw: float) -
 		_show_run_end(false)
 		return
 	RunState.foes_defeated += 1
+	if _elite_stop:
+		# Elite gold is already paid (the duel's gold uses the foe's rank); then the reward.
+		_elite_stop = false
+		_offer_charms("elite", "Elite reward")
+		return
 	_complete_stop()
 	_show_map("")
 
