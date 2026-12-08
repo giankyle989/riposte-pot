@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CharmData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/charm_data.gd" id="1_charm"]
+
+[resource]
+script = ExtResource("1_charm")
+id = &"bust_keep"
+display_name = "Ember Jar"
+description = "A bust keeps 20% of the pot."
+price = 60
+bust_keep = 0.2

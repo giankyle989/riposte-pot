@@ -42,6 +42,7 @@ var _draw_damage_done: bool = false
 var _foe_killed: bool = false
 var _gold: int = 0
 var _draw_target: int = 0
+var _busts: int = 0
 
 
 ## mods: the build's modifiers; null means the base rules.
@@ -101,7 +102,7 @@ func _parry(
 	strike: DuelStrike, perfect: bool, at_line: bool, cause: DuelEvent.Cause = DuelEvent.Cause.NONE
 ) -> void:
 	strike.parried = true
-	ki = (ki + strike.damage) * _mods.parry_mult(perfect)
+	ki = (ki + strike.damage) * _mods.parry_mult(perfect, hero_hp)
 	if at_line:
 		ki *= _mods.ride_line_mult
 	streak += 1

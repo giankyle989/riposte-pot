@@ -145,7 +145,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
 - [x] P2.13 `[core]` Charm slots (5); replace or skip a charm when full.
 - [x] P2.14 12 charms, part 1: Perfect x2, Good window +30 ms, Overkill gold x2, Steady Hand.
 - [x] P2.15 12 charms, part 2: Dodge red x1.2, every 5th parry automatic, kill-line heal, Ride the Line.
-- [ ] P2.16 12 charms, part 3: Bust keeps 20%, first bust 1 HP, Blood Price, Last Stand.
+- [x] P2.16 12 charms, part 3: Bust keeps 20%, first bust 1 HP, Blood Price, Last Stand.
 - [ ] P2.17 `[core]` Omens: hold at most 2; 4 omens with tests.
 
 **Stops**

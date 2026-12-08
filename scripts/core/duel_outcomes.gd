@@ -24,11 +24,13 @@ static func hit(m: DuelModel, cause: DuelEvent.Cause, strike_id: int) -> void:
 	var drawing: bool = m.state == DuelModel.State.DRAWING and not m._draw_damage_done
 	var pot: float = m._draw_pot if drawing else m.ki
 	var event: DuelEvent
+	var kept: float = 0.0
 	if pot > 0.0:
 		event = DuelEvent.new(DuelEvent.Type.BUST, cause, strike_id)
-		event.amount = pot
-		event.hp_lost = m._foe.bust_hp_loss
-		m.ki = 0.0
+		kept = pot * m._mods.bust_keep
+		event.amount = pot - kept
+		event.hp_lost = m._mods.bust_hp(m._foe.bust_hp_loss, m._busts == 0)
+		m._busts += 1
 	else:
 		event = DuelEvent.new(DuelEvent.Type.HIT, cause, strike_id)
 		event.amount = Tuning.HIT_HP_LOSS
@@ -37,6 +39,7 @@ static func hit(m: DuelModel, cause: DuelEvent.Cause, strike_id: int) -> void:
 	m._emit(event)
 	if drawing:
 		_cancel_draw(m)
+	m.ki = kept
 	if m.hero_hp <= 0:
 		m.hero_hp = 0
 		m.state = DuelModel.State.LOST

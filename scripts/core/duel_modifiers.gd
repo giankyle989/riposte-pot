@@ -26,6 +26,11 @@ var auto_parry_every: int = 0
 var kill_heal_band: float = 0.0
 var kill_heal_hp: int = 0
 var ride_line_mult: float = 1.0
+## Bust charms (P2.16): see CharmData.
+var bust_keep: float = 0.0
+var first_bust_hp: int = 0
+var bust_hp_add: int = 0
+var last_stand_growth: float = 1.0
 
 
 ## The modifiers for a build. Pure: reads only its arguments. Window adds stack, gold
@@ -44,6 +49,15 @@ static func for_build(blade: BladeData, charms: Array[CharmData]) -> DuelModifie
 		mods.gold_mult *= charm.gold_mult
 		mods.red_dodge_mult *= charm.red_dodge_mult
 		mods.ride_line_mult *= charm.ride_line_mult
+		mods.draw_mult *= charm.draw_mult
+		mods.last_stand_growth *= charm.last_stand_growth
+		mods.bust_keep = maxf(mods.bust_keep, charm.bust_keep)
+		mods.bust_hp_add += charm.bust_hp_add
+		if charm.first_bust_hp > 0:
+			var first: int = mods.first_bust_hp
+			mods.first_bust_hp = (
+				charm.first_bust_hp if first == 0 else mini(first, charm.first_bust_hp)
+			)
 		mods.kill_heal_band = maxf(mods.kill_heal_band, charm.kill_heal_band)
 		mods.kill_heal_hp = maxi(mods.kill_heal_hp, charm.kill_heal_hp)
 		if charm.auto_parry_every > 0:
@@ -80,9 +94,19 @@ func kill_heal(damage: float, target_hp: float) -> int:
 	return 0
 
 
-func parry_mult(perfect: bool) -> float:
+## The parry multiplier: charm overrides, then the Cursed transform, then Last Stand at 1 HP.
+func parry_mult(perfect: bool, hero_hp: int = 0) -> float:
 	var mult: float = perfect_mult if perfect else good_mult
-	return 1.0 + (mult - 1.0) * ki_growth_mult
+	var growth: float = ki_growth_mult
+	if hero_hp == 1:
+		growth *= last_stand_growth
+	return 1.0 + (mult - 1.0) * growth
+
+
+## HP a bust costs: the first bust charm overrides the foe's cost once, then every add.
+func bust_hp(foe_cost: int, first: bool) -> int:
+	var cost: int = first_bust_hp if first and first_bust_hp > 0 else foe_cost
+	return cost + bust_hp_add
 
 
 ## Gold for a killing draw (PROJECT_CONTEXT "Overkill pays"): base gold by rank x (1 + the

@@ -75,10 +75,20 @@ func tick(delta: float) -> void:
 func on_event(event: DuelEvent) -> void:
 	match event.type:
 		DuelEvent.Type.PARRY_PERFECT:
-			_pop("PERFECT x%s" % _model.modifiers().parry_mult(true), POPUP_AT, GOLD, 22)
+			_pop(
+				"PERFECT x%s" % _model.modifiers().parry_mult(true, _model.hero_hp),
+				POPUP_AT,
+				GOLD,
+				22
+			)
 		DuelEvent.Type.PARRY_GOOD:
 			var auto: String = "AUTO " if event.cause == DuelEvent.Cause.AUTO else ""
-			_pop("%sgood x%s" % [auto, _model.modifiers().parry_mult(false)], POPUP_AT, TEXT, 17)
+			_pop(
+				"%sgood x%s" % [auto, _model.modifiers().parry_mult(false, _model.hero_hp)],
+				POPUP_AT,
+				TEXT,
+				17
+			)
 		DuelEvent.Type.WHIFF:
 			var miss: String = "EARLY" if event.cause == DuelEvent.Cause.EARLY else "WHIFF"
 			if event.amount > 0.0:

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CharmData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/charm_data.gd" id="1_charm"]
+
+[resource]
+script = ExtResource("1_charm")
+id = &"first_bust"
+display_name = "Paper Ward"
+description = "The first bust each duel costs only 1 HP."
+price = 50
+first_bust_hp = 1

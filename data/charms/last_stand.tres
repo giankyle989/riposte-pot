@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CharmData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/charm_data.gd" id="1_charm"]
+
+[resource]
+script = ExtResource("1_charm")
+id = &"last_stand"
+display_name = "Last Stand"
+description = "At exactly 1 HP, parries grow Ki x1.5 faster."
+price = 40
+last_stand_growth = 1.5

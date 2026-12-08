@@ -25,3 +25,12 @@ extends Resource
 @export var kill_heal_hp: int = 0
 ## Extra Ki multiplier on a parry made at the kill line (Ride the Line: 1.1).
 @export var ride_line_mult: float = 1.0
+## Share of the pot a bust keeps (Bust Keep: 0.2).
+@export var bust_keep: float = 0.0
+## HP the first bust of each duel costs instead of the foe's; 0 is off (First Bust: 1).
+@export var first_bust_hp: int = 0
+## Multiplies draw damage, and HP every bust costs on top (Blood Price: 1.5 and 1).
+@export var draw_mult: float = 1.0
+@export var bust_hp_add: int = 0
+## At exactly 1 HP, parry multipliers grow this much faster (Last Stand: 1.5).
+@export var last_stand_growth: float = 1.0

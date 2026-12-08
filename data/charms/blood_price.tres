@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CharmData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/charm_data.gd" id="1_charm"]
+
+[resource]
+script = ExtResource("1_charm")
+id = &"blood_price"
+display_name = "Blood Price"
+description = "Draws deal x1.5, but every bust costs 1 more HP."
+price = 50
+draw_mult = 1.5
+bust_hp_add = 1
