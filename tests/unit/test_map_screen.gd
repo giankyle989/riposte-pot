@@ -55,4 +55,4 @@ func test_confirm_emits_the_cursor_lane_once() -> void:
 	screen.confirm()
 	screen.confirm()
 	assert_signal_emit_count(screen, "stop_chosen", 1)
-	assert_signal_emitted_with_parameters(screen, "stop_chosen", [lane])
+	assert_signal_emitted_with_parameters(screen, "stop_chosen", [lane, -1])

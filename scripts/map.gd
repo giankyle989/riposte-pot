@@ -4,8 +4,10 @@ extends Control
 ## stops, and lets the player pick one with up/down and confirm (keyboard or gamepad).
 ## Placeholder shapes and letters until the icon art (P2.31). Decides nothing about the run:
 ## which lanes are reachable comes from ActMap.next_lanes.
+## Left/right picks a held omen to arm (P2.17.1); it is sent only with a fight stop.
 
-signal stop_chosen(lane: int)
+## omen_index is the held-omen slot to arm, or -1 (none, or the stop is not a fight).
+signal stop_chosen(lane: int, omen_index: int)
 
 const BACK: Color = Color("1d1530")
 const TEXT: Color = Color("f3eadb")
@@ -50,25 +52,39 @@ const HEADER_Y: float = 36.0
 const HINT_Y: float = 316.0
 const LEGEND_Y: float = 344.0
 const CURSOR_GAP: float = 8.0
+const OMEN_Y: float = 280.0
+const OMEN_DESC_Y: float = 297.0
+const OMEN_MARK_GAP: float = 6.0
 
 ## Lanes the player may pick now, top to bottom.
 var selectable: Array[int] = []
 ## One-line message, for example "Shrine: not open yet".
 var notice: String = ""
+## The held-omen slot picked to arm, or -1 for none. Always none when the map opens.
+var omen_choice: int = -1
 
 var _map: ActMap = null
 var _column: int = 0
 var _path: Array[int] = []
 var _cursor: int = 0
+var _omens: Array[OmenData] = []
 var _chosen: bool = false
 ## False on the first frame, so the press that opened this screen does not also choose a stop.
 var _input_ready: bool = false
 
 
 ## Call before add_child. `column` is the column to pick from; `last_lane` the lane visited in
-## the column before (-1 at the start); `path` the lanes visited so far.
-func setup(map: ActMap, column: int, last_lane: int, path: Array[int], message: String) -> void:
+## the column before (-1 at the start); `path` the lanes visited so far; `omens` the held omens.
+func setup(
+	map: ActMap,
+	column: int,
+	last_lane: int,
+	path: Array[int],
+	message: String,
+	omens: Array[OmenData] = []
+) -> void:
 	_map = map
+	_omens = omens.duplicate()
 	_column = column
 	_path = path.duplicate()
 	notice = message
@@ -99,12 +115,32 @@ func move_selection(step: int) -> void:
 	queue_redraw()
 
 
+## True when the stop under the cursor is a fight (duel, elite or boss), so an omen can be armed.
+func omen_usable() -> bool:
+	return at_boss() or _map.columns[_column][cursor_lane()].is_fight()
+
+
+## Steps the omen choice through none, slot 1, slot 2, ... and wraps; step -1 goes backwards.
+func cycle_omen(step: int) -> void:
+	if _omens.is_empty():
+		return
+	omen_choice = posmod(omen_choice + 1 + step, _omens.size() + 1) - 1
+	queue_redraw()
+
+
+## "none", or the chosen omen's name and slot ("Coin Slip (slot 1)"), so duplicates differ.
+func omen_label() -> String:
+	if omen_choice < 0:
+		return "none"
+	return "%s (slot %d)" % [_omens[omen_choice].display_name, omen_choice + 1]
+
+
 func confirm() -> void:
 	if _chosen:
 		return
 	_chosen = true
 	set_process(false)
-	stop_chosen.emit(cursor_lane())
+	stop_chosen.emit(cursor_lane(), omen_choice if omen_usable() else -1)
 
 
 func _process(_delta: float) -> void:
@@ -115,6 +151,10 @@ func _process(_delta: float) -> void:
 		move_selection(-1)
 	elif Input.is_action_just_pressed("ui_down"):
 		move_selection(1)
+	elif Input.is_action_just_pressed("ui_left"):
+		cycle_omen(-1)
+	elif Input.is_action_just_pressed("ui_right"):
+		cycle_omen(1)
 	elif Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("parry"):
 		confirm()
 
@@ -135,12 +175,37 @@ func _draw() -> void:
 		"Act 1    HP %d / %d    Gold %d" % [RunState.hp, RunState.max_hp, RunState.gold]
 	)
 	_text(header, Vector2(size.x / 2.0, HEADER_Y), TEXT, TITLE_SIZE)
-	var hint: String = notice
-	if hint == "" and _column == 0:
-		hint = "Up / Down to choose, Accept to go"
-	_text(hint, Vector2(size.x / 2.0, HINT_Y), TEXT, BODY_SIZE)
+	_draw_omen_line()
+	_text(_hint(), Vector2(size.x / 2.0, HINT_Y), TEXT, BODY_SIZE)
 	var legend: String = "D duel   E elite   S shrine   M merchant   R rest   B boss"
 	_text(legend, Vector2(size.x / 2.0, LEGEND_Y), DIM_TEXT, BODY_SIZE)
+
+
+func _hint() -> String:
+	if notice != "":
+		return notice
+	if omen_choice >= 0 and omen_usable():
+		return "Accept: fight with %s" % _omens[omen_choice].display_name
+	var parts: Array[String] = []
+	if _column == 0:
+		parts.append("Up / Down to choose, Accept to go")
+	if not _omens.is_empty():
+		parts.append("Left / Right: omen")
+	return "    ".join(parts)
+
+
+## The omen picker: hidden with no omens held, dimmed (not faded) over a non-fight stop.
+func _draw_omen_line() -> void:
+	if _omens.is_empty():
+		return
+	var mid: float = size.x / 2.0
+	if not omen_usable():
+		_text("Omen: only before a duel", Vector2(mid, OMEN_Y), DIM_TEXT, BODY_SIZE)
+		return
+	_text("Omen: < %s >" % omen_label(), Vector2(mid, OMEN_Y), TEXT, BODY_SIZE)
+	if omen_choice >= 0:
+		var description: String = _omens[omen_choice].description
+		_text(description, Vector2(mid, OMEN_DESC_Y), DIM_TEXT, BODY_SIZE)
 
 
 func _column_x(column: int) -> float:
@@ -204,6 +269,7 @@ func _draw_stop(stop: MapStop) -> void:
 			var at: Vector2 = pos - Vector2(ICON_RADIUS + RING_PAD + CURSOR_GAP, -LETTER_SIZE / 3.0)
 			_text(">", at, CURSOR, TITLE_SIZE)
 			draw_arc(pos, ICON_RADIUS + RING_PAD * 2.0, 0.0, TAU, 24, CURSOR, RING_WIDTH)
+			_draw_omen_mark(pos, ICON_RADIUS)
 
 
 func _draw_boss() -> void:
@@ -215,6 +281,14 @@ func _draw_boss() -> void:
 		draw_arc(pos, BOSS_RADIUS + RING_PAD * 2.0, 0.0, TAU, 32, CURSOR, RING_WIDTH)
 		var at: Vector2 = pos - Vector2(BOSS_RADIUS + RING_PAD + CURSOR_GAP, -LETTER_SIZE / 3.0)
 		_text(">", at, CURSOR, TITLE_SIZE)
+		_draw_omen_mark(pos, BOSS_RADIUS)
+
+
+## A star above the cursor's stop while an omen will be armed there.
+func _draw_omen_mark(pos: Vector2, radius: float) -> void:
+	if omen_choice >= 0 and omen_usable():
+		var at: Vector2 = pos - Vector2(0.0, radius + RING_PAD * 2.0 + OMEN_MARK_GAP)
+		_text("*", at, CURSOR, TITLE_SIZE)
 
 
 func _draw_diamond(pos: Vector2, r: float, color: Color) -> void:

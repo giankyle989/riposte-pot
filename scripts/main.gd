@@ -33,9 +33,11 @@ func start_run(seed_value: int) -> void:
 	_show_map("")
 
 
-func on_stop_chosen(lane: int) -> void:
+## omen_index: the held omen to arm for this stop's duel, or -1. It is armed only for a fight,
+## so an omen is never spent outside a duel.
+func on_stop_chosen(lane: int, omen_index: int = -1) -> void:
 	if RunState.map_column >= RunState.act_map.columns.size():
-		_start_duel(RunState.act_map.boss)
+		_start_duel(RunState.act_map.boss, omen_index)
 		return
 	var stop: MapStop = RunState.act_map.columns[RunState.map_column][lane]
 	RunState.map_lane = lane
@@ -45,10 +47,12 @@ func on_stop_chosen(lane: int) -> void:
 		_complete_stop()
 		_show_map("%s: not open yet" % STOP_NAMES[stop.type])
 		return
-	_start_duel(stop.foe if stop.foe != null else act.duel_foes[0])
+	_start_duel(stop.foe if stop.foe != null else act.duel_foes[0], omen_index)
 
 
-func _start_duel(foe: FoeData) -> void:
+func _start_duel(foe: FoeData, omen_index: int = -1) -> void:
+	if omen_index >= 0:
+		RunState.arm_omen(omen_index)
 	_foe_name = foe.display_name
 	var duel: DuelView = DUEL_SCENE.instantiate() as DuelView
 	var mods: DuelModifiers = DuelModifiers.for_build(
@@ -90,7 +94,14 @@ func _show_map(notice: String) -> void:
 		_show_run_end(true)
 		return
 	var map: MapScreen = MAP_SCENE.instantiate() as MapScreen
-	map.setup(RunState.act_map, RunState.map_column, RunState.map_lane, RunState.map_path, notice)
+	map.setup(
+		RunState.act_map,
+		RunState.map_column,
+		RunState.map_lane,
+		RunState.map_path,
+		notice,
+		RunState.omens.items
+	)
 	map.stop_chosen.connect(on_stop_chosen)
 	_show(map)
 
