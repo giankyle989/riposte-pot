@@ -38,7 +38,6 @@ const SKY: Color = Color("2a1b47")
 ## needs at least 3:1 contrast against what it flies over.
 const HORIZON: Color = Color("3f3560")
 const GROUND: Color = Color("24152a")
-const HERO_COLOR: Color = Color("3d5a80")
 const FOE_COLOR: Color = Color("a0522d")
 const TELL_WHITE: Color = Color("ffffff")
 const TELL_RED: Color = Act1Palette.TELL_RED
@@ -79,6 +78,7 @@ var _time: DuelTime
 var _fx: DuelFx
 var _sound: DuelSound
 var _feel: DuelFeel
+var _hero: HeroArt = HeroArt.new()
 ## One-time tutorial prompts (P2.24); marks Meta.tutorial_seen, saved when the duel ends.
 var _tutorial: TutorialPrompts
 var _gamepad: bool = false
@@ -137,6 +137,7 @@ func _process(delta: float) -> void:
 		_model.advance(_time.step(delta))
 		for event: DuelEvent in _model.take_events():
 			_tally(event)
+			_hero.on_event(event.type, _model.clock)
 			_hud.on_event(event)
 			_hud.show_prompt(_tutorial.on_event(event, _model.kill_reached(), _red_incoming()))
 			_feel.play(event, _model.streak)
@@ -163,6 +164,7 @@ func _start_duel() -> void:
 		_rng = RandomNumberGenerator.new()
 		_rng.randomize()
 	_model = DuelModel.new(foe, _rng, start_hp, start_max_hp, _mods)
+	_hero = HeroArt.new()
 	_time = DuelTime.new()
 	_feel = DuelFeel.new(_time, _fx, _sound)
 	# Comfort settings (P2.25), read once per duel.
@@ -303,14 +305,11 @@ func _foe_x(body: int) -> float:
 
 
 func _draw_hero() -> void:
-	var x: float = HERO_X
-	var color: Color = HERO_COLOR
 	if _model.state == DuelModel.State.DRAWING:
-		x = _dash_x(_model.draw_elapsed())
-	elif _model.is_evasive():
-		x -= DODGE_OFFSET
-		color.a = 0.45
-	_draw_fighter(x, color)
+		_hero.draw(self, _model, Vector2(_dash_x(_model.draw_elapsed()), GROUND_Y))
+	else:
+		var dodge: float = DODGE_OFFSET if _model.is_evasive() else 0.0
+		_hero.draw(self, _model, Vector2(HERO_X - dodge, GROUND_Y))
 	var cooldown: float = _model.dodge_cooldown_left()
 	if cooldown > 0.0 and _model.state == DuelModel.State.FIGHTING:
 		var width: float = 40.0 * cooldown / Tuning.DODGE_COOLDOWN
@@ -382,7 +381,7 @@ func _draw_cinematic(view: Vector2) -> void:
 		var slash: Color = SLASH_COLOR
 		slash.a = dark
 		draw_line(from, from.lerp(to, grow), slash, 3.0)
-	_draw_fighter(_dash_x(elapsed), HERO_COLOR)
+	_hero.draw(self, _model, Vector2(_dash_x(elapsed), GROUND_Y))
 
 
 func _draw_mark(pos: Vector2, text: String, color: Color, size: int) -> void:

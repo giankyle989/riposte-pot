@@ -6,5 +6,6 @@ extends RefCounted
 
 static func all() -> Dictionary:
 	return {
+		&"hero": SpriteSet.new(HeroSprite.STATES, Act1Palette.COLORS),
 		&"straw_post": SpriteSet.new(StrawPostSprite.STATES, Act1Palette.COLORS),
 	}

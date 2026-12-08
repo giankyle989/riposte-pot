@@ -1,11 +1,13 @@
 extends Node2D
-## Sprite preview (P2.27): draws every library set at integer scale, each state side by side,
-## facing right and mirrored, over a ground line, plus the act 1 palette swatches.
+## Sprite preview (P2.27): one row per library set at integer scale, each state side by side
+## on a ground line, facing right then mirrored every few seconds, plus the palette swatches.
 ## Run: Godot --path . res://scenes/sprite_preview.tscn. It keeps its own clock: preview only.
 
-const SCALE: int = 3
+const SCALE: int = 2
 const FPS: float = 4.0
-const GROUND_Y: float = 250.0
+const FLIP_SECONDS: float = 2.0
+const FIRST_GROUND_Y: float = 170.0
+const ROW_GAP: float = 30.0
 const MARGIN: float = 24.0
 const GAP: float = 12.0
 const SWATCH: float = 14.0
@@ -40,26 +42,26 @@ func _unhandled_input(event: InputEvent) -> void:
 func _draw() -> void:
 	var view: Vector2 = get_viewport_rect().size
 	draw_rect(Rect2(Vector2.ZERO, view), BACK)
-	draw_line(Vector2(0.0, GROUND_Y), Vector2(view.x, GROUND_Y), LINE)
 	var font: Font = ThemeDB.fallback_font
-	var x: float = MARGIN
+	var mirrored: bool = int(_t / FLIP_SECONDS) % 2 == 1
+	var ground_y: float = FIRST_GROUND_Y
 	for name: StringName in _sets:
 		var sprite_set: SpriteSet = _sets[name]
-		var start: float = x
+		draw_line(Vector2(0.0, ground_y), Vector2(view.x, ground_y), LINE)
+		var x: float = MARGIN
 		var step: float = sprite_set.frame_size().x * SCALE + GAP
 		for state: StringName in sprite_set.states():
-			for mirrored: bool in [false, true]:
-				var ground: Vector2 = Vector2(x + sprite_set.anchor().x * SCALE, GROUND_Y)
-				var frame: int = SpriteClock.loop_frame(sprite_set.frame_count(state), FPS, _t)
-				var tex: ImageTexture = sprite_set.texture(state, frame)
-				if tex != null:
-					draw_texture_rect(tex, sprite_set.draw_rect(ground, SCALE, mirrored), false)
-				x += step
-			var label: Vector2 = Vector2(x - 2.0 * step, GROUND_Y + LABEL_DY)
+			var ground: Vector2 = Vector2(x + sprite_set.anchor().x * SCALE, ground_y)
+			var frame: int = SpriteClock.loop_frame(sprite_set.frame_count(state), FPS, _t)
+			var tex: ImageTexture = sprite_set.texture(state, frame)
+			if tex != null:
+				draw_texture_rect(tex, sprite_set.draw_rect(ground, SCALE, mirrored), false)
+			var label: Vector2 = Vector2(x, ground_y + LABEL_DY)
 			draw_string(font, label, String(state), 0, -1.0, LABEL_SIZE, TEXT)
-		draw_string(
-			font, Vector2(start, GROUND_Y + 2.0 * LABEL_DY), String(name), 0, -1.0, LABEL_SIZE, TEXT
-		)
+			x += step
+		var title: Vector2 = Vector2(x, ground_y - LABEL_DY)
+		draw_string(font, title, String(name), 0, -1.0, LABEL_SIZE, TEXT)
+		ground_y += sprite_set.frame_size().y * SCALE + ROW_GAP
 	_draw_swatches(font)
 
 
