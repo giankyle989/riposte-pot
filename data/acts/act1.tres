@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ActMapData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="ActMapData" load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/act_map_data.gd" id="1_act"]
 [ext_resource type="Resource" path="res://data/foes/ronin.tres" id="2_ronin"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/foes/ashigaru_archer.tres" id="4_archer"]
 [ext_resource type="Resource" path="res://data/foes/oni_brute.tres" id="5_oni"]
 [ext_resource type="Resource" path="res://data/foes/twin_kunoichi.tres" id="6_twins"]
+[ext_resource type="Resource" path="res://data/foes/akaoni_warlord.tres" id="7_akaoni"]
 
 [resource]
 script = ExtResource("1_act")
@@ -15,3 +16,4 @@ lanes_min = 2
 lanes_max = 3
 duel_foes = Array[Resource]([ExtResource("2_ronin"), ExtResource("3_masked"), ExtResource("4_archer"), ExtResource("5_oni")])
 elite_foes = Array[Resource]([ExtResource("6_twins")])
+boss = ExtResource("7_akaoni")

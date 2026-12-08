@@ -19,6 +19,8 @@ var foe_hp: float = 0.0
 var foe_max_hp: float = 0.0
 ## HP per body and the draw target (Twin Kunoichi has 2 bodies).
 var bodies: FoeBodies
+## Boss phase, 0 first (FoeData.phase_count; Akaoni Warlord has 3).
+var phase: int = 0
 var hero_hp: int = 0
 var hero_max_hp: int = 0
 var strikes: Array[DuelStrike] = []
@@ -150,6 +152,11 @@ func draw_damage() -> float:
 ## The kill line: the draw would fell the targeted body.
 func kill_reached() -> bool:
 	return ki > 0.0 and draw_damage() >= target_hp()
+
+
+## HP at or below which phase k (1-based past the first) begins.
+func phase_threshold(k: int) -> float:
+	return foe_max_hp * (_foe.phase_count - k) / _foe.phase_count
 
 
 func target_hp() -> float:
@@ -289,8 +296,26 @@ func _end_draw() -> void:
 		won.gold = _gold
 		_emit(won)
 		return
+	_change_phases()
 	state = State.FIGHTING
 	_next_phrase_at = maxf(_next_phrase_at, clock + Tuning.DRAW_NEXT_PHRASE_DELAY)
+
+
+## Every threshold the surviving foe's HP is now at or below moves it on a phase and heals it.
+## Thresholds are counted from HP after the draw, before any heal, and never re-arm.
+func _change_phases() -> void:
+	var reached: int = phase
+	while reached + 1 < _foe.phase_count and foe_hp <= phase_threshold(reached + 1):
+		reached += 1
+	while phase < reached:
+		phase += 1
+		var change: DuelEvent = DuelEvent.new(DuelEvent.Type.PHASE_CHANGE)
+		change.phase = phase
+		_emit(change)
+		var heal: DuelEvent = DuelEvent.new(DuelEvent.Type.HEAL)
+		heal.amount = bodies.heal(bodies.target, foe_max_hp * _foe.phase_heal)
+		foe_hp = bodies.total()
+		_emit(heal)
 
 
 # --- Outcomes ---

@@ -34,6 +34,9 @@ func start_run(seed_value: int) -> void:
 
 
 func on_stop_chosen(lane: int) -> void:
+	if RunState.map_column >= RunState.act_map.columns.size():
+		_start_duel(RunState.act_map.boss)
+		return
 	var stop: MapStop = RunState.act_map.columns[RunState.map_column][lane]
 	RunState.map_lane = lane
 	RunState.map_path.append(lane)
@@ -42,7 +45,10 @@ func on_stop_chosen(lane: int) -> void:
 		_complete_stop()
 		_show_map("%s: not open yet" % STOP_NAMES[stop.type])
 		return
-	var foe: FoeData = stop.foe if stop.foe != null else act.duel_foes[0]
+	_start_duel(stop.foe if stop.foe != null else act.duel_foes[0])
+
+
+func _start_duel(foe: FoeData) -> void:
 	_foe_name = foe.display_name
 	var duel: DuelView = DUEL_SCENE.instantiate() as DuelView
 	duel.setup(foe, RunState.hp, RunState.max_hp, RunState.duel_rng())
@@ -72,9 +78,12 @@ func _complete_stop() -> void:
 	RunState.map_column += 1
 
 
-## Placeholder until the boss (P2.11): clearing the last column ends the act, and the run.
+## After the last column comes the boss stop; beating it (or an act with no boss yet) ends the
+## act, which for now ends the run.
 func _show_map(notice: String) -> void:
-	if RunState.map_column >= RunState.act_map.columns.size():
+	var columns: int = RunState.act_map.columns.size()
+	var at_boss: bool = RunState.map_column == columns and RunState.act_map.boss != null
+	if RunState.map_column >= columns and not at_boss:
 		_show_run_end(true)
 		return
 	var map: MapScreen = MAP_SCENE.instantiate() as MapScreen

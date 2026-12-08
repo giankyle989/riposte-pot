@@ -44,7 +44,10 @@ func subtitle() -> String:
 
 ## Label and value pairs, in display order.
 func rows() -> Array[PackedStringArray]:
-	var columns: int = RunState.act_map.columns.size() if RunState.act_map != null else 0
+	var columns: int = 0
+	if RunState.act_map != null:
+		# The boss, once the act has one, is the stop after the last column.
+		columns = RunState.act_map.columns.size() + (1 if RunState.act_map.boss != null else 0)
 	var reached: int = mini(RunState.map_column + 1, columns)
 	var draw: String = (
 		NumberFormat.short(RunState.biggest_draw) if RunState.biggest_draw > 0.0 else "none"

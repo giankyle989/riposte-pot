@@ -110,6 +110,11 @@ func on_event(event: DuelEvent) -> void:
 		DuelEvent.Type.DRAW_DAMAGE:
 			var size: int = int(16.0 + 8.0 * log(event.amount + 1.0) / log(10.0))
 			_pop(NumberFormat.short(event.amount), DAMAGE_AT, GOLD, mini(size, 64))
+		DuelEvent.Type.PHASE_CHANGE:
+			_pop("PHASE %d" % (event.phase + 1), BIG_POPUP_AT, TEXT, 22)
+		DuelEvent.Type.HEAL:
+			var heal_at: Vector2 = DAMAGE_AT + Vector2(0.0, 24.0)
+			_pop("+%s HP" % NumberFormat.short(event.amount), heal_at, DODGE_COLOR, 18)
 		DuelEvent.Type.BODY_DEFEATED:
 			_pop("ONE TWIN DOWN", BIG_POPUP_AT, TEXT, 20)
 		DuelEvent.Type.FOE_DEFEATED:
@@ -182,6 +187,10 @@ func _draw_foe_bar() -> void:
 			bar_color = GOLD.lerp(TEXT, 0.5 + 0.5 * sin(_time * PULSE_SPEED))
 			draw_rect(Rect2(bx - 2.0, 28.0, width + 4.0, BAR_HEIGHT + 4.0), GOLD, false, 2.0)
 		draw_rect(Rect2(bx, 30.0, width * clampf(share, 0.0, 1.0), BAR_HEIGHT), bar_color)
+	# Boss phase thresholds: a tick where each phase change (and its heal) begins.
+	for k: int in range(1, _foe.phase_count):
+		var tick_x: float = x + BAR_WIDTH * _model.phase_threshold(k) / _model.foe_max_hp
+		draw_rect(Rect2(tick_x - 1.0, 27.0, 2.0, BAR_HEIGHT + 6.0), TEXT)
 	var hp_text: String = (
 		"%s / %s HP"
 		% [NumberFormat.short(_model.foe_hp, true), NumberFormat.short(_model.foe_max_hp, true)]

@@ -52,6 +52,13 @@ func note_resolved(body: int, strike_id: int, at: float) -> void:
 		_target_strike_id = strike_id
 
 
+## Heals one body up to max_hp and returns the HP actually restored.
+func heal(body: int, amount: float) -> float:
+	var restored: float = minf(amount, max_hp - hp[body])
+	hp[body] += restored
+	return restored
+
+
 ## Deals damage to one body and returns the excess past its HP (negative if it survives).
 ## Damage past a body's HP is wasted; when it falls, a living body becomes the target.
 func hit(body: int, damage: float) -> float:

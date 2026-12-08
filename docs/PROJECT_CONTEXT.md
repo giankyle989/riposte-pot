@@ -176,7 +176,7 @@ Each foe is a timing profile plus one twist on the pot decision. Stage values fr
 | Shogun of Ash | 3 | Boss | scales | | | | | | Final boss; each phase recombines the five tells faster (no new tells); phase changes heal |
 
 - **Ronin teaches by play.** One-time prompts, each with the current device's button glyph: "Parry when the flash hits the ring" (first strike), "Ki banked. Draw to cash out" (first parry), "Hit while holding Ki = BUST" (first bust), and the kill prompt (first time the kill line is reached). Dodge is taught on the first red strike (Masked Duelist). Seen prompts are stored in `Meta`.
-- **Akaoni Warlord phases:** phases change at 2/3 and 1/3 of max HP. Draw damage carries through thresholds. Each heal (30% of max HP) applies after the draw resolves, and only if the boss survives. The kill line shows current HP and ignores pending heals.
+- **Akaoni Warlord phases:** phases change at 2/3 and 1/3 of max HP. Draw damage carries through thresholds. Each threshold fires once (at or below it) and never re-arms. Each heal (30% of max HP, capped at max) applies after the draw resolves, and only if the boss survives; one draw crossing both thresholds heals twice (owner decision, 2026-12-08). Phases change nothing else. The kill line shows current HP and ignores pending heals.
 - Act 2 and 3 foes use the same stage format; their numbers are tuned in Phase 4 using the act 1 values as the base (HP roughly x10 per regular foe step).
 - Foe HP within a run also scales by act: act 2 x50, act 3 x2,500 relative to act 1 values.
 - **Champion mode** (after a win): Champion k has HP = 600,000 x 12^k, lead = max(0.5, 0.72 - 0.04 x k), and the boss phrase set.

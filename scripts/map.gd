@@ -85,6 +85,11 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+## True when the only stop left is the act's boss.
+func at_boss() -> bool:
+	return _column >= _map.columns.size()
+
+
 func cursor_lane() -> int:
 	return selectable[_cursor]
 
@@ -203,8 +208,13 @@ func _draw_stop(stop: MapStop) -> void:
 
 func _draw_boss() -> void:
 	var pos: Vector2 = _boss_pos()
-	draw_circle(pos, BOSS_RADIUS, Color(BOSS_COLOR, DIM_ALPHA))
+	draw_circle(pos, BOSS_RADIUS, BOSS_COLOR if at_boss() else Color(BOSS_COLOR, DIM_ALPHA))
 	_text("B", pos + Vector2(0.0, LETTER_SIZE / 3.0), TEXT, LETTER_SIZE)
+	if at_boss():
+		draw_arc(pos, BOSS_RADIUS + RING_PAD, 0.0, TAU, 32, CURSOR, RING_WIDTH)
+		draw_arc(pos, BOSS_RADIUS + RING_PAD * 2.0, 0.0, TAU, 32, CURSOR, RING_WIDTH)
+		var at: Vector2 = pos - Vector2(BOSS_RADIUS + RING_PAD + CURSOR_GAP, -LETTER_SIZE / 3.0)
+		_text(">", at, CURSOR, TITLE_SIZE)
 
 
 func _draw_diamond(pos: Vector2, r: float, color: Color) -> void:

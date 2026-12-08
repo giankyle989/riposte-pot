@@ -128,13 +128,69 @@ func test_lost_duel_ends_the_run() -> void:
 	assert_eq(RunState.duels_fought, 1)
 
 
-func test_clearing_every_column_wins_the_run() -> void:
-	var columns: int = _main.act.columns
-	for i: int in columns:
+func _clear_columns() -> void:
+	for i: int in _main.act.columns:
 		await _advance_one()
+
+
+func test_clearing_every_column_leads_to_the_boss() -> void:
+	await _clear_columns()
+	assert_true(_main.current_screen is MapScreen)
+	var map: MapScreen = _main.current_screen as MapScreen
+	assert_eq(map.selectable, [0] as Array[int], "the boss is the only stop")
+	assert_true(map.at_boss())
+	assert_eq(RunState.map_path.size(), _main.act.columns)
+
+
+func test_the_boss_stop_opens_the_boss_duel() -> void:
+	await _clear_columns()
+	_main.on_stop_chosen(0)
+	await _settle()
+	assert_true(_main.current_screen is DuelView)
+	assert_eq((_main.current_screen as DuelView).foe, _main.act.boss)
+
+
+func test_beating_the_boss_wins_the_run() -> void:
+	await _clear_columns()
+	_main.on_stop_chosen(0)
+	await _settle()
+	var gold_before: int = RunState.gold
+	_main.on_duel_finished(true, 5, 60, 10.0)
+	await _settle()
+	assert_eq(RunState.gold, gold_before + 60)
 	assert_true(_main.current_screen is RunEndScreen)
 	assert_true((_main.current_screen as RunEndScreen).won)
-	assert_eq(RunState.map_path.size(), columns)
+	assert_eq(RunState.foes_defeated, _fights_on_path() + 1)
+
+
+func test_losing_to_the_boss_ends_the_run() -> void:
+	await _clear_columns()
+	_main.on_stop_chosen(0)
+	await _settle()
+	_main.on_duel_finished(false, 0, 0, 0.0)
+	await _settle()
+	var end: RunEndScreen = _main.current_screen as RunEndScreen
+	assert_false(end.won)
+	assert_eq(end.slain_by, _main.act.boss.display_name)
+
+
+func test_an_act_without_a_boss_wins_after_the_last_column() -> void:
+	var act: ActMapData = _main.act.duplicate() as ActMapData
+	act.boss = null
+	_main.act = act
+	_main.start_run(1)
+	await _settle()
+	await _clear_columns()
+	assert_true(_main.current_screen is RunEndScreen)
+	assert_true((_main.current_screen as RunEndScreen).won)
+
+
+func _fights_on_path() -> int:
+	var n: int = 0
+	for c: int in RunState.map_path.size():
+		if RunState.act_map.columns[c][RunState.map_path[c]].is_fight():
+			n += 1
+	return n
 
 
 func test_restart_starts_a_new_run_on_the_map() -> void:

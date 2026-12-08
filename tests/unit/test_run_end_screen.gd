@@ -65,6 +65,18 @@ func test_furthest_stop_is_the_stop_reached() -> void:
 	)
 
 
+func test_the_boss_counts_as_the_last_stop() -> void:
+	var columns: int = RunState.act_map.columns.size()
+	RunState.act_map.boss = FoeData.new()
+	RunState.map_column = columns
+	var total: int = columns + 1
+	assert_eq(
+		_value(_screen(false, "Boss"), "Furthest stop"), "Act 1, stop %d of %d" % [total, total]
+	)
+	RunState.map_column = columns + 1
+	assert_eq(_value(_screen(true, ""), "Furthest stop"), "Act 1, stop %d of %d" % [total, total])
+
+
 func test_blade_and_charms() -> void:
 	var screen: RunEndScreen = _screen(false, "Ronin")
 	assert_eq(_value(screen, "Blade"), KATANA.display_name)

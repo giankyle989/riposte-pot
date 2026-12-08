@@ -4,7 +4,7 @@ extends RefCounted
 
 ## columns[c][lane] is a MapStop.
 var columns: Array[Array] = []
-## May be null until the act's boss exists (P2.11).
+## Null for an act with no boss yet; the act then ends after the last column.
 var boss: FoeData = null
 
 

@@ -22,6 +22,10 @@ enum Type {
 	HERO_DEFEATED,
 	## One twin fell and the duel goes on (Twin Kunoichi).
 	BODY_DEFEATED,
+	## The boss entered a new phase (phase holds it) after a draw.
+	PHASE_CHANGE,
+	## The boss healed amount HP at a phase change.
+	HEAL,
 }
 
 ## Why a whiff, hit or bust happened, so the player always knows.
@@ -35,6 +39,8 @@ var strike_id: int = -1
 var amount: float = 0.0
 ## The body hit by DRAW_DAMAGE or felled by BODY_DEFEATED.
 var body: int = 0
+## The new phase of PHASE_CHANGE (0 is the first).
+var phase: int = 0
 ## HP lost to a HIT or BUST.
 var hp_lost: int = 0
 ## Gold paid by FOE_DEFEATED.

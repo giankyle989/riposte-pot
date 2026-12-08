@@ -19,6 +19,10 @@ enum Rank { REGULAR, ELITE, BOSS }
 @export var strike_scale: float = 1.0
 ## Twin Kunoichi: 2 bodies share hp evenly; strikes alternate and a draw hits one body.
 @export_range(1, 2) var bodies: int = 1
+## Boss phases (Akaoni Warlord: 3): thresholds at k/phase_count of max HP. 0 = no phases.
+@export var phase_count: int = 0
+## Share of max HP healed per phase threshold a surviving draw crosses (Akaoni: 0.3).
+@export_range(0.0, 1.0) var phase_heal: float = 0.0
 ## HP a bust costs against this foe; the default equals Tuning.BUST_HP_LOSS. Oni Brute: 3.
 @export var bust_hp_loss: int = 2
 ## Twist (Masked Duelist): the pot is multiplied by this on a whiff. 1.0 means no twist.
