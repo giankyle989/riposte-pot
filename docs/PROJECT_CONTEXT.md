@@ -281,6 +281,7 @@ A phase is done only when its gate passes.
 | 5. Launch | Release, then patches and new charms | Launched | 20-30 |
 
 - **Phase 1 gate checklist:** the owner compares the Godot duel side by side with v4 and checks that these match: parry windows (0.14 / 0.06 s), whiff lockout, hit stop, shake, draw timing (0.55 / 0.95 s) and the kill-line effects. The owner then records the sign-off in this file.
+  - **Signed off 2026-12-08 by the owner:** the Godot duel matches v4, latency feels the same, and every intended difference stays (hit stop, late strikes during the draw, flash rate limit, gold vignette, heartbeat, prompt wording). Checklist: `docs/reports/v4-side-by-side-checklist.md`.
 - **Effort** figures are starting guesses, replaced by real estimates after Phase 1. If a phase passes 1.5x its upper figure, the owner reviews scope (see the `cut` skill) before continuing.
 - **Next Fest registration date:** not yet chosen. Steam needs the page live and approved weeks ahead, so plan Phase 3 back from it.
 - The next phase's task list is written at the end of the current phase and approved by the owner. `docs/ROADMAP.md` splits every phase into commit-sized steps (Phase 1 binding, later phases drafts).

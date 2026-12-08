@@ -101,7 +101,7 @@ Before P1.3.1, write the task 3 implementation plan (core API, events, file list
   Owner, by feel: same as v4 (checklist, Latency).
 - [x] P1.5.3 Tune `Tuning` values until the checklist matches. Each change has its reason in the
   commit message.
-- [ ] P1.5.4 `[owner]` Gate sign-off, recorded in PROJECT_CONTEXT.
+- [x] P1.5.4 `[owner]` Gate sign-off, recorded in PROJECT_CONTEXT (2026-12-08).
 - [ ] P1.5.5 Close the phase:
   - real effort figure for Phase 1;
   - re-estimate Phases 2-5;
