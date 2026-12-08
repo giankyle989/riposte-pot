@@ -97,7 +97,8 @@ Before P1.3.1, write the task 3 implementation plan (core API, events, file list
 ### Task 5 - Match v4
 - [x] P1.5.1 Write the side-by-side checklist in `docs/reports/`: windows, lockout, hit stop, shake,
   draw timing, kill-line effects.
-- [ ] P1.5.2 `[owner]` Measure input and audio latency, with V-Sync on and off, against v4.
+- [x] P1.5.2 `[owner]` Measure input and audio latency, with V-Sync on and off, against v4.
+  Owner, by feel: same as v4 (checklist, Latency).
 - [x] P1.5.3 Tune `Tuning` values until the checklist matches. Each change has its reason in the
   commit message.
 - [ ] P1.5.4 `[owner]` Gate sign-off, recorded in PROJECT_CONTEXT.

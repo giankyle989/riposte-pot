@@ -70,10 +70,13 @@ purpose because PROJECT_CONTEXT or an owner decision says so; the owner confirms
 
 ## Latency (P1.5.2, owner)
 
+Measured by feel, not with a tool (owner, 2026-12-08): "godot feels the same". The owner did not
+report V-Sync on and off separately, so one verdict covers both columns.
+
 | Item | v4 (browser) | Godot V-Sync on | Godot V-Sync off | Owner |
 |---|---|---|---|---|
-| Input to parry feedback | | | | [ ] |
-| Input to parry sound | | | | [ ] |
+| Input to parry feedback | baseline | same as v4 | same as v4 | [x] |
+| Input to parry sound | baseline | same as v4 | same as v4 | [x] |
 
 ## Sign-off
 
