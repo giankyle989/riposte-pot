@@ -1,9 +1,13 @@
+class_name DuelView
 extends Node2D
 ## Duel view: reads input, feeds the core (presses, then advance), draws the world from core
 ## state, and hands core events to the HUD. Holds no gameplay rules (docs/ARCHITECTURE.md).
 ## Placeholder shapes until the Phase 2 art; layout follows the browser demo.
 
-const KATANA: BladeData = preload("res://data/blades/katana.tres")
+## Emitted once, when the player confirms the result overlay. hero_hp already includes the win
+## heal; biggest_draw is the largest draw damage this duel, tallied for the end screen.
+signal finished(won: bool, hero_hp: int, gold: int, biggest_draw: float)
+
 const HERO_X: float = 170.0
 const FOE_X: float = 470.0
 const GROUND_Y: float = 270.0
@@ -58,7 +62,17 @@ const WORLD_MARGIN: float = 24.0
 
 @export var foe: FoeData
 
+## Inputs set by setup() before the duel enters the tree. Without setup (duel.tscn run alone)
+## the duel uses a full-HP hero and a random seed.
+var start_hp: int = Tuning.HERO_START_HP
+var start_max_hp: int = Tuning.HERO_MAX_HP
+var _rng: RandomNumberGenerator = null
 var _model: DuelModel
+var _gold: int = 0
+var _biggest_draw: float = 0.0
+var _finished: bool = false
+## False on the first frame, so a press that opened this screen is not also a parry.
+var _input_ready: bool = false
 var _hud: DuelHud
 var _time: DuelTime
 var _fx: DuelFx
@@ -83,29 +97,47 @@ func _ready() -> void:
 	_start_duel()
 
 
+## Call before add_child: the duel builds its model in _ready.
+func setup(duel_foe: FoeData, hp: int, max_hp: int, rng: RandomNumberGenerator) -> void:
+	foe = duel_foe
+	start_hp = hp
+	start_max_hp = max_hp
+	_rng = rng
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _model != null and not _model.is_over():
 		_request_pause()
 
 
 func _process(delta: float) -> void:
+	if not _input_ready:
+		_input_ready = true
+		_draw_frame(delta)
+		return
 	if Input.is_action_just_pressed("pause"):
 		if _paused:
 			_paused = false
 		elif not _model.is_over():
 			_request_pause()
 	if _model.is_over():
-		if Input.is_action_just_pressed("parry"):
-			_start_duel()
+		if Input.is_action_just_pressed("parry") and not _finished:
+			_finished = true
+			finished.emit(_model.state == DuelModel.State.WON, _model.hero_hp, _gold, _biggest_draw)
 	elif not _paused:
 		_feed_input()
 		_model.advance(_time.step(delta))
 		for event: DuelEvent in _model.take_events():
+			_tally(event)
 			_hud.on_event(event)
 			_play_feel(event)
 		if _pause_pending and _model.state != DuelModel.State.DRAWING:
 			_paused = true
 			_pause_pending = false
+	_draw_frame(delta)
+
+
+func _draw_frame(delta: float) -> void:
 	_update_heartbeat(delta)
 	_fx.tick(delta)
 	position = _fx.shake_offset()
@@ -115,14 +147,23 @@ func _process(delta: float) -> void:
 
 
 func _start_duel() -> void:
-	# Until the scene flow starts runs (P2.3), every duel here is a fresh run with a random seed.
-	RunState.start_run(randi(), KATANA)
-	_model = DuelModel.new(foe, RunState.duel_rng(), Tuning.HERO_START_HP, Tuning.HERO_MAX_HP)
+	if _rng == null:
+		_rng = RandomNumberGenerator.new()
+		_rng.randomize()
+	_model = DuelModel.new(foe, _rng, start_hp, start_max_hp)
 	_time = DuelTime.new()
 	_heart_phase = -1.0
 	_paused = false
 	_pause_pending = false
 	_hud.show_duel(_model, foe)
+
+
+## Remembers what the end screen needs; reads core events, decides nothing.
+func _tally(event: DuelEvent) -> void:
+	if event.type == DuelEvent.Type.DRAW_DAMAGE:
+		_biggest_draw = maxf(_biggest_draw, event.amount)
+	elif event.type == DuelEvent.Type.FOE_DEFEATED:
+		_gold = event.gold
 
 
 func _feed_input() -> void:

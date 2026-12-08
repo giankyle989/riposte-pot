@@ -117,7 +117,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
 - [x] P2.1 `[data]` Resource scripts for blades, charms, omens and act maps; the Katana `.tres`.
 - [x] P2.2 `RunState.run_seed`, run start and reset; the duel RNG is seeded from the seed plus
   the stop index.
-- [ ] P2.3 `[view]` Scene flow from main to map to stop to map, then run end, with no hard-coded
+- [x] P2.3 `[view]` Scene flow from main to map to stop to map, then run end, with no hard-coded
   cross-scene paths.
 - [ ] P2.4 `[core]` Act map generator: 6 columns, 2-3 lanes, then the boss. At least 1 shrine,
   merchant, rest and elite. Seeded and tested.

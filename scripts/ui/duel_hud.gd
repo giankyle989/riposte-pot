@@ -145,10 +145,10 @@ func _draw() -> void:
 		_draw_overlay("Paused", "Press pause (Esc / Start) to resume")
 	elif _model.state == DuelModel.State.WON:
 		_draw_overlay(
-			"%s defeated" % _foe.display_name, "+%d gold. Press parry for a new duel" % _gold
+			"%s defeated" % _foe.display_name, "+%d gold. Press parry to continue" % _gold
 		)
 	elif _model.state == DuelModel.State.LOST:
-		_draw_overlay("You fell", "Press parry for a new duel")
+		_draw_overlay("You fell", "Press parry to continue")
 
 
 func _draw_hero_hp() -> void:

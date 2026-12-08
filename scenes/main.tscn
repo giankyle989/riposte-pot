@@ -1,7 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://b7rp0tmain001"]
+[gd_scene load_steps=2 format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/duel.tscn" id="1_duel"]
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 
-[node name="Main" type="Node2D"]
-
-[node name="Duel" parent="." instance=ExtResource("1_duel")]
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
