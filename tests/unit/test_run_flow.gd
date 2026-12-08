@@ -119,6 +119,10 @@ func test_lost_duel_ends_the_run() -> void:
 	await _settle()
 	assert_true(_main.current_screen is RunEndScreen)
 	assert_false((_main.current_screen as RunEndScreen).won)
+	var foe: FoeData = RunState.act_map.columns[0][0].foe
+	if foe == null:
+		foe = _main.act.duel_foes[0]
+	assert_eq((_main.current_screen as RunEndScreen).slain_by, foe.display_name)
 	assert_eq(RunState.hp, 0)
 	assert_eq(RunState.foes_defeated, 0)
 	assert_eq(RunState.duels_fought, 1)

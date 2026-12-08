@@ -18,6 +18,8 @@ const STOP_NAMES: Dictionary = {
 @export var act: ActMapData = preload("res://data/acts/act1.tres")
 
 var current_screen: Node = null
+## The foe of the duel in progress, named on the run end screen if it wins.
+var _foe_name: String = ""
 
 
 func _ready() -> void:
@@ -41,6 +43,7 @@ func on_stop_chosen(lane: int) -> void:
 		_show_map("%s: not open yet" % STOP_NAMES[stop.type])
 		return
 	var foe: FoeData = stop.foe if stop.foe != null else act.duel_foes[0]
+	_foe_name = foe.display_name
 	var duel: DuelView = DUEL_SCENE.instantiate() as DuelView
 	duel.setup(foe, RunState.hp, RunState.max_hp, RunState.duel_rng())
 	duel.finished.connect(on_duel_finished)
@@ -82,7 +85,7 @@ func _show_map(notice: String) -> void:
 
 func _show_run_end(won: bool) -> void:
 	var run_end: RunEndScreen = RUN_END_SCENE.instantiate() as RunEndScreen
-	run_end.won = won
+	run_end.setup(won, _foe_name)
 	run_end.restart.connect(on_restart)
 	_show(run_end)
 
