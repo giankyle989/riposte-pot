@@ -157,7 +157,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
 - [x] P2.22 Gold rules: starts at 0, carries between acts, lost at run end.
 
 **Meta, menus, accessibility**
-- [ ] P2.23 `Meta` save (ADR 0006):
+- [x] P2.23 `Meta` save (ADR 0006):
   - version, atomic write, `.bak` copy;
   - corrupt-file fallback;
   - tests for missing, corrupt and old files.

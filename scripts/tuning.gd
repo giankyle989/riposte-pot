@@ -7,6 +7,8 @@ extends Node
 # --- Hero ---
 const HERO_START_HP: int = 5
 const HERO_MAX_HP: int = 5
+## Highest Dishonor level (PROJECT_CONTEXT "Meta progression"); the save clamps to it.
+const DISHONOR_MAX: int = 10
 const DUEL_WIN_HEAL: int = 1
 
 # --- Build ---
