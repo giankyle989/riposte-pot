@@ -7,6 +7,7 @@ say so instead of building it. Layers and event flow: `docs/ARCHITECTURE.md`. De
 ## Workflow (every step)
 
 1. Pick the next unticked step of the current phase in `docs/ROADMAP.md`. One feature per step; tick it in the same commit.
+   Design-heavy steps get a specialist review before code (see "Specialist agents and skills").
 2. Core changes: write the failing test first, then the code.
 3. Run `tools/check.ps1` until green.
 4. Run the game without blocking (dot-source `tools/godot_path.ps1`, then
@@ -27,6 +28,17 @@ Feel is the owner's verdict: never claim a duel feels right.
 `.claude/agents/` and `.claude/skills/` hold specialists adapted from Claude-Code-Game-Studios
 (MIT, see `THIRD_PARTY_NOTICES.md`). They advise and help; this file, PROJECT_CONTEXT, ARCHITECTURE
 and the ADRs override them when they disagree. Their reports go under `docs/reports/` only when asked.
+
+Use the matching specialist where a second view catches what the builder would miss; skip them
+for small mechanical edits. Give each a narrow brief and tell it not to edit files.
+- New scenes, scene flow, autoloads, project settings: `godot-specialist` or `lead-programmer`
+  reviews the design before it is built.
+- New core logic (`[core]` steps): `qa-tester` checks the tests cover the rules after they are written.
+- Foe twists, charms, omens, blades, numbers: `game-designer` or `systems-designer` checks the
+  rules against PROJECT_CONTEXT before they are built.
+- Art, VFX, audio, UI and menus: `technical-artist`, `audio-director`, `ux-designer` or
+  `accessibility-specialist`, as fits.
+- The `scope-reviewer` still runs before every commit.
 
 ## Setup once (new clone/machine)
 
