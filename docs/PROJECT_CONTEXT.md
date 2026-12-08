@@ -210,6 +210,12 @@ Each foe is a timing profile plus one twist on the pot decision. Stage values fr
 - **Cursed Blade:** each parry multiplier becomes 1 + (mult - 1) x 1.5 (good 1.375, perfect 1.9).
 - **Decay:** Ki x (1 - rate)^dt, and decay rates multiply (Yuki-onna with Cursed Blade gives (0.97 x 0.95)^dt). Ki below 1 snaps to 0.
 - These constants live in `Tuning` or the blade's `.tres`.
+- **Parry multiplier order:** a foe's change applies first, then a charm's (a charm wins a conflict), then the Cursed Blade transform last ("Perfect x2" with Cursed gives x2.5).
+- **Additive window charms** add to the good window only ("Good parry window +30 ms": good 0.17 s, perfect stays 0.06 s). The effective good window is used everywhere: parry, late hit and the no-panic check at a draw press.
+- **"Overkill gold x2"** is a gold multiplier: it doubles the whole final reward, not only the overkill bonus.
+- **"A bust keeps 20% of the pot"** keeps 20% of the Ki lost (of the draw pot, if the bust breaks a draw); the HP cost is unchanged.
+- **"The first bust each duel costs only 1 HP"** overrides any foe's bust cost for that bust (Oni Brute included); later busts cost the foe's amount.
+- These five rulings are owner decisions (2026-12-08).
 
 ### Charms (up to 5 slots)
 With 5 charms, a new charm offer may replace one or be skipped.
