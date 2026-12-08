@@ -170,21 +170,26 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
   only and with gamepad only.
 
 **Art and audio**
-- [ ] P2.27 `[owner]` Art coverage check: map each of the 6 act 1 foes to a pack sprite; source the
-  icon art; stay within the $100 cap.
-- [ ] P2.28 `[owner]` Buy the packs.
-- [ ] P2.29 `[view]` Import the packs (nearest filter):
-  - hero and act 1 foe animations, with wind-ups stretched to the lead;
-  - the act 1 dusk background.
-- [ ] P2.30 `[view]` Tells by shape and sound (normal and red); color reservation pass.
-- [ ] P2.31 `[view]` Charm, omen and map icons; Ki meter art.
-- [ ] P2.32 Audio pass: SFX set and taiko/shamisen music that rises with the pot.
+Art is our own, made in code (ADR 0007, owner decision 2026-12-08). Packs are inspiration only.
+- [ ] P2.27 `[view]` Sprite format and palette:
+  - frames as text grids with a palette, baked to nearest-filtered textures at load;
+  - an animation player driven by the duel clock (wind-ups spread over the lead);
+  - the act 1 palette with the color reservation; a sprite preview scene; tests.
+- [ ] P2.28 `[view]` Hero sprite: idle, parry, dodge, draw, hit.
+- [ ] P2.29 `[view]` Act 1 foes, part 1: Ronin, Masked Duelist, Ashigaru Archer (idle, wind-up,
+  attack, hit, death).
+- [ ] P2.30 `[view]` Act 1 foes, part 2: Oni Brute (not red), Twin Kunoichi (palette swap),
+  Akaoni Warlord (with a phase-change pose).
+- [ ] P2.31 `[view]` Act 1 dusk background: road, torii, sakura, a muted or orange sun.
+- [ ] P2.32 `[view]` Tells by shape and sound (normal and red); color reservation pass.
+- [ ] P2.33 `[view]` Charm, omen and map icons; Ki meter art.
+- [ ] P2.34 Audio pass: SFX set and taiko/shamisen music that rises with the pot.
 
 **Ship the slice**
-- [ ] P2.33 Windows export preset and itch.io build (release-checklist skill).
-- [ ] P2.34 Store page and trailer work starts now so wishlists can build (see Phase 3).
-- [ ] P2.35 `[owner]` Run the playtest; turn the notes into a report with the playtest-report skill.
-- [ ] P2.36 Fix the top playtest issues; gate review; write the Phase 3 steps.
+- [ ] P2.35 Windows export preset and itch.io build (release-checklist skill).
+- [ ] P2.36 Store page and trailer work starts now so wishlists can build (see Phase 3).
+- [ ] P2.37 `[owner]` Run the playtest; turn the notes into a report with the playtest-report skill.
+- [ ] P2.38 Fix the top playtest issues; gate review; write the Phase 3 steps.
 
 ## Phase 3 - Steam page and demo (draft)
 
@@ -217,11 +222,11 @@ Gate: the top Next Fest complaints are fixed. Split into 4a and 4b so a slip sho
 - [ ] P4.1 `[core]` Tell kinds feint, double and grab, with tests.
 - [ ] P4.2 Act 2 stage values (HP x50 by act) with a balance-check pass.
 - [ ] P4.3-P4.8 Kitsune, Tanuki Ki Thief, Tengu, Kappa, Yuki-onna and Raijin's Herald, one step each.
-- [ ] P4.9 Haunted bamboo forest art; act 2 art coverage.
+- [ ] P4.9 Haunted bamboo forest art; act 2 foe sprites (code-made, ADR 0007).
 
 **4b - Act 3, build and meta**
 - [ ] P4.10-P4.15 Gashadokuro, Nue, Rokurokubi, Onryo, Shadow Twin and Shogun of Ash, one step each.
-- [ ] P4.16 Burning castle art; act 3 art coverage.
+- [ ] P4.16 Burning castle art; act 3 foe sprites (code-made, ADR 0007).
 - [ ] P4.17-P4.19 Twin Blades, Nodachi and Cursed Blade, one step each.
 - [ ] P4.20 Charms up to about 40 and omens up to about 12, in batches of 4 with tests.
 - [ ] P4.21 Meta unlocks: run-end progress plus milestones; the full pool unlocked in about 25-35

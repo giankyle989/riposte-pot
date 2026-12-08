@@ -31,7 +31,7 @@ When pillars conflict, 1 and 2 beat 3. A tell is never made harder to read for s
 | Post-win | Endless Champion mode for score, with a Steam leaderboard for the biggest single draw. |
 | Build | 1 blade (chosen at run start) + up to 5 charms + one-use omens. |
 | Meta progression | Unlocks only (blades, charms, omens) plus the Dishonor difficulty ladder (levels 1-10). No stat shop. |
-| Art | Bought 2D pixel-art packs: Mattz Art (xzany.itch.io) samurai series and Oni pack as the base style. Yokai missing from those packs are made by editing and recoloring sprites from the same artist. |
+| Art | Original 2D pixel art made in code (ADR 0007): sprites are written as text grids with palettes and baked to textures at load. Bought packs (Mattz Art, xzany.itch.io) are inspiration only: no pixels copied or traced. |
 | Platform | Windows, Steam. Full gamepad support. |
 | Price | $7.99. |
 
@@ -280,9 +280,10 @@ Demo = Phase 2 slice + 2 omens + polish. No new foes or charms.
 
 ## Art and audio
 
-- **Art:** Mattz Art (xzany.itch.io) samurai packs and Oni pack. Buy the Samurai bundle from the same artist in Phase 2 once its contents are checked against the foe list. Every foe needs idle, wind-up, attack, hit and death animations; the hero needs idle, parry, dodge, draw and hit.
-- **Art coverage check (before buying):** map each of the 6 act 1 foes to a pack sprite; mark each unmatched foe "recolor" or "cut/replace". Do the same for acts 2-3 before Phase 4. Icon and UI art for charms, omens, the map and the Ki meter also needs a source, decided before the art buy. Art budget cap: $100; anything beyond is an owner decision.
-- **Animation timing:** pack wind-ups are stretched to the strike lead, never the reverse.
+- **Art (owner decision 2026-12-08, ADR 0007):** every sprite is our own, made in code. A sprite frame is a grid of characters, one per palette color, in a `.gd` data file; frames are baked into textures at load and drawn with nearest filtering. Characters are about 32-48 px tall. Every foe needs idle, wind-up, attack, hit and death animations; the hero needs idle, parry, dodge, draw and hit. Variants (the Twin Kunoichi) are palette swaps.
+- **Inspiration, not copies:** the Mattz Art (xzany.itch.io) samurai and Oni packs are reference for silhouette, size and pose only (`docs/reports/art-coverage-2026-12-08.md`). No pack pixels are copied, traced or recolored. No art is bought, so there is no art budget.
+- **Palette:** one shared act 1 palette keeps the color reservation: no foe, background or effect uses the tell red or the grab purple (the Oni Brute is not red-skinned).
+- **Animation timing:** wind-up frames are spread over the strike lead, never the reverse.
 - **Color reservation:** red is only for unparryable strikes, purple only for grabs, gold only for the kill line. Backgrounds and other effects avoid these colors (the act 1 sun is muted or orange).
 - **Settings:** act 1 dusk road with red sun, torii gate and falling sakura; act 2 haunted bamboo forest at night; act 3 burning castle.
 - **Names:** "pot" and "cash out" stay in the UI because they make the hook clear. The draw is an iai strike. Charms are omamori; omens are omikuji fortune slips.
@@ -295,24 +296,24 @@ A phase is done only when its gate passes.
 | Phase | Contents | Gate | Effort (working sessions) |
 |---|---|---|---|
 | 1. The duel | Project setup; one foe with strikes, parry, dodge, Ki meter with kill line, bust and draw, using placeholder art; hit stop, shake and sound | The Godot duel feels as good as the v4 browser prototype (checklist below) | 15-25 guessed; about 2 actual (passed 2026-12-08) |
-| 2. Vertical slice | Act 1 map, 6 act 1 foes, Katana, 12 charms, 4 omens, shrine, merchant and rest; settings and pause menus; art packs in | itch.io playtest: 8+ strangers play; 5+ start a second run unprompted; 3+ finish act 1 | 10-20 (was 60-100) |
+| 2. Vertical slice | Act 1 map, 6 act 1 foes, Katana, 12 charms, 4 omens, shrine, merchant and rest; settings and pause menus; original code-made art in | itch.io playtest: 8+ strangers play; 5+ start a second run unprompted; 3+ finish act 1 | 10-20 (was 60-100) |
 | 3. Steam page and demo | Store page and trailer early; polish act 1 into the public demo | 2,000+ wishlists before Next Fest | 10-20 (was 30-50) |
 | 4. Full content | Acts 2-3, 4 blades, about 40 charms, Dishonor, Champion mode, leaderboard, meta unlocks; Steam Next Fest | Top Next Fest complaints fixed | 30-60 (was 150-250) |
 | 5. Launch | Release, then patches and new charms | Launched | 5-10 (was 20-30) |
 
 - **Phase 1 gate checklist:** the owner compares the Godot duel side by side with v4 and checks that these match: parry windows (0.14 / 0.06 s), whiff lockout, hit stop, shake, draw timing (0.55 / 0.95 s) and the kill-line effects. The owner then records the sign-off in this file.
   - **Signed off 2026-12-08 by the owner:** the Godot duel matches v4, latency feels the same, and every intended difference stays (hit stop, late strikes during the draw, flash rate limit, gold vignette, heartbeat, prompt wording). Checklist: `docs/reports/v4-side-by-side-checklist.md`.
-- **Effort** figures for Phases 2-5 were re-estimated at the Phase 1 close (2026-12-08) from Phase 1's real effort: about 2 sessions against a 15-25 guess. Code is no longer the bottleneck; owner steps are (art buy, outside playtesters, store art, the Next Fest date). If a phase passes 1.5x its upper figure, the owner reviews scope (see the `cut` skill) before continuing.
+- **Effort** figures for Phases 2-5 were re-estimated at the Phase 1 close (2026-12-08) from Phase 1's real effort: about 2 sessions against a 15-25 guess. Code is no longer the bottleneck; owner steps are (art direction verdicts, outside playtesters, store art, the Next Fest date). If a phase passes 1.5x its upper figure, the owner reviews scope (see the `cut` skill) before continuing.
 - **Next Fest registration date:** not yet chosen. Steam needs the page live and approved weeks ahead, so plan Phase 3 back from it.
 - The next phase's task list is written at the end of the current phase and approved by the owner. `docs/ROADMAP.md` splits every phase into commit-sized steps (the current phase binding, later phases drafts).
 
-Steam Direct fee: $100. Art budget: $50-100.
+Steam Direct fee: $100. Art budget: none (art is made in code, ADR 0007).
 
 The store page and trailer show the cash-out decision in the first 5 seconds.
 
 ## Current phase: 2 (Vertical slice)
 
-Phase 1 (The duel) closed on 2026-12-08 when its gate passed. Phase 2 steps were approved by the owner the same day; `docs/ROADMAP.md` P2.1-P2.36 is the binding step list.
+Phase 1 (The duel) closed on 2026-12-08 when its gate passed. Phase 2 steps were approved by the owner the same day; `docs/ROADMAP.md` P2.1-P2.38 is the binding step list (art steps re-planned 2026-12-08, ADR 0007).
 
 Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ finish act 1.
 
@@ -322,8 +323,8 @@ Tasks, in order:
 3. Build: modifier pipeline, 5 charm slots, 12 charms, 4 omens (P2.12-P2.17).
 4. Stops: shrine, merchant, rest, elite reward, gold rules (P2.18-P2.22).
 5. Meta save, Ronin tutorial prompts, settings menu, full pause menu (P2.23-P2.26).
-6. Art and audio: coverage check and buy (owner), import the packs, tells, icons, audio pass (P2.27-P2.32).
-7. Ship the slice: Windows export and itch.io build, store page and trailer start, owner playtest, fix top issues, write the Phase 3 steps (P2.33-P2.36).
+6. Art and audio: sprite format and palette, hero, act 1 foes, dusk background, tells, icons, audio pass (P2.27-P2.34).
+7. Ship the slice: Windows export and itch.io build, store page and trailer start, owner playtest, fix top issues, write the Phase 3 steps (P2.35-P2.38).
 
 ## Out of scope (do not build)
 

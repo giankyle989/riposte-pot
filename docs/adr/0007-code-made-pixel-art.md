@@ -1,0 +1,23 @@
+# 0007 Code-made pixel art
+
+Status: Accepted, 2026-12-08
+
+## Context
+
+The plan was to buy Mattz Art (xzany.itch.io) samurai and Oni packs and recolor them for foes the packs lack. The owner decided on 2026-12-08 that the game's art must be our own: the packs are inspiration only. The game is 2D pixel art, so sprites can be authored without an art tool.
+
+## Decision
+
+- Every sprite is original and lives in code. A frame is a grid of characters in a `.gd` data file; each character maps to a palette color, `.` is transparent.
+- Frames are baked into `ImageTexture`s once at load and drawn with nearest filtering. No image files are imported for characters.
+- Animation frames are chosen from the duel clock (ADR 0002), never from `AnimationPlayer` lengths. Wind-up frames are spread over the strike lead.
+- Variants are palette swaps of one grid set.
+- One shared act 1 palette keeps the color reservation: the tell red and grab purple appear only on tells.
+- Pack pages are reference for silhouette, size, pose and action lists. No pack pixels are copied, traced or recolored. No art is bought.
+
+## Consequences
+
+- No art budget and no licence questions; the look is ours.
+- Art is diffable text, reviewable in commits and testable (grid sizes, palette keys, no reserved colors).
+- More effort than importing packs: the art steps (P2.27-P2.33) grow, and the owner's feel playtest, which waits for the art, moves later.
+- The quality ceiling is set by hand-authored grids; if it falls short, a later ADR may add drawn image files (still original).

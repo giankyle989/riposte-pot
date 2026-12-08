@@ -2,7 +2,7 @@ class_name MapScreen
 extends Control
 ## Act map screen (P2.5): draws the generated act map left to right, highlights the reachable
 ## stops, and lets the player pick one with up/down and confirm (keyboard or gamepad).
-## Placeholder shapes and letters until the icon art (P2.31). Decides nothing about the run:
+## Placeholder shapes and letters until the icon art (P2.33). Decides nothing about the run:
 ## which lanes are reachable comes from ActMap.next_lanes.
 ## Left/right picks a held omen to arm (P2.17.1); it is sent only with a fight stop.
 
