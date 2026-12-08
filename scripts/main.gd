@@ -10,6 +10,7 @@ const RUN_END_SCENE: PackedScene = preload("res://scenes/ui/run_end.tscn")
 const SHRINE_SCENE: PackedScene = preload("res://scenes/ui/shrine.tscn")
 const MERCHANT_SCENE: PackedScene = preload("res://scenes/ui/merchant.tscn")
 const REST_SCENE: PackedScene = preload("res://scenes/ui/rest.tscn")
+const SETTINGS_SCENE: PackedScene = preload("res://scenes/ui/settings.tscn")
 const KATANA: BladeData = preload("res://data/blades/katana.tres")
 
 @export var act: ActMapData = preload("res://data/acts/act1.tres")
@@ -213,7 +214,19 @@ func _show_map(notice: String) -> void:
 		RunState.omens.items
 	)
 	map.stop_chosen.connect(on_stop_chosen)
+	map.settings_requested.connect(_show_settings)
 	_show(map)
+
+
+func _show_settings() -> void:
+	var settings: SettingsScreen = SETTINGS_SCENE.instantiate() as SettingsScreen
+	settings.closed.connect(on_settings_closed)
+	_show(settings)
+
+
+## Back to the map as it was: RunState holds the map position.
+func on_settings_closed() -> void:
+	_show_map("")
 
 
 func _show_run_end(won: bool) -> void:

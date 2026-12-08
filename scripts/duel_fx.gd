@@ -2,7 +2,7 @@ class_name DuelFx
 extends Node2D
 ## Screen feedback for the duel: shake, sparks, flashes and the kill-line vignette.
 ## Drawn above the world, below the HUD. Every shake and flash goes through `intensity`
-## (the 0-100% comfort setting, wired in Phase 2). Real-time only; never touches the duel clock.
+## (the 0-100% comfort setting, P2.25). Real-time only; never touches the duel clock.
 
 const SPARK_SPEED_MIN: float = 60.0
 const SPARK_SPEED_MAX: float = 220.0
@@ -14,9 +14,16 @@ const SPARK_SIZE: float = 2.5
 const COVER_MARGIN: float = 24.0
 const VIGNETTE_COLOR: Color = Color(0.55, 0.38, 0.05)
 const VIGNETTE_CLEAR_UNTIL: float = 0.45
+## Kill-line vignette alpha: a steady base plus a heartbeat pulse scaled by intensity.
+const VIGNETTE_BASE: float = 0.12
+const VIGNETTE_PULSE: float = 0.1
+## With reduce flashes on, a flash is drawn as this darken instead of its color.
+const DARKEN: Color = Color(0.0, 0.0, 0.0)
 
 ## 0.0-1.0 comfort setting for shake and flash.
 var intensity: float = 1.0
+## Reduce flashes: flashes darken instead (still rate limited and scaled by intensity).
+var reduce_flashes: bool = false
 ## Kill-line vignette strength this frame, 0 when off.
 var vignette_alpha: float = 0.0
 
@@ -29,6 +36,14 @@ var _sparks: Array[Dictionary] = []
 var _vignette: GradientTexture2D = radial_texture(
 	Color(VIGNETTE_COLOR, 0.0), VIGNETTE_COLOR, VIGNETTE_CLEAR_UNTIL
 )
+
+
+## Kill-line vignette alpha at heartbeat phase 0-1. The pulse follows intensity; reduce flashes
+## holds the steady base with no pulse.
+static func vignette(phase: float, effects: float, reduce: bool) -> float:
+	if reduce:
+		return VIGNETTE_BASE
+	return VIGNETTE_BASE + VIGNETTE_PULSE * effects * maxf(0.0, sin(TAU * phase))
 
 
 ## A radial gradient from inner (center) to outer (edge), clear until `start` of the radius.
@@ -97,6 +112,6 @@ func _draw() -> void:
 		var pos: Vector2 = s["pos"]
 		draw_rect(Rect2(pos, Vector2(SPARK_SIZE, SPARK_SIZE)), color)
 	if _flash_strength > 0.0:
-		var flash_color: Color = _flash_color
+		var flash_color: Color = DARKEN if reduce_flashes else _flash_color
 		flash_color.a = Tuning.FLASH_ALPHA * intensity * _flash_strength
 		draw_rect(cover, flash_color)

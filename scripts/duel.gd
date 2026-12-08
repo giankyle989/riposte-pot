@@ -54,8 +54,6 @@ const GLOW_PER_DECADE: float = 10.0
 const GLOW_MAX: float = 70.0
 const GLOW_PAD: float = 24.0
 const GLOW_INNER: Color = Color(0.95, 0.76, 0.31, 0.55)
-const VIGNETTE_BASE: float = 0.12
-const VIGNETTE_PULSE: float = 0.1
 const WORLD_MARGIN: float = 24.0
 
 @export var foe: FoeData
@@ -165,6 +163,10 @@ func _start_duel() -> void:
 	_model = DuelModel.new(foe, _rng, start_hp, start_max_hp, _mods)
 	_time = DuelTime.new()
 	_feel = DuelFeel.new(_time, _fx, _sound)
+	# Comfort settings (P2.25), read once per duel.
+	_fx.intensity = float(Meta.effects_intensity) / Meta.SETTING_MAX
+	_fx.reduce_flashes = Meta.reduce_flashes
+	_time.slow_motion_enabled = Meta.slow_motion
 	_heart_phase = -1.0
 	_paused = false
 	_pause_pending = false
@@ -225,7 +227,7 @@ func _update_heartbeat(real_dt: float) -> void:
 		if _heart_phase >= 1.0:
 			_heart_phase -= 1.0
 			_sound.heartbeat()
-	_fx.vignette_alpha = VIGNETTE_BASE + VIGNETTE_PULSE * maxf(0.0, sin(TAU * _heart_phase))
+	_fx.vignette_alpha = DuelFx.vignette(_heart_phase, _fx.intensity, _fx.reduce_flashes)
 
 
 func _on_joy_connection_changed(_device: int, connected: bool) -> void:

@@ -8,6 +8,8 @@ extends Control
 
 ## omen_index is the held-omen slot to arm, or -1 (none, or the stop is not a fight).
 signal stop_chosen(lane: int, omen_index: int)
+## The pause button (Esc / Start) on the map opens the settings (P2.25).
+signal settings_requested
 
 const BACK: Color = Color("1d1530")
 const TEXT: Color = Color("f3eadb")
@@ -151,6 +153,10 @@ func _process(_delta: float) -> void:
 		move_selection(-1)
 	elif Input.is_action_just_pressed("ui_down"):
 		move_selection(1)
+	elif Input.is_action_just_pressed("pause"):
+		_chosen = true
+		set_process(false)
+		settings_requested.emit()
 	elif Input.is_action_just_pressed("ui_left"):
 		cycle_omen(-1)
 	elif Input.is_action_just_pressed("ui_right"):
@@ -183,10 +189,10 @@ func _draw() -> void:
 
 func _hint() -> String:
 	if notice != "":
-		return notice
+		return notice + "    Esc / Start: settings"
 	if omen_choice >= 0 and omen_usable():
 		return "Accept: fight with %s" % _omens[omen_choice].display_name
-	var parts: Array[String] = []
+	var parts: Array[String] = ["Esc / Start: settings"]
 	if _column == 0:
 		parts.append("Up / Down to choose, Accept to go")
 	if not _omens.is_empty():

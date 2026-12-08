@@ -84,9 +84,10 @@ func show_prompt(id: String) -> void:
 ## Action name to its button glyph on the last-used device.
 func glyphs() -> Dictionary:
 	var joy: String = Input.get_joy_name(0) if gamepad else ""
+	var device: Dictionary = InputGlyphs.device_for(Meta.prompt_style, gamepad, joy)
 	var result: Dictionary = {}
 	for action: StringName in [&"parry", &"dodge", &"draw"]:
-		result[action] = InputGlyphs.label(action, gamepad, joy)
+		result[action] = InputGlyphs.label(action, device["gamepad"], device["joy"])
 	return result
 
 

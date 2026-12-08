@@ -32,6 +32,19 @@ static func label(action: StringName, gamepad: bool, joy_name: String) -> String
 	return String(action)
 
 
+## The device glyphs show for a prompt style (Meta.PromptStyle): {"gamepad", "joy"}. AUTO
+## keeps the last-used device and pad name; the others force keyboard, Xbox or PlayStation.
+static func device_for(style: int, gamepad: bool, joy_name: String) -> Dictionary:
+	match style:
+		Meta.PromptStyle.KEYBOARD:
+			return {"gamepad": false, "joy": ""}
+		Meta.PromptStyle.XBOX:
+			return {"gamepad": true, "joy": "xbox"}
+		Meta.PromptStyle.PLAYSTATION:
+			return {"gamepad": true, "joy": "playstation"}
+	return {"gamepad": gamepad, "joy": joy_name}
+
+
 ## Whether the last-used device is a gamepad after this input event; was_gamepad otherwise.
 static func uses_gamepad(event: InputEvent, was_gamepad: bool) -> bool:
 	if event is InputEventJoypadButton:

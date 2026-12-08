@@ -31,6 +31,7 @@ func _ready() -> void:
 	_heart = _stream([beat, _offset(beat, 0.18)], [1.0, 0.7], 0.8)
 	for i: int in PLAYERS:
 		var player: AudioStreamPlayer = AudioStreamPlayer.new()
+		player.bus = &"SFX"
 		add_child(player)
 		_players.append(player)
 
