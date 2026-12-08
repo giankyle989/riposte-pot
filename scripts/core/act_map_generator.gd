@@ -117,15 +117,31 @@ static func _counts(map: ActMap) -> Dictionary:
 	return counts
 
 
-## Duel stops draw from duel_foes; elite stops from elite_foes, falling back to duel_foes while
-## an act has no elites yet. Other stops have no foe.
+## Foe order (PROJECT_CONTEXT "Foe order"): duel_foes[0] opens the act and fights every column 0
+## duel. A duel in column c draws uniformly from the other duel_foes whose slot (foe_index minus
+## the opener's) is at most c, falling back to the opener when none qualifies. Elite stops draw
+## from elite_foes, or by the duel rule while an act has no elites yet. Other stops have no foe.
 static func _assign_foes(map: ActMap, act: ActMapData, rng: RandomNumberGenerator) -> void:
-	for column: Array[MapStop] in map.columns:
-		for stop: MapStop in column:
+	for c: int in map.columns.size():
+		for stop: MapStop in map.columns[c]:
 			if not stop.is_fight():
 				continue
-			var pool: Array[FoeData] = act.duel_foes
+			var pool: Array[FoeData] = _duel_pool(act.duel_foes, c)
 			if stop.type == MapStop.Type.ELITE and not act.elite_foes.is_empty():
 				pool = act.elite_foes
 			if not pool.is_empty():
 				stop.foe = pool[rng.randi_range(0, pool.size() - 1)]
+
+
+static func _duel_pool(foes: Array[FoeData], column: int) -> Array[FoeData]:
+	if foes.is_empty():
+		return foes
+	var opener: FoeData = foes[0]
+	var pool: Array[FoeData] = []
+	if column > 0:
+		for foe: FoeData in foes.slice(1):
+			if foe.foe_index - opener.foe_index <= column:
+				pool.append(foe)
+	if pool.is_empty():
+		pool.append(opener)
+	return pool

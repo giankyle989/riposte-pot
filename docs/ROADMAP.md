@@ -126,7 +126,7 @@ Gate: itch.io playtest with 8+ strangers; 5+ start a second run unprompted; 3+ f
 
 **Foes (one step each: data, twist in core with tests, then view)**
 - [x] P2.7 Masked Duelist: a whiff halves the pot.
-- [ ] P2.7.1 `[core]` Foe order on the act map: column 0 is a duel against the Ronin; later
+- [x] P2.7.1 `[core]` Foe order on the act map: column 0 is a duel against the Ronin; later
   duels draw from foes whose act slot is at most the column. Seeded and tested.
 - [ ] P2.8 Ashigaru Archer: red arrows at 25%.
 - [ ] P2.9 Oni Brute: a bust costs 3 HP.
