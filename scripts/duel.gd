@@ -297,7 +297,7 @@ func _draw_body(body: int, count: int) -> void:
 	if not alive:
 		return
 	if flash == TELL_RED:
-		_draw_mark(Vector2(x, GROUND_Y - 110.0), "!", TELL_RED, 32)
+		_draw_mark(Vector2(x, GROUND_Y - _foe_art.mark_height()), "!", TELL_RED, 32)
 	if count > 1 and body == _model.bodies.target:
 		var tip: Vector2 = Vector2(x, GROUND_Y - 96.0)
 		draw_colored_polygon(

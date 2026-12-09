@@ -75,6 +75,15 @@ func test_act1_palette_avoids_reserved_colors() -> void:
 	assert_false(Act1Palette.COLORS.has("."), "'.' is transparent")
 
 
+func test_palette_swap_recolors_only_the_mapped_keys() -> void:
+	var swapped: Dictionary = Act1Palette.swap({"b": "n", "B": "N"})
+	assert_eq(swapped["b"], Act1Palette.COLORS["n"])
+	assert_eq(swapped["B"], Act1Palette.COLORS["N"])
+	assert_eq(swapped["s"], Act1Palette.COLORS["s"])
+	assert_eq(swapped.size(), Act1Palette.COLORS.size())
+	assert_eq(Act1Palette.COLORS["b"], Color("3d5a80"), "the shared palette is untouched")
+
+
 func test_every_library_set_is_valid() -> void:
 	var sets: Dictionary = SpriteLibrary.all()
 	assert_gt(sets.size(), 0)

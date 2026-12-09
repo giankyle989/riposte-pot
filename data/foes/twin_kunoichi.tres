@@ -15,3 +15,4 @@ phrases = Array[PackedFloat64Array]([PackedFloat64Array(0, 0.2), PackedFloat64Ar
 red_chance = 0.15
 strike_scale = 1.0
 bodies = 2
+art_id = &"twin_kunoichi"

@@ -15,3 +15,4 @@ phrases = Array[PackedFloat64Array]([PackedFloat64Array(0), PackedFloat64Array(0
 red_chance = 0.18
 strike_scale = 1.4
 bust_hp_loss = 3
+art_id = &"oni_brute"

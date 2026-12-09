@@ -16,3 +16,4 @@ red_chance = 0.22
 strike_scale = 1.6
 phase_count = 3
 phase_heal = 0.3
+art_id = &"akaoni_warlord"

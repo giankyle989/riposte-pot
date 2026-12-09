@@ -29,7 +29,9 @@ const COLORS: Dictionary = {
 	"N": Color("4a3128"),  # earth shade
 	"q": Color("4f8a8b"),  # teal (Oni skin, not red)
 	"Q": Color("35606a"),  # teal shade
-	"r": Color("c8743c"),  # rust orange
+	"r": Color("c8743c"),  # rust orange (highlights only next to tells)
+	"R": Color("8c623f"),  # muted rust (Akaoni skin, kept far from tell red)
+	"v": Color("cfc8ba"),  # scarf light (Twin Kunoichi; the swap makes it rust)
 }
 
 ## Hue bands (degrees) with saturation and value floors that count as reserved.
@@ -41,6 +43,14 @@ const PURPLE_FLOOR: float = 0.35
 const GOLD_HUE: Vector2 = Vector2(38.0, 55.0)
 const GOLD_SATURATION: float = 0.55
 const GOLD_VALUE: float = 0.8
+
+
+## A palette swap (P2.30): COLORS with each key in `map` painted as another key's color.
+static func swap(map: Dictionary) -> Dictionary:
+	var colors: Dictionary = COLORS.duplicate()
+	for key: String in map:
+		colors[key] = COLORS[map[key]]
+	return colors
 
 
 ## Why a color is reserved for a tell or the kill line, or "" when it is free to use.

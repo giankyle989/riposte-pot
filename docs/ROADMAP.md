@@ -178,7 +178,7 @@ Art is our own, made in code (ADR 0007, owner decision 2026-12-08). Packs are in
 - [x] P2.28 `[view]` Hero sprite: idle, parry, dodge, draw, hit.
 - [x] P2.29 `[view]` Act 1 foes, part 1: Ronin, Masked Duelist, Ashigaru Archer (idle, wind-up,
   attack, hit, death).
-- [ ] P2.30 `[view]` Act 1 foes, part 2: Oni Brute (not red), Twin Kunoichi (palette swap),
+- [x] P2.30 `[view]` Act 1 foes, part 2: Oni Brute (not red), Twin Kunoichi (palette swap),
   Akaoni Warlord (with a phase-change pose).
 - [ ] P2.31 `[view]` Act 1 dusk background: road, torii, sakura, a muted or orange sun.
 - [ ] P2.32 `[view]` Tells by shape and sound (normal and red); color reservation pass.

@@ -2,6 +2,7 @@ extends GutTest
 ## Foe pose (P2.29): which foe animation shows, per body, from core strikes, events and the
 ## duel clock. Death beats hit, hit beats wind-up, wind-up beats attack, attack beats idle.
 ## Wind-up frames spread over the strike's lead (the tell); the pose decides nothing.
+## A boss phase change (P2.30) plays a roar for the rest of the draw cinematic.
 
 
 func _strike(id: int, impact: float, lead: float, body: int = 0) -> DuelStrike:
@@ -111,8 +112,37 @@ func test_silhouette_is_opaque_white_where_the_sprite_is() -> void:
 	assert_eq(img.get_pixel(0, 0).a, 0.0)
 
 
+func test_phase_change_roars_until_the_draw_ends() -> void:
+	var pose: FoePose = FoePose.new(1)
+	var none: Array[DuelStrike] = []
+	var show: float = Tuning.DRAW_CINEMATIC_DURATION - Tuning.DRAW_DAMAGE_DELAY
+	assert_almost_eq(FoePose.phase_show(), show, 0.000001)
+	pose.on_event(_event(DuelEvent.Type.DRAW_DAMAGE), 6.0)
+	pose.on_event(_event(DuelEvent.Type.PHASE_CHANGE), 6.0)
+	assert_eq(pose.pose(0, 6.0, none), &"phase", "the roar replaces the hit")
+	assert_eq(pose.frame(0, &"phase", 3, 6.0, none), 0)
+	assert_eq(pose.frame(0, &"phase", 3, 6.0 + show * 0.5, none), 1)
+	assert_eq(pose.frame(0, &"phase", 3, 6.0 + show * 0.9, none), 2)
+	assert_eq(pose.pose(0, 6.0 + show, none), &"idle", "over when the cinematic ends")
+
+
+func test_death_beats_the_roar() -> void:
+	var pose: FoePose = FoePose.new(1)
+	var none: Array[DuelStrike] = []
+	pose.on_event(_event(DuelEvent.Type.PHASE_CHANGE), 6.0)
+	pose.on_event(_event(DuelEvent.Type.FOE_DEFEATED), 6.1)
+	assert_eq(pose.pose(0, 6.2, none), &"death")
+
+
 func test_act1_foes_with_art_have_every_state() -> void:
-	for id: StringName in [&"ronin", &"masked_duelist", &"ashigaru_archer"]:
+	for id: StringName in [
+		&"ronin",
+		&"masked_duelist",
+		&"ashigaru_archer",
+		&"oni_brute",
+		&"twin_kunoichi",
+		&"akaoni_warlord",
+	]:
 		var art: SpriteSet = SpriteLibrary.get_set(id)
 		assert_not_null(art, String(id))
 		assert_eq(art.errors(), PackedStringArray(), String(id))
@@ -122,5 +152,38 @@ func test_act1_foes_with_art_have_every_state() -> void:
 		assert_eq(foe.art_id, id)
 
 
+func test_the_boss_has_a_phase_pose() -> void:
+	assert_gt(SpriteLibrary.get_set(&"akaoni_warlord").frame_count(&"phase"), 0)
+
+
+func test_second_twin_is_a_palette_swap() -> void:
+	var first: SpriteSet = SpriteLibrary.body_set(&"twin_kunoichi", 0)
+	var second: SpriteSet = SpriteLibrary.body_set(&"twin_kunoichi", 1)
+	assert_eq(first, SpriteLibrary.get_set(&"twin_kunoichi"))
+	assert_not_null(second)
+	assert_ne(first, second)
+	assert_eq(second.errors(), PackedStringArray())
+	assert_eq(second.frame_count(&"idle"), first.frame_count(&"idle"))
+	assert_eq(second.frame_size(), first.frame_size())
+
+
+func test_single_body_foes_share_one_set() -> void:
+	assert_eq(SpriteLibrary.body_set(&"ronin", 1), SpriteLibrary.get_set(&"ronin"))
+	assert_null(SpriteLibrary.body_set(&"nobody", 0))
+
+
 func test_unknown_art_is_null() -> void:
 	assert_null(SpriteLibrary.get_set(&"nobody"))
+
+
+func test_red_mark_clears_tall_foes() -> void:
+	assert_eq(FoeArt.new(&"", 1).mark_height(), FoeArt.MARK_MIN_HEIGHT)
+	assert_eq(FoeArt.new(&"ronin", 1).mark_height(), FoeArt.MARK_MIN_HEIGHT)
+	var boss: float = SpriteLibrary.get_set(&"akaoni_warlord").frame_size().y
+	assert_eq(FoeArt.new(&"akaoni_warlord", 1).mark_height(), boss + FoeArt.MARK_CLEARANCE)
+
+
+func test_twins_draw_with_their_own_sets() -> void:
+	var art: FoeArt = FoeArt.new(&"twin_kunoichi", 2)
+	assert_true(art.has_art())
+	assert_false(FoeArt.new(&"nobody", 1).has_art())
