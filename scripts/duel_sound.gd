@@ -1,7 +1,8 @@
 class_name DuelSound
 extends Node
-## Duel sounds. Sword steel is recorded (DRAGON-STUDIO on Pixabay, trimmed to the attack; see
-## THIRD_PARTY_NOTICES.md). Dodge and heartbeat are still synthesized placeholders.
+## Duel sounds, including one cue per tell (P2.32). Sword steel is recorded (DRAGON-STUDIO on
+## Pixabay, trimmed to the attack; see THIRD_PARTY_NOTICES.md). Dodge, heartbeat and the tell
+## cues are still synthesized placeholders.
 ## Parry pitch rises through the streak.
 
 const MIX_RATE: int = 44100
@@ -21,12 +22,28 @@ var _sheathe: AudioStream = preload("res://audio/sfx/sword_unsheathe.wav")
 var _slash: AudioStream = preload("res://audio/sfx/sword_slash.wav")
 var _heart: AudioStream
 var _dodge: AudioStream
+var _tell_normal: AudioStream
+var _tell_red: AudioStream
 var _players: Array[AudioStreamPlayer] = []
 var _next_player: int = 0
 
 
 func _ready() -> void:
 	_dodge = _stream([_band_noise(0.12, 300.0, 900.0, 1.2, 0.04, 30.0)], [1.0], 0.25)
+	# Tell cues (P2.32, placeholders until the P2.34 audio pass). Normal: a short dry steel
+	# "shing" (the bright ring belongs to the perfect parry). Red: a mid-low gong, short enough
+	# not to run into the next tell or mask the heartbeat.
+	var shing: PackedFloat32Array = _band_noise(0.2, 6000.0, 3500.0, 4.0, 0.005, 22.0)
+	_tell_normal = _stream([shing, _drop(0.18, 2600.0, 2500.0, 30.0)], [1.0, 0.25], 0.5)
+	_tell_red = _stream(
+		[
+			_drop(0.55, 170.0, 158.0, 7.0),
+			_drop(0.55, 372.0, 360.0, 9.0),
+			_drop(0.4, 610.0, 600.0, 14.0)
+		],
+		[1.0, 0.5, 0.25],
+		0.7
+	)
 	var beat: PackedFloat32Array = _drop(0.12, 70.0, 40.0, 25.0)
 	_heart = _stream([beat, _offset(beat, 0.18)], [1.0, 0.7], 0.8)
 	for i: int in PLAYERS:
@@ -63,6 +80,11 @@ func slash() -> void:
 
 func heartbeat() -> void:
 	_play(_heart)
+
+
+## A tell began: normal or red (dodge) strike.
+func tell(red: bool) -> void:
+	_play(_tell_red if red else _tell_normal)
 
 
 func dodge() -> void:

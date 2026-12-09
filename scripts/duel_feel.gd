@@ -33,7 +33,7 @@ func play(event: DuelEvent, streak: int) -> void:
 		DuelEvent.Type.PARRY_PERFECT:
 			_time.hit_stop(Tuning.HITSTOP_PERFECT)
 			_fx.shake(Tuning.SHAKE_PERFECT)
-			_fx.sparks(DuelView.RING, SPARKS_PERFECT, DuelView.GOLD)
+			_fx.sparks(DuelView.RING, SPARKS_PERFECT, Act1Palette.KI_CREAM)
 			_sound.parry(true, streak)
 		DuelEvent.Type.SLOWMO:
 			_time.slow_motion(Tuning.PERFECT_SLOWMO_DURATION)

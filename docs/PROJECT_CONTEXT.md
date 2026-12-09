@@ -141,8 +141,8 @@ Every attack uses exactly one tell, so players learn tells, not foes. Every tell
 
 | Tell | Look | Shape / Sound | Correct answer |
 |---|---|---|---|
-| Normal | White wind-up flash | Single flash / steel ring | Parry |
-| Red | Red flash and "!" | "!" mark / low gong | Dodge |
+| Normal | White wind-up flash | Slim white streak, single flash / short steel "shing" (the bright ring is the perfect parry's) | Parry |
+| Red | Red flash and "!" | Fat notched spearhead with "!" / mid-low gong | Dodge |
 | Feint | Long pause before the strike | Wind-up held with a tremble / breath-in | Wait, then parry; early presses whiff |
 | Double | Double flash | Two flash pulses / two rings | Two hits, parry both |
 | Grab | Purple glow | Open-hand icon / rattling chain | Dodge; a successful grab steals half the pot |
@@ -285,7 +285,7 @@ Demo = Phase 2 slice + 2 omens + polish. No new foes or charms.
 - **Inspiration, not copies:** the Mattz Art (xzany.itch.io) samurai and Oni packs are reference for silhouette, size and pose only (`docs/reports/art-coverage-2026-12-08.md`). No pack pixels are copied, traced or recolored. No art is bought, so there is no art budget.
 - **Palette:** one shared act 1 palette keeps the color reservation: no foe, background or effect uses the tell red or the grab purple (the Oni Brute is not red-skinned).
 - **Animation timing:** wind-up frames are spread over the strike lead, never the reverse.
-- **Color reservation:** red is only for unparryable strikes, purple only for grabs, gold only for the kill line. Backgrounds and other effects avoid these colors (the act 1 sun is muted or orange).
+- **Color reservation:** red is only for unparryable strikes, purple only for grabs, gold only for the kill line. Ki has its own cream: the meter and hero glow turn gold only once the kill line is reached, and only the killing draw's damage popup is gold (owner decision 2026-12-09, ADR 0008). The foe HP bar is bone. Backgrounds and other effects avoid these colors (the act 1 sun is muted or orange).
 - **Settings:** act 1 dusk road with a muted orange sun, torii gate and falling sakura; act 2 haunted bamboo forest at night; act 3 burning castle.
 - **Names:** "pot" and "cash out" stay in the UI because they make the hook clear. The draw is an iai strike. Charms are omamori; omens are omikuji fortune slips.
 - **Audio:** steel clash (good), bright ring (perfect), whiff swish, bust explosion, sheathe click and draw slash, heartbeat when Ki ≥ kill line, one sound per tell (see Tell types). Music: taiko and shamisen, intensity rises with the pot.

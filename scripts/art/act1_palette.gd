@@ -7,6 +7,9 @@ extends RefCounted
 
 const TELL_RED: Color = Color("ff4d5e")
 const KILL_GOLD: Color = Color("f2c14e")
+## Ki's own color (P2.32, ADR 0008): the meter, glow and popups are cream, and turn gold only
+## once the kill line is reached, so gold always means "a draw kills now".
+const KI_CREAM: Color = Color("f0e2c0")
 
 const COLORS: Dictionary = {
 	"o": Color("1a1020"),  # outline
@@ -60,6 +63,10 @@ const PURPLE_FLOOR: float = 0.35
 const GOLD_HUE: Vector2 = Vector2(38.0, 55.0)
 const GOLD_SATURATION: float = 0.55
 const GOLD_VALUE: float = 0.8
+
+
+static func ki_color(kill_reached: bool) -> Color:
+	return KILL_GOLD if kill_reached else KI_CREAM
 
 
 ## A palette swap (P2.30): COLORS with each key in `map` painted as another key's color.

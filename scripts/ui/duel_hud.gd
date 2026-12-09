@@ -8,7 +8,9 @@ const DIM_TEXT: Color = Color("d8cde6")
 const GOLD: Color = Act1Palette.KILL_GOLD
 const HP_ON: Color = Color("e8a0b0")
 const HP_OFF: Color = Color("3a2a44")
-const FOE_BAR: Color = Color("d9643a")
+## Bone, clear of tell red, grab purple and kill gold (P2.32, ADR 0008).
+const FOE_BAR: Color = Color("d8ccb4")
+const KI: Color = Act1Palette.KI_CREAM
 const BAR_BACK: Color = Color("2a1a2e")
 const METER_BACK: Color = Color(0.08, 0.05, 0.11, 0.85)
 const BUST_COLOR: Color = Color("ff8a3c")
@@ -108,7 +110,7 @@ func on_event(event: DuelEvent) -> void:
 			_pop(
 				"PERFECT x%s" % _model.modifiers().parry_mult(true, _model.hero_hp),
 				POPUP_AT,
-				GOLD,
+				KI,
 				22
 			)
 		DuelEvent.Type.PARRY_GOOD:
@@ -150,7 +152,11 @@ func on_event(event: DuelEvent) -> void:
 			_pop("draw broken", BIG_POPUP_AT + Vector2(0.0, 44.0), BUST_COLOR, 14)
 		DuelEvent.Type.DRAW_DAMAGE:
 			var size: int = int(16.0 + 8.0 * log(event.amount + 1.0) / log(10.0))
-			_pop(NumberFormat.short(event.amount), DAMAGE_AT, GOLD, mini(size, 64))
+			# Gold only for the draw that kills (ADR 0008).
+			var killed: bool = not _model.bodies.alive(event.body)
+			_pop(
+				NumberFormat.short(event.amount), DAMAGE_AT, GOLD if killed else KI, mini(size, 64)
+			)
 		DuelEvent.Type.PHASE_CHANGE:
 			_pop("PHASE %d" % (event.phase + 1), BIG_POPUP_AT, TEXT, 22)
 		DuelEvent.Type.HEAL:
@@ -158,14 +164,14 @@ func on_event(event: DuelEvent) -> void:
 			_pop("+%s HP" % NumberFormat.short(event.amount), heal_at, DODGE_COLOR, 18)
 		DuelEvent.Type.OMEN_COIN:
 			var lucky: bool = event.amount > 1.0
-			_pop("COIN x%s" % event.amount, BIG_POPUP_AT, GOLD if lucky else MISS_COLOR, 20)
+			_pop("COIN x%s" % event.amount, BIG_POPUP_AT, KI if lucky else MISS_COLOR, 20)
 		DuelEvent.Type.HERO_HEAL:
 			_pop("+%d HP" % int(event.amount), POPUP_AT + Vector2(0.0, 24.0), DODGE_COLOR, 16)
 		DuelEvent.Type.BODY_DEFEATED:
 			_pop("ONE TWIN DOWN", BIG_POPUP_AT, TEXT, 20)
 		DuelEvent.Type.FOE_DEFEATED:
 			_gold = event.gold
-			_pop("%s DEFEATED" % _foe.display_name.to_upper(), BIG_POPUP_AT, GOLD, 24)
+			_pop("%s DEFEATED" % _foe.display_name.to_upper(), BIG_POPUP_AT, KI, 24)
 
 
 func _cause_text(cause: DuelEvent.Cause) -> String:
@@ -173,7 +179,7 @@ func _cause_text(cause: DuelEvent.Cause) -> String:
 		DuelEvent.Cause.LATE:
 			return "LATE"
 		DuelEvent.Cause.RED:
-			return "RED: dodge it"
+			return "! RED: dodge it"
 		DuelEvent.Cause.EARLY:
 			return "EARLY"
 	return "hit"
@@ -257,7 +263,8 @@ func _draw_meter() -> void:
 	var top: float = maxf(maxf(kill_hp * METER_HEADROOM_HP, damage * METER_HEADROOM_KI), 1.0)
 	draw_rect(Rect2(METER_X - 4.0, METER_Y - 4.0, METER_WIDTH + 8.0, 18.0), METER_BACK)
 	var fill: float = METER_WIDTH * minf(1.0, damage / top)
-	draw_rect(Rect2(METER_X, METER_Y, fill, METER_HEIGHT), GOLD)
+	var ki: Color = Act1Palette.ki_color(_model.kill_reached())
+	draw_rect(Rect2(METER_X, METER_Y, fill, METER_HEIGHT), ki)
 	if kill_hp > 0.0:
 		var kill_x: float = METER_X + METER_WIDTH * minf(1.0, kill_hp / top)
 		draw_rect(Rect2(kill_x - 1.5, METER_Y - 8.0, 3.0, 26.0), GOLD)
@@ -265,7 +272,7 @@ func _draw_meter() -> void:
 	_text(
 		"%s Ki" % NumberFormat.short(_model.ki),
 		Vector2(METER_X, METER_Y - 10.0),
-		GOLD,
+		ki,
 		18,
 		HORIZONTAL_ALIGNMENT_LEFT
 	)

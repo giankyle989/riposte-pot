@@ -37,7 +37,6 @@ const FOE_COLOR: Color = Color("a0522d")
 const TELL_WHITE: Color = Color("ffffff")
 const TELL_RED: Color = Act1Palette.TELL_RED
 const STRIKE_COLOR: Color = Color("f3f7ff")
-const GOLD: Color = Act1Palette.KILL_GOLD
 const RING_COLOR: Color = Color(0.95, 0.92, 0.86, 0.6)
 const RING_LOCKED: Color = Color("6b5f86")
 const DODGE_BAR: Color = Color(0.5, 0.82, 0.72, 0.8)
@@ -50,7 +49,8 @@ const GLOW_BASE: float = 10.0
 const GLOW_PER_DECADE: float = 10.0
 const GLOW_MAX: float = 70.0
 const GLOW_PAD: float = 24.0
-const GLOW_INNER: Color = Color(0.95, 0.76, 0.31, 0.55)
+## White, tinted by Ki's color when drawn: cream, or gold at the kill line (ADR 0008).
+const GLOW_INNER: Color = Color(1.0, 1.0, 1.0, 0.55)
 const WORLD_MARGIN: float = 24.0
 
 @export var foe: FoeData
@@ -75,6 +75,7 @@ var _sound: DuelSound
 var _feel: DuelFeel
 var _hero: HeroArt = HeroArt.new()
 var _foe_art: FoeArt
+var _strike_art: StrikeArt
 ## One-time tutorial prompts (P2.24); marks Meta.tutorial_seen, saved when the duel ends.
 var _tutorial: TutorialPrompts
 var _gamepad: bool = false
@@ -139,6 +140,8 @@ func _process(delta: float) -> void:
 			_hud.on_event(event)
 			_hud.show_prompt(_tutorial.on_event(event, _model.kill_reached(), _red_incoming()))
 			_feel.play(event, _model.streak)
+		for s: DuelStrike in _strike_art.started(_model.strikes, _model.clock):
+			_sound.tell(s.red)
 		if _tutorial.first_kill(_model.state == DuelModel.State.FIGHTING and _model.kill_reached()):
 			_hud.kill_long = true
 		if _pause_pending and _model.state != DuelModel.State.DRAWING:
@@ -164,6 +167,7 @@ func _start_duel() -> void:
 	_model = DuelModel.new(foe, _rng, start_hp, start_max_hp, _mods)
 	_hero = HeroArt.new()
 	_foe_art = FoeArt.new(foe.art_id, foe.bodies)
+	_strike_art = StrikeArt.new()
 	_time = DuelTime.new()
 	_feel = DuelFeel.new(_time, _fx, _sound)
 	# Comfort settings (P2.25), read once per duel.
@@ -323,7 +327,8 @@ func _draw_hero_glow() -> void:
 	var radius: float = minf(GLOW_MAX, GLOW_BASE + GLOW_PER_DECADE * decades) + GLOW_PAD
 	var center: Vector2 = Vector2(HERO_X, GROUND_Y) + HERO_CHEST
 	var half: Vector2 = Vector2(radius, radius)
-	draw_texture_rect(_glow, Rect2(center - half, half * 2.0), false)
+	var tint: Color = Act1Palette.ki_color(_model.kill_reached())
+	draw_texture_rect(_glow, Rect2(center - half, half * 2.0), false, tint)
 
 
 func _dash_x(elapsed: float) -> float:
@@ -346,7 +351,7 @@ func _draw_strikes() -> void:
 		if s.parried:
 			var age: float = _model.clock - s.resolved_at
 			if age < PARRY_RING_FADE:
-				var fade: Color = GOLD
+				var fade: Color = STRIKE_COLOR
 				fade.a = 1.0 - age / PARRY_RING_FADE
 				draw_arc(RING, RING_RADIUS + 40.0 * age, 0.0, TAU, 32, fade, 3.0)
 			continue
@@ -357,13 +362,9 @@ func _draw_strikes() -> void:
 			continue
 		var start: Vector2 = STRIKE_START + Vector2(_foe_x(s.body) - FOE_X, 0.0)
 		var pos: Vector2 = start.lerp(RING, p)
-		var color: Color = TELL_RED if s.red else STRIKE_COLOR
-		var shape: PackedVector2Array = PackedVector2Array(
-			[pos + Vector2(-10.0, 0.0), pos + Vector2(12.0, -5.0), pos + Vector2(12.0, 5.0)]
-		)
-		draw_colored_polygon(shape, color)
+		StrikeArt.draw(self, s.red, pos, TELL_RED if s.red else STRIKE_COLOR)
 		if s.red:
-			_draw_mark(pos + Vector2(0.0, -12.0), "!", TELL_RED, 16)
+			_draw_mark(pos + Vector2(0.0, -14.0), "!", TELL_RED, 16)
 
 
 func _draw_cinematic(view: Vector2) -> void:
