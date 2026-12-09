@@ -2,7 +2,7 @@ class_name DuelView
 extends Node2D
 ## Duel view: reads input, feeds the core (presses, then advance), draws the world from core
 ## state, and hands core events to the HUD. Holds no gameplay rules (docs/ARCHITECTURE.md).
-## Placeholder shapes until the Phase 2 art; layout follows the browser demo.
+## Sprites and the dusk backdrop are code-made art (scripts/art/); layout follows the browser demo.
 
 ## Emitted once, when the player confirms the result overlay. hero_hp already includes the win
 ## heal; biggest_draw is the largest draw damage this duel, tallied for the end screen.
@@ -33,11 +33,6 @@ const DARKEN_IN: float = 0.15
 const SLASH_SHOW: float = 0.2
 const SLASH_GROW: float = 0.1
 
-const SKY: Color = Color("2a1b47")
-## Placeholder dusk band. Not red: red is reserved for the unparryable tell, and the red tell
-## needs at least 3:1 contrast against what it flies over.
-const HORIZON: Color = Color("3f3560")
-const GROUND: Color = Color("24152a")
 const FOE_COLOR: Color = Color("a0522d")
 const TELL_WHITE: Color = Color("ffffff")
 const TELL_RED: Color = Act1Palette.TELL_RED
@@ -156,7 +151,7 @@ func _draw_frame(delta: float) -> void:
 	var kill: bool = _model.state == DuelModel.State.FIGHTING and _model.kill_reached()
 	_feel.heartbeat(kill, _paused, delta)
 	_fx.tick(delta)
-	position = _fx.shake_offset()
+	position = _fx.shake_offset().round()
 	_hud.paused = _paused
 	_hud.tick(delta)
 	queue_redraw()
@@ -259,10 +254,7 @@ func _on_joy_connection_changed(_device: int, connected: bool) -> void:
 
 func _draw() -> void:
 	var view: Vector2 = get_viewport_rect().size
-	var m: float = WORLD_MARGIN
-	draw_rect(Rect2(-m, -m, view.x + 2.0 * m, GROUND_Y * 0.55 + m), SKY)
-	draw_rect(Rect2(-m, GROUND_Y * 0.55, view.x + 2.0 * m, GROUND_Y * 0.45), HORIZON)
-	draw_rect(Rect2(-m, GROUND_Y, view.x + 2.0 * m, view.y - GROUND_Y + m), GROUND)
+	DuskBackdrop.draw(self, _model.clock)
 	for body: int in _model.bodies.hp.size():
 		_draw_body(body, _model.bodies.hp.size())
 	_draw_hero_glow()

@@ -19,6 +19,8 @@ static func all() -> Dictionary:
 			&"twin_kunoichi_2":
 			SpriteSet.new(TwinKunoichiSprite.STATES, Act1Palette.swap(TwinKunoichiSprite.SWAP)),
 			&"akaoni_warlord": SpriteSet.new(AkaoniWarlordSprite.STATES, Act1Palette.COLORS),
+			&"torii": SpriteSet.new(ToriiSprite.STATES, Act1Palette.COLORS),
+			&"sakura_tree": SpriteSet.new(SakuraTreeSprite.STATES, Act1Palette.COLORS),
 			&"straw_post": SpriteSet.new(StrawPostSprite.STATES, Act1Palette.COLORS),
 		}
 	return _cache

@@ -286,7 +286,7 @@ Demo = Phase 2 slice + 2 omens + polish. No new foes or charms.
 - **Palette:** one shared act 1 palette keeps the color reservation: no foe, background or effect uses the tell red or the grab purple (the Oni Brute is not red-skinned).
 - **Animation timing:** wind-up frames are spread over the strike lead, never the reverse.
 - **Color reservation:** red is only for unparryable strikes, purple only for grabs, gold only for the kill line. Backgrounds and other effects avoid these colors (the act 1 sun is muted or orange).
-- **Settings:** act 1 dusk road with red sun, torii gate and falling sakura; act 2 haunted bamboo forest at night; act 3 burning castle.
+- **Settings:** act 1 dusk road with a muted orange sun, torii gate and falling sakura; act 2 haunted bamboo forest at night; act 3 burning castle.
 - **Names:** "pot" and "cash out" stay in the UI because they make the hook clear. The draw is an iai strike. Charms are omamori; omens are omikuji fortune slips.
 - **Audio:** steel clash (good), bright ring (perfect), whiff swish, bust explosion, sheathe click and draw slash, heartbeat when Ki ≥ kill line, one sound per tell (see Tell types). Music: taiko and shamisen, intensity rises with the pot.
 

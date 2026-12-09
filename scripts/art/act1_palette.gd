@@ -32,6 +32,23 @@ const COLORS: Dictionary = {
 	"r": Color("c8743c"),  # rust orange (highlights only next to tells)
 	"R": Color("8c623f"),  # muted rust (Akaoni skin, kept far from tell red)
 	"v": Color("cfc8ba"),  # scarf light (Twin Kunoichi; the swap makes it rust)
+	# Dusk backdrop (P2.31): blue-indigo, kept away from grab purple; the sun is muted.
+	"a": Color("1b1d3a"),  # sky top
+	"A": Color("252a4d"),  # sky
+	"e": Color("34375c"),  # sky low
+	"E": Color("5c5a6e"),  # horizon haze
+	"j": Color("7a6468"),  # dusk glow near the sun
+	"u": Color("b88a6a"),  # sun (muted orange)
+	"U": Color("8e7068"),  # sun halo
+	"d": Color("1f2238"),  # far mountains
+	"l": Color("2c3150"),  # mountain rim light
+	"D": Color("161827"),  # treeline
+	"f": Color("2e2a36"),  # road
+	"F": Color("3a3542"),  # road edge and ruts
+	"z": Color("17121d"),  # foreground earth
+	"p": Color("e8c4cc"),  # sakura blossom (pale, low saturation)
+	"P": Color("c49aa8"),  # sakura shade
+	"i": Color("f2dde0"),  # sakura highlight
 }
 
 ## Hue bands (degrees) with saturation and value floors that count as reserved.
@@ -51,6 +68,18 @@ static func swap(map: Dictionary) -> Dictionary:
 	for key: String in map:
 		colors[key] = COLORS[map[key]]
 	return colors
+
+
+## WCAG contrast ratio between two colors (1 to 21), for tell readability checks.
+static func contrast(a: Color, b: Color) -> float:
+	var la: float = _luminance(a)
+	var lb: float = _luminance(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
+
+
+static func _luminance(c: Color) -> float:
+	var lin: Color = c.srgb_to_linear()
+	return 0.2126 * lin.r + 0.7152 * lin.g + 0.0722 * lin.b
 
 
 ## Why a color is reserved for a tell or the kill line, or "" when it is free to use.
