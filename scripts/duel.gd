@@ -72,6 +72,7 @@ var _hud: DuelHud
 var _time: DuelTime
 var _fx: DuelFx
 var _sound: DuelSound
+var _music: DuelMusic
 var _feel: DuelFeel
 var _hero: HeroArt = HeroArt.new()
 var _foe_art: FoeArt
@@ -91,6 +92,8 @@ func _ready() -> void:
 	add_child(_fx)
 	_sound = DuelSound.new()
 	add_child(_sound)
+	_music = DuelMusic.new()
+	add_child(_music)
 	_layer = CanvasLayer.new()
 	add_child(_layer)
 	_hud = DuelHud.new()
@@ -153,6 +156,7 @@ func _process(delta: float) -> void:
 func _draw_frame(delta: float) -> void:
 	var kill: bool = _model.state == DuelModel.State.FIGHTING and _model.kill_reached()
 	_feel.heartbeat(kill, _paused, delta)
+	_music.tick(_model, _paused, delta)
 	_fx.tick(delta)
 	position = _fx.shake_offset().round()
 	_hud.paused = _paused
@@ -177,6 +181,7 @@ func _start_duel() -> void:
 	_paused = false
 	_pause_pending = false
 	_hud.show_duel(_model, foe)
+	_music.start(foe)
 	_tutorial = TutorialPrompts.new(Meta.tutorial_seen)
 	_hud.show_prompt(_tutorial.start())
 

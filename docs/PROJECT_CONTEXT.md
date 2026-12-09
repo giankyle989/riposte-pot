@@ -288,7 +288,7 @@ Demo = Phase 2 slice + 2 omens + polish. No new foes or charms.
 - **Color reservation:** red is only for unparryable strikes, purple only for grabs, gold only for the kill line. Ki has its own cream: the meter and hero glow turn gold only once the kill line is reached, and only the killing draw's damage popup is gold (owner decision 2026-12-09, ADR 0008). The foe HP bar is bone. Backgrounds and other effects avoid these colors (the act 1 sun is muted or orange).
 - **Settings:** act 1 dusk road with a muted orange sun, torii gate and falling sakura; act 2 haunted bamboo forest at night; act 3 burning castle.
 - **Names:** "pot" and "cash out" stay in the UI because they make the hook clear. The draw is an iai strike. Charms are omamori; omens are omikuji fortune slips.
-- **Audio:** steel clash (good), bright ring (perfect), whiff swish, bust explosion, sheathe click and draw slash, heartbeat when Ki ≥ kill line, one sound per tell (see Tell types). Music: taiko and shamisen, intensity rises with the pot.
+- **Audio:** steel clash (good), bright ring (perfect), whiff swish, bust explosion, sheathe click and draw slash, heartbeat when Ki ≥ kill line, one sound per tell (see Tell types). Music: taiko and shamisen, intensity rises with the pot; licensed Pixabay tracks chosen by the owner (ADR 0009).
 
 ## Phases
 

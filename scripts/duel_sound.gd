@@ -2,7 +2,7 @@ class_name DuelSound
 extends Node
 ## Duel sounds, including one cue per tell (P2.32). Sword steel is recorded (DRAGON-STUDIO on
 ## Pixabay, trimmed to the attack; see THIRD_PARTY_NOTICES.md). Dodge, heartbeat and the tell
-## cues are still synthesized placeholders.
+## cues are synthesized here. Music is DuelMusic (P2.34).
 ## Parry pitch rises through the streak.
 
 const MIX_RATE: int = 44100
@@ -30,7 +30,7 @@ var _next_player: int = 0
 
 func _ready() -> void:
 	_dodge = _stream([_band_noise(0.12, 300.0, 900.0, 1.2, 0.04, 30.0)], [1.0], 0.25)
-	# Tell cues (P2.32, placeholders until the P2.34 audio pass). Normal: a short dry steel
+	# Tell cues (P2.32). Normal: a short dry steel
 	# "shing" (the bright ring belongs to the perfect parry). Red: a mid-low gong, short enough
 	# not to run into the next tell or mask the heartbeat.
 	var shing: PackedFloat32Array = _band_noise(0.2, 6000.0, 3500.0, 4.0, 0.005, 22.0)

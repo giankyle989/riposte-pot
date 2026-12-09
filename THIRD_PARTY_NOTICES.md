@@ -44,3 +44,14 @@ redistributed as standalone files). Trimmed to the attack, mono and normalized i
 | `sword_hit.wav` | Armor Impact from Sword (393843) |
 | `sword_break.wav` | Sword Breaking Sound Effect (393840) |
 | `sword_whiff.wav` | Sword Slice (393847) |
+
+## Duel music (Pixabay)
+
+Under the Pixabay Content License (free for commercial use, no attribution required; not to be
+redistributed as standalone files). Unedited MP3s in `audio/music/`, looped by `DuelMusic`:
+
+| File | Pixabay track (ID) | Artist |
+|---|---|---|
+| `silent_blade.mp3` | Silent Blade (446042) | RubyZephyr |
+| `fight_action.mp3` | Fight Action - Epic Taiko Sport Loop (521442) | Sonican |
+| `no_defeat.mp3` | No Defeat (Taiko War Drums) (330372) | VasilYatsevich |

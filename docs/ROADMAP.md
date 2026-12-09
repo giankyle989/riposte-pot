@@ -183,7 +183,7 @@ Art is our own, made in code (ADR 0007, owner decision 2026-12-08). Packs are in
 - [x] P2.31 `[view]` Act 1 dusk background: road, torii, sakura, a muted or orange sun.
 - [x] P2.32 `[view]` Tells by shape and sound (normal and red); color reservation pass.
 - [x] P2.33 `[view]` Charm, omen and map icons; Ki meter art.
-- [ ] P2.34 Audio pass: SFX set and taiko/shamisen music that rises with the pot.
+- [x] P2.34 Audio pass: SFX set and taiko/shamisen music that rises with the pot.
 
 **Ship the slice**
 - [ ] P2.35 Windows export preset and itch.io build (release-checklist skill).
