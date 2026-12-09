@@ -3,7 +3,7 @@ extends Control
 ## Settings (P2.25; PROJECT_CONTEXT "Settings menu"): volumes, window mode, shake and flash
 ## intensity, reduce flashes, slow motion and button prompt style. Up/Down picks a row (wraps),
 ## Left/Right changes it, Accept toggles or cycles, Back or Cancel (Esc, B) or pause (Start)
-## closes. Each change applies and saves at once, so a crash keeps it. Placeholder text UI.
+## closes. Each change applies and saves at once, so a crash keeps it. Text UI.
 
 signal closed
 

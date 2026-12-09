@@ -3,7 +3,7 @@ extends Control
 ## Pause menu (P2.26): Resume, Settings, Quit run. Used over a paused duel and on the map.
 ## Up/Down picks (wraps), Accept chooses, Cancel or pause (Esc, B, Start) resumes. Settings
 ## opens over the menu; Quit run asks first with No selected. The menu only reports: its owner
-## resumes the duel or ends the run. Placeholder text UI.
+## resumes the duel or ends the run. Text UI.
 
 signal resumed
 signal quit_confirmed

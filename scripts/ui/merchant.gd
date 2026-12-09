@@ -3,7 +3,7 @@ extends Control
 ## Merchant (P2.19): the stock's charms and omens (each sold once), unlimited heals, and Leave.
 ## Buying with full slots asks which held charm or omen to replace (or Back). The screen asks;
 ## MainFlow buys through RunState, whose MerchantStock holds every rule, then calls refresh().
-## Gold, HP and slots are read from RunState. Placeholder text until the UI art.
+## Gold, HP and slots are read from RunState. Text UI with icons (P2.33).
 
 signal buy_charm(index: int, replace_index: int)
 signal buy_omen(index: int, replace_index: int)

@@ -3,7 +3,7 @@ extends Control
 ## Shrine (P2.18): choose 1 of the offered charms or skip. With every slot full, choosing a charm
 ## asks which held charm it replaces (or Back). The offer comes from the caller (MainFlow; the
 ## elite reward reuses this screen), and the screen only reports the choice: MainFlow applies it
-## to CharmSlots, which enforces the rules. Placeholder text until the UI art.
+## to CharmSlots, which enforces the rules. Text UI with icons (P2.33).
 
 ## Three outcomes: skipped (null, -1); added to a free slot (charm, -1); replaces the held charm
 ## in slot replace_index (charm, index >= 0).

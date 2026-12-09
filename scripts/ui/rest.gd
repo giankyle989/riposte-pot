@@ -2,7 +2,7 @@ class_name RestScreen
 extends Control
 ## Rest (P2.20): heal Tuning.REST_HEAL HP or remove one held charm, then back to the map; Leave
 ## takes neither. The screen only reports the choice; MainFlow applies it through RunState.
-## HP and charms are read from RunState. Placeholder text until the UI art.
+## HP and charms are read from RunState. Text UI with icons (P2.33).
 
 ## Three outcomes: heal (true, -1); remove the charm in slot remove_index (false, index >= 0);
 ## leave (false, -1).

@@ -186,7 +186,7 @@ Art is our own, made in code (ADR 0007, owner decision 2026-12-08). Packs are in
 - [x] P2.34 Audio pass: SFX set and taiko/shamisen music that rises with the pot.
 
 **Ship the slice**
-- [ ] P2.35 Windows export preset and itch.io build (release-checklist skill).
+- [x] P2.35 Windows export preset and itch.io build (release-checklist skill).
 - [ ] P2.36 Store page and trailer work starts now so wishlists can build (see Phase 3).
 - [ ] P2.37 `[owner]` Run the playtest; turn the notes into a report with the playtest-report skill.
 - [ ] P2.38 Fix the top playtest issues; gate review; write the Phase 3 steps.
