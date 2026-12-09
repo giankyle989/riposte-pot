@@ -52,6 +52,7 @@ const COLORS: Dictionary = {
 	"p": Color("e8c4cc"),  # sakura blossom (pale, low saturation)
 	"P": Color("c49aa8"),  # sakura shade
 	"i": Color("f2dde0"),  # sakura highlight
+	"K": Color("f0e2c0"),  # Ki cream (icons; same as KI_CREAM)
 }
 
 ## Hue bands (degrees) with saturation and value floors that count as reserved.

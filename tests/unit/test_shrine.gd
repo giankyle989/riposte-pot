@@ -195,3 +195,11 @@ func test_an_empty_pool_passes_the_shrine_with_a_notice() -> void:
 	assert_true(main.current_screen is MapScreen)
 	assert_ne((main.current_screen as MapScreen).notice, "")
 	assert_eq(RunState.map_column, 1)
+
+
+func test_offered_charm_rows_carry_their_icon_id() -> void:
+	var screen: ShrineScreen = _screen(_offer(), CharmSlots.new())
+	var icons: Array[StringName] = []
+	for i: int in screen.rows().size():
+		icons.append(screen.row_icon(i))
+	assert_eq(icons, [&"a", &"b", &"c", &""] as Array[StringName])

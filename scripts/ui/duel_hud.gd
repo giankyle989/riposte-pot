@@ -11,6 +11,9 @@ const HP_OFF: Color = Color("3a2a44")
 ## Bone, clear of tell red, grab purple and kill gold (P2.32, ADR 0008).
 const FOE_BAR: Color = Color("d8ccb4")
 const KI: Color = Act1Palette.KI_CREAM
+## The Ki meter's scabbard frame: dark lacquer, at most 2 px (P2.33).
+const SCABBARD: Color = Act1Palette.COLORS["k"]
+const SCABBARD_EDGE: float = 2.0
 const BAR_BACK: Color = Color("2a1a2e")
 const METER_BACK: Color = Color(0.08, 0.05, 0.11, 0.85)
 const BUST_COLOR: Color = Color("ff8a3c")
@@ -262,6 +265,7 @@ func _draw_meter() -> void:
 	var kill_hp: float = _model.target_hp()
 	var top: float = maxf(maxf(kill_hp * METER_HEADROOM_HP, damage * METER_HEADROOM_KI), 1.0)
 	draw_rect(Rect2(METER_X - 4.0, METER_Y - 4.0, METER_WIDTH + 8.0, 18.0), METER_BACK)
+	_draw_scabbard()
 	var fill: float = METER_WIDTH * minf(1.0, damage / top)
 	var ki: Color = Act1Palette.ki_color(_model.kill_reached())
 	draw_rect(Rect2(METER_X, METER_Y, fill, METER_HEIGHT), ki)
@@ -276,6 +280,19 @@ func _draw_meter() -> void:
 		18,
 		HORIZONTAL_ALIGNMENT_LEFT
 	)
+
+
+## Ki meter art (P2.33): the meter is a sheathed blade. A dark lacquer frame, an iron tsuba at
+## the left and a scabbard tip at the right, all darker than the cream fill and the gold kill
+## marker, which stay the brightest things in the strip (ADR 0008).
+func _draw_scabbard() -> void:
+	var frame: Rect2 = Rect2(METER_X - 4.0, METER_Y - 4.0, METER_WIDTH + 8.0, 18.0)
+	draw_rect(frame, SCABBARD, false, SCABBARD_EDGE)
+	var mid_y: float = METER_Y + METER_HEIGHT / 2.0
+	var half: float = IconArt.SIZE / 2.0
+	var tsuba: Vector2 = Vector2(frame.position.x - half + 2.0, mid_y)
+	IconArt.draw_centered(self, &"meter_tsuba", tsuba, 1.0)
+	IconArt.draw_centered(self, &"meter_tip", Vector2(frame.end.x + half - 3.0, mid_y), 1.0)
 
 
 func _draw_prompt() -> void:

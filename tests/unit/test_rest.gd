@@ -177,3 +177,13 @@ func test_leaving_changes_nothing() -> void:
 	assert_eq(RunState.hp, 2)
 	assert_eq(RunState.charms.items.size(), 1)
 	assert_true(main.current_screen is MapScreen)
+
+
+func test_remove_rows_carry_the_charm_icon_id() -> void:
+	_hold(2)
+	var screen: RestScreen = _screen()
+	assert_eq(screen.row_icon(0), &"", "the heal row has no icon")
+	screen.removing = true
+	assert_eq(screen.row_icon(0), &"h0")
+	assert_eq(screen.row_icon(1), &"h1")
+	assert_eq(screen.row_icon(2), &"", "Back")

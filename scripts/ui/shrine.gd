@@ -149,10 +149,12 @@ func _draw() -> void:
 	for i: int in labels.size():
 		var at: Vector2 = Vector2(mid, ROWS_Y + i * ROW_GAP)
 		var selected: bool = i == _cursor
+		var width: float = _width(labels[i], BODY_SIZE)
+		var alpha: float = 1.0 if selected else IconArt.DIM_ALPHA
+		var icon: float = IconArt.draw_row(self, row_icon(i), at, width, alpha)
 		_text(labels[i], at, TEXT if selected else DIM_TEXT, BODY_SIZE)
 		if selected:
-			var width: float = _width(labels[i], BODY_SIZE)
-			_text(">", at - Vector2(width / 2.0 + CURSOR_GAP, 0.0), TEXT, BODY_SIZE)
+			_text(">", at - Vector2(width / 2.0 + icon + CURSOR_GAP, 0.0), TEXT, BODY_SIZE)
 	var shown: CharmData = _shown_charm()
 	if shown != null:
 		_text(shown.description, Vector2(mid, DESCRIPTION_Y), TEXT, BODY_SIZE)
@@ -160,6 +162,12 @@ func _draw() -> void:
 		"Up / Down to choose, Accept to take, Cancel to %s" % ("go back" if replacing else "skip")
 	)
 	_text(hint, Vector2(mid, HINT_Y), DIM_TEXT, BODY_SIZE)
+
+
+## The icon id for a row (a charm's id), or &"" for Skip / Back (P2.33).
+func row_icon(row: int) -> StringName:
+	var charms: Array[CharmData] = _held.items if replacing else offer
+	return charms[row].id if row < charms.size() else &""
 
 
 func _width(text: String, font_size: int) -> float:

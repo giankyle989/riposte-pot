@@ -2,7 +2,8 @@ class_name MapScreen
 extends Control
 ## Act map screen (P2.5): draws the generated act map left to right, highlights the reachable
 ## stops, and lets the player pick one with up/down and confirm (keyboard or gamepad).
-## Placeholder shapes and letters until the icon art (P2.33). Decides nothing about the run:
+## Stops are colour-coded shapes with a pixel glyph inside (P2.33); the legend keeps letters.
+## Decides nothing about the run:
 ## which lanes are reachable comes from ActMap.next_lanes.
 ## Left/right picks a held omen to arm (P2.17.1); it is sent only with a fight stop.
 
@@ -27,20 +28,17 @@ const STOP_COLORS: Dictionary = {
 	MapStop.Type.MERCHANT: Color("8fb8e8"),
 	MapStop.Type.REST: Color("a8d672"),
 }
-const STOP_LETTERS: Dictionary = {
-	MapStop.Type.DUEL: "D",
-	MapStop.Type.ELITE: "E",
-	MapStop.Type.SHRINE: "S",
-	MapStop.Type.MERCHANT: "M",
-	MapStop.Type.REST: "R",
-}
 const BOSS_COLOR: Color = Color("e8e2d0")
+## A triangle's centre of mass sits low: its glyph moves down to fit inside.
+const GLYPH_TRIANGLE_SHIFT: Vector2 = Vector2(0.0, 5.0)
+const LEGEND_GAP: float = 14.0
 const LEFT: float = 48.0
 const RIGHT: float = 592.0
 const MID_Y: float = 190.0
 const LANE_GAP: float = 64.0
-const ICON_RADIUS: float = 11.0
-const BOSS_RADIUS: float = 16.0
+## Big enough for a 15 px glyph inside every stop shape, the triangle included (P2.33).
+const ICON_RADIUS: float = 14.0
+const BOSS_RADIUS: float = 19.0
 const RING_PAD: float = 5.0
 const DIM_ALPHA: float = 0.35
 const LINK_WIDTH: float = 1.0
@@ -183,8 +181,38 @@ func _draw() -> void:
 	_text(header, Vector2(size.x / 2.0, HEADER_Y), TEXT, TITLE_SIZE)
 	_draw_omen_line()
 	_text(_hint(), Vector2(size.x / 2.0, HINT_Y), TEXT, BODY_SIZE)
-	var legend: String = "D duel   E elite   S shrine   M merchant   R rest   B boss"
-	_text(legend, Vector2(size.x / 2.0, LEGEND_Y), DIM_TEXT, BODY_SIZE)
+	_draw_legend()
+
+
+## Each stop's glyph, then its letter and name, in one centred line.
+func _draw_legend() -> void:
+	var entries: Array = [
+		[IconArt.stop_id(MapStop.Type.DUEL), "D duel"],
+		[IconArt.stop_id(MapStop.Type.ELITE), "E elite"],
+		[IconArt.stop_id(MapStop.Type.SHRINE), "S shrine"],
+		[IconArt.stop_id(MapStop.Type.MERCHANT), "M merchant"],
+		[IconArt.stop_id(MapStop.Type.REST), "R rest"],
+		[IconArt.BOSS, "B boss"],
+	]
+	var widths: PackedFloat32Array = []
+	var total: float = 0.0
+	for entry: Array in entries:
+		var w: float = _width(entry[1], BODY_SIZE) + IconArt.SIZE + IconArt.GAP
+		widths.append(w)
+		total += w + LEGEND_GAP
+	var x: float = (size.x - total + LEGEND_GAP) / 2.0
+	for i: int in entries.size():
+		var text_w: float = widths[i] - IconArt.SIZE - IconArt.GAP
+		var center: Vector2 = Vector2(x + widths[i] - text_w / 2.0, LEGEND_Y)
+		var swatch: Rect2 = Rect2(IconArt.row_position(center, text_w), Vector2.ONE * IconArt.SIZE)
+		draw_rect(swatch.grow(1.0), _legend_color(i))
+		IconArt.draw_row(self, entries[i][0], center, text_w, 1.0)
+		_text(entries[i][1], center, DIM_TEXT, BODY_SIZE)
+		x += widths[i] + LEGEND_GAP
+
+
+func _legend_color(i: int) -> Color:
+	return BOSS_COLOR if i >= STOP_COLORS.size() else STOP_COLORS.values()[i]
 
 
 func _hint() -> String:
@@ -267,8 +295,10 @@ func _draw_stop(stop: MapStop) -> void:
 			draw_arc(pos, ICON_RADIUS - RING_WIDTH, 0.0, TAU, 24, color, RING_WIDTH * 2.0)
 		_:
 			draw_circle(pos, ICON_RADIUS, color)
-	var letter: Color = TEXT if not past_or_future else Color(TEXT, DIM_ALPHA)
-	_text(STOP_LETTERS[stop.type], pos + Vector2(0.0, LETTER_SIZE / 3.0), letter, LETTER_SIZE)
+	var glyph_at: Vector2 = (
+		pos + (GLYPH_TRIANGLE_SHIFT if stop.type == MapStop.Type.SHRINE else Vector2.ZERO)
+	)
+	IconArt.draw_centered(self, IconArt.stop_id(stop.type), glyph_at, color.a)
 	if reachable:
 		draw_arc(pos, ICON_RADIUS + RING_PAD, 0.0, TAU, 24, CURSOR, RING_WIDTH)
 		if stop.lane == cursor_lane():
@@ -281,7 +311,7 @@ func _draw_stop(stop: MapStop) -> void:
 func _draw_boss() -> void:
 	var pos: Vector2 = _boss_pos()
 	draw_circle(pos, BOSS_RADIUS, BOSS_COLOR if at_boss() else Color(BOSS_COLOR, DIM_ALPHA))
-	_text("B", pos + Vector2(0.0, LETTER_SIZE / 3.0), TEXT, LETTER_SIZE)
+	IconArt.draw_centered(self, IconArt.BOSS, pos, 1.0 if at_boss() else DIM_ALPHA)
 	if at_boss():
 		draw_arc(pos, BOSS_RADIUS + RING_PAD, 0.0, TAU, 32, CURSOR, RING_WIDTH)
 		draw_arc(pos, BOSS_RADIUS + RING_PAD * 2.0, 0.0, TAU, 32, CURSOR, RING_WIDTH)
@@ -311,9 +341,14 @@ func _draw_triangle(pos: Vector2, r: float, color: Color) -> void:
 	draw_colored_polygon(points, color)
 
 
+func _width(text: String, font_size: int) -> float:
+	var font: Font = ThemeDB.fallback_font
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+
+
 func _text(text: String, pos: Vector2, color: Color, font_size: int) -> void:
 	var font: Font = ThemeDB.fallback_font
-	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x
+	var width: float = _width(text, font_size)
 	var at: Vector2 = Vector2(pos.x - width / 2.0, pos.y)
 	draw_string_outline(
 		font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, OUTLINE_SIZE, OUTLINE

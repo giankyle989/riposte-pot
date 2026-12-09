@@ -199,3 +199,11 @@ func test_leaving_completes_the_stop() -> void:
 	await _settle()
 	assert_true(main.current_screen is MapScreen)
 	assert_eq(RunState.map_column, 1)
+
+
+func test_stock_rows_carry_their_icon_id() -> void:
+	var screen: MerchantScreen = _screen(_stock())
+	var icons: Array[StringName] = []
+	for i: int in screen.rows().size():
+		icons.append(screen.row_icon(i))
+	assert_eq(icons, [&"a", &"b", &"c", &"x", &"y", &"", &""] as Array[StringName])

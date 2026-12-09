@@ -228,10 +228,12 @@ func _draw() -> void:
 	for i: int in labels.size():
 		var at: Vector2 = Vector2(mid, ROWS_Y + i * ROW_GAP)
 		var selected: bool = i == _cursor
+		var width: float = _width(labels[i], BODY_SIZE)
+		var alpha: float = 1.0 if selected else IconArt.DIM_ALPHA
+		var icon: float = IconArt.draw_row(self, row_icon(i), at, width, alpha)
 		_text(labels[i], at, TEXT if selected else DIM_TEXT, BODY_SIZE)
 		if selected:
-			var width: float = _width(labels[i], BODY_SIZE)
-			_text(">", at - Vector2(width / 2.0 + CURSOR_GAP, 0.0), TEXT, BODY_SIZE)
+			_text(">", at - Vector2(width / 2.0 + icon + CURSOR_GAP, 0.0), TEXT, BODY_SIZE)
 	_text(_description(), Vector2(mid, DESCRIPTION_Y), TEXT, BODY_SIZE)
 	_text(message, Vector2(mid, MESSAGE_Y), ACCENT, BODY_SIZE)
 	var hint: String = (
@@ -244,6 +246,18 @@ func _shop_name(row: int) -> String:
 	if _kind(row) == Kind.CHARM:
 		return stock.charms[_index(row)].display_name
 	return stock.omens[_index(row)].display_name
+
+
+## The icon id for a row (the charm's or omen's id), or &"" for heal, Leave and Back (P2.33).
+func row_icon(row: int) -> StringName:
+	if replacing:
+		var held: Array = _held_for(_picked)
+		return StringName(held[row].get("id")) if row < held.size() else &""
+	if row < stock.charms.size():
+		return stock.charms[row].id
+	if row < stock.charms.size() + stock.omens.size():
+		return stock.omens[row - stock.charms.size()].id
+	return &""
 
 
 func _width(text: String, font_size: int) -> float:
