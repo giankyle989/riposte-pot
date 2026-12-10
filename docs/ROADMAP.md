@@ -186,7 +186,7 @@ Art is our own, made in code (ADR 0007, owner decision 2026-12-08). Packs are in
 - [x] P2.34 Audio pass: SFX set and taiko/shamisen music that rises with the pot.
 
 **Art pass** (owner review of the art board, 2026-12-11; store work waits for it)
-- [ ] P2.35a Longer arms on the hero and every humanoid foe (Ronin, Masked Duelist, Ashigaru
+- [x] P2.35a Longer arms on the hero and every humanoid foe (Ronin, Masked Duelist, Ashigaru
   Archer, both Twin Kunoichi), in every frame.
 - [ ] P2.35b Oni Brute and Akaoni Warlord in deep oxblood skin, kept dark and outside the tell red
   band (the reservation test still passes).
