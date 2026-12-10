@@ -185,6 +185,19 @@ Art is our own, made in code (ADR 0007, owner decision 2026-12-08). Packs are in
 - [x] P2.33 `[view]` Charm, omen and map icons; Ki meter art.
 - [x] P2.34 Audio pass: SFX set and taiko/shamisen music that rises with the pot.
 
+**Art pass** (owner review of the art board, 2026-12-11; store work waits for it)
+- [ ] P2.35a Longer arms on the hero and every humanoid foe (Ronin, Masked Duelist, Ashigaru
+  Archer, both Twin Kunoichi), in every frame.
+- [ ] P2.35b Oni Brute and Akaoni Warlord in deep oxblood skin, kept dark and outside the tell red
+  band (the reservation test still passes).
+- [ ] P2.35c Normal tell as a detailed steel slash wave: crescent, bright edge, motion trail; one
+  shape for every foe.
+- [ ] P2.35d Red tell redesigned as a spirit flame wave: a low wall of red ki fire rolling along the
+  ground at the hero. It stays the one red, dodge-only tell, with its own shape and sound.
+- [ ] P2.35e Ki meter redesign with more impact, building to the kill line (gold only at the line,
+  ADR 0008).
+- [ ] P2.35f Killing draw slash redesign with more impact.
+
 **Ship the slice**
 - [x] P2.35 Windows export preset and itch.io build (release-checklist skill).
 - [ ] P2.36 Store page and trailer work starts now so wishlists can build (see Phase 3).
