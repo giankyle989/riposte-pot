@@ -30,10 +30,12 @@ const COLORS: Dictionary = {
 	"M": Color("7d8a94"),  # steel shade
 	"n": Color("6b4a3a"),  # earth
 	"N": Color("4a3128"),  # earth shade
-	"q": Color("4f8a8b"),  # teal (Oni skin, not red)
-	"Q": Color("35606a"),  # teal shade
+	"q": Color("4f8a8b"),  # teal
+	"Q": Color("35606a"),  # teal shade (grass tufts)
+	"x": Color("6e2b31"),  # deep oxblood (oni skin; dark, so it stays out of the tell red band)
+	"X": Color("4a1c24"),  # oxblood shade
 	"r": Color("c8743c"),  # rust orange (highlights only next to tells)
-	"R": Color("8c623f"),  # muted rust (Akaoni skin, kept far from tell red)
+	"R": Color("8c623f"),  # muted rust
 	"v": Color("cfc8ba"),  # scarf light (Twin Kunoichi; the swap makes it rust)
 	# Dusk backdrop (P2.31): blue-indigo, kept away from grab purple; the sun is muted.
 	"a": Color("1b1d3a"),  # sky top

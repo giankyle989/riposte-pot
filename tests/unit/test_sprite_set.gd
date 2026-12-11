@@ -90,3 +90,31 @@ func test_every_library_set_is_valid() -> void:
 	for name: StringName in sets:
 		var sprite_set: SpriteSet = sets[name]
 		assert_eq(sprite_set.errors(), PackedStringArray(), String(name))
+
+
+func test_oni_skin_is_deep_oxblood_outside_the_tell_red_band() -> void:
+	# P2.35b: owner decision 2026-12-11. Both oni read as red, but dark enough that only a
+	# tell is ever bright red.
+	for key: String in ["x", "X"]:
+		var skin: Color = Act1Palette.COLORS[key]
+		var hue: float = skin.h * 360.0
+		assert_true(hue < 20.0 or hue > 340.0, "oni skin %s is a red hue" % key)
+		assert_lt(skin.v, Act1Palette.RED_FLOOR, "oni skin %s stays dark" % key)
+		assert_eq(Act1Palette.reserved_reason(skin), "", "oni skin %s" % key)
+	var oni: String = "".join(_rows(OniBruteSprite.STATES))
+	var warlord: String = "".join(_rows(AkaoniWarlordSprite.STATES))
+	assert_true(
+		oni.contains("x") and not oni.contains("q"), "the Oni Brute wears oxblood, not teal"
+	)
+	assert_true(
+		warlord.contains("x") and not warlord.contains("R"), "the warlord's skin is oxblood"
+	)
+
+
+func _rows(states: Dictionary) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for state: String in states:
+		for frame: Array in states[state]:
+			for row: String in frame:
+				out.append(row)
+	return out

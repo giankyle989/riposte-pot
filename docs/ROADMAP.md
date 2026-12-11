@@ -188,7 +188,7 @@ Art is our own, made in code (ADR 0007, owner decision 2026-12-08). Packs are in
 **Art pass** (owner review of the art board, 2026-12-11; store work waits for it)
 - [x] P2.35a Longer arms on the hero and every humanoid foe (Ronin, Masked Duelist, Ashigaru
   Archer, both Twin Kunoichi), in every frame.
-- [ ] P2.35b Oni Brute and Akaoni Warlord in deep oxblood skin, kept dark and outside the tell red
+- [x] P2.35b Oni Brute and Akaoni Warlord in deep oxblood skin, kept dark and outside the tell red
   band (the reservation test still passes).
 - [ ] P2.35c Normal tell as a detailed steel slash wave: crescent, bright edge, motion trail; one
   shape for every foe.
